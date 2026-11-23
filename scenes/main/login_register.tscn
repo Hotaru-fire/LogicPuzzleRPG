@@ -1098,12 +1098,12 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_tnaqn")
 [node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=156575985]
 layout_mode = 2
 theme_override_constants/margin_left = 70
-theme_override_constants/margin_top = 57
+theme_override_constants/margin_top = 60
 theme_override_constants/margin_right = 70
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=725032808]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1263918405]
 layout_mode = 2

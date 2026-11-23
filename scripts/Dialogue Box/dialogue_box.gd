@@ -46,6 +46,7 @@ func _show_line() -> void:
 	text_label.visible_ratio = 0.0
 	continue_label.hide()
 	_typing = true
+	AudioManager.play_sfx(&"dialogue_blip", -8.0, 0.15)
 
 	if _tween:
 		_tween.kill()

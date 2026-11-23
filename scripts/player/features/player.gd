@@ -217,6 +217,7 @@ func take_damage(amount: int) -> void:
 
 	flash_red()
 	hurt_sound.play()
+	_shake_camera(3.0 + minf(actual_damage * 0.15, 4.0), 0.22)
 
 	print("Player HP: ", hp, "/", max_hp)
 
@@ -224,6 +225,19 @@ func take_damage(amount: int) -> void:
 		die()
 	else:
 		_persist_health()
+
+
+func _shake_camera(strength: float, duration: float) -> void:
+	var camera := get_node_or_null("Camera2D") as Camera2D
+	if camera == null:
+		return
+	var tween := create_tween()
+	var steps := 6
+	for i in steps:
+		var falloff := 1.0 - float(i) / float(steps)
+		var offset := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength * falloff
+		tween.tween_property(camera, "offset", offset, duration / steps)
+	tween.tween_property(camera, "offset", Vector2.ZERO, 0.04)
 
 
 func flash_red() -> void:
@@ -242,6 +256,7 @@ func heal(amount: int) -> void:
 	hp = mini(hp, max_hp)
 
 	flash_green()
+	AudioManager.play_sfx(&"heal")
 	print("Player HP: ", hp, "/", max_hp)
 	_persist_health()
 

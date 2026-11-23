@@ -22,11 +22,16 @@ SceneTransition="*uid://bvvsfdm5nvals"
 BattleData="*uid://bnqq5shnll7tv"
 Session="*uid://bs6mdbulvqmq6"
 GameAPI="*uid://dv8faasy1lc6e"
+AudioManager="*res://scripts/autoload/audio_manager.gd"
 
 [display]
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom="res://resources/ui/game_theme.tres"
 
 [input]
 

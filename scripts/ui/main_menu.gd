@@ -1,5 +1,7 @@
 extends Control
 
+const SettingsDialog := preload("res://scripts/ui/settings_dialog.gd")
+
 const CARD_BACKGROUND := Color(0.035, 0.055, 0.09, 0.96)
 const CARD_BORDER := Color(0.30, 0.38, 0.49, 1.0)
 const CARD_SELECTED_BORDER := Color(0.79, 0.65, 0.39, 1.0)
@@ -31,6 +33,17 @@ var new_game_stage: String = ""
 
 
 func _ready() -> void:
+	# Swap the unfinished stub panel for the real settings dialog.
+	var stub: Node = settings_panel
+	settings_panel = SettingsDialog.new()
+	settings_panel.closed.connect(_return_to_main_menu)
+	add_child(settings_panel)
+	settings_panel.position = Vector2.ZERO
+	stub.queue_free()
+	settings_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+
+	_add_settings_button()
+
 	play_panel.hide()
 	settings_panel.hide()
 	confirmation_panel.hide()
@@ -45,6 +58,27 @@ func _ready() -> void:
 
 	if not GameAPI.response_received.is_connected(_on_game_api_response_received):
 		GameAPI.response_received.connect(_on_game_api_response_received)
+
+
+func _add_settings_button() -> void:
+	var template := menu_buttons.get_node_or_null("LeaderBoardButton") as Button
+	if template == null:
+		return
+	# Copy the look of an existing button (but not its signal connections).
+	var button := template.duplicate(Node.DUPLICATE_GROUPS) as Button
+	button.name = "SettingsButton"
+	button.text = "Settings"
+	menu_buttons.add_child(button)
+	menu_buttons.move_child(button, maxi(menu_buttons.get_child_count() - 2, 0))
+	button.pressed.connect(_open_settings)
+
+
+func _open_settings() -> void:
+	confirmation_panel.hide()
+	play_panel.hide()
+	menu_buttons.hide()
+	title.hide()
+	settings_panel.show()
 
 
 # --------------------------------------------------

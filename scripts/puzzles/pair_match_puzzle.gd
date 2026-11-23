@@ -100,15 +100,18 @@ func _on_card_pressed(card: Button) -> void:
 
 	if first.get_meta("symbol") == card.get_meta("symbol"):
 		_matched += 1
+		AudioManager.play_sfx(&"gold", -4.0)
 		_locked = false
 		if _matched == PAIR_COUNT:
 			is_completed = true
 			_feedback.text = "Success! Every pair is found."
+			AudioManager.play_sfx(&"puzzle_correct")
 			puzzle_completed.emit()
 		else:
 			_feedback.text = "Match! %d of %d." % [_matched, PAIR_COUNT]
 		return
 
+	AudioManager.play_sfx(&"puzzle_wrong")
 	_feedback.text = (
 		mock_lines.pick_random()
 		if not mock_lines.is_empty()

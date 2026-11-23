@@ -22,7 +22,12 @@ func update_hp() -> void:
 		return
 
 	hp_bar.max_value = PlayerData.current_max_hp
-	hp_bar.value = PlayerData.current_hp
+	# Smoothly slide the bar instead of snapping.
+	var tween := create_tween()
+	tween.tween_property(hp_bar, "value", float(PlayerData.current_hp), 0.25)
+	# Warn the player when health is low.
+	var low := PlayerData.current_hp <= PlayerData.current_max_hp * 0.25
+	hp_bar.modulate = Color(1.0, 0.55, 0.55) if low else Color.WHITE
 	hp_label.text = "HP: %d / %d" % [
 		PlayerData.current_hp,
 		PlayerData.current_max_hp

@@ -6,7 +6,16 @@
 [ext_resource type="Script" uid="uid://dd53potgesmva" path="res://scripts/ui/pause_menu.gd" id="3_y6yk7"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y6yk7"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
+bg_color = Color(0.05, 0.04, 0.08, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.91, 0.78, 0.45, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j7cgu"]
 bg_color = Color(1, 0.20392157, 0.10980392, 1)
@@ -143,8 +152,10 @@ offset_bottom = 40.0
 layout_mode = 2
 
 [node name="HPLabel" type="Label" parent="PlayerHUD/MarginContainer/VBoxContainer" unique_id=1188415104]
-modulate = Color(1, 0.1764706, 0.25490198, 1)
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0, 0.03, 1)
+theme_override_constants/outline_size = 6
 text = "HEALTH: 200 / 200"
 
 [node name="HPBar" type="ProgressBar" parent="PlayerHUD/MarginContainer/VBoxContainer" unique_id=1987068147]
@@ -428,7 +439,6 @@ offset_right = 100.0
 offset_bottom = 44.5
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_g4v7s")
 script = ExtResource("3_y6yk7")
 
 [node name="VBoxContainer2" type="VBoxContainer" parent="PauseMenu" unique_id=2068402848]
@@ -436,44 +446,14 @@ layout_mode = 2
 
 [node name="ResumeButton" type="Button" parent="PauseMenu/VBoxContainer2" unique_id=1967223312]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_focus_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_pressed_color = Color(0.94509804, 0.9098039, 0.8352941, 1)
-theme_override_colors/font_hover_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_disabled_color = Color(0.84705883, 0.7882353, 0.654902, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_e7xy3")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_v1qq1")
-theme_override_styles/hover = SubResource("StyleBoxFlat_tw8da")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_opoc0")
-theme_override_styles/focus = SubResource("StyleBoxFlat_6gb51")
 text = "Resume"
 
 [node name="SettingsButton" type="Button" parent="PauseMenu/VBoxContainer2" unique_id=1855455817]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_focus_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_pressed_color = Color(0.94509804, 0.9098039, 0.8352941, 1)
-theme_override_colors/font_hover_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_disabled_color = Color(0.84705883, 0.7882353, 0.654902, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_e7xy3")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_v1qq1")
-theme_override_styles/hover = SubResource("StyleBoxFlat_tw8da")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_opoc0")
-theme_override_styles/focus = SubResource("StyleBoxFlat_6gb51")
 text = "Settings"
 
 [node name="SaveQuitButton" type="Button" parent="PauseMenu/VBoxContainer2" unique_id=779128420]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_focus_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_pressed_color = Color(0.94509804, 0.9098039, 0.8352941, 1)
-theme_override_colors/font_hover_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_disabled_color = Color(0.84705883, 0.7882353, 0.654902, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_e7xy3")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_v1qq1")
-theme_override_styles/hover = SubResource("StyleBoxFlat_tw8da")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_opoc0")
-theme_override_styles/focus = SubResource("StyleBoxFlat_6gb51")
 text = "Save & Quit"
 
 [node name="SettingsPanel" type="Panel" parent="." unique_id=1067861833]

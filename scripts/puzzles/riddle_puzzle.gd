@@ -218,6 +218,7 @@ func _on_answer_pressed(correct: bool) -> void:
 		return
 
 	if not correct:
+		AudioManager.play_sfx(&"puzzle_wrong")
 		_feedback.text = (
 			mock_lines.pick_random()
 			if not mock_lines.is_empty()
@@ -236,9 +237,11 @@ func _on_answer_pressed(correct: bool) -> void:
 		_question.text = ""
 		_clear_answers()
 		_feedback.text = "Success! Your memory is sharp."
+		AudioManager.play_sfx(&"puzzle_correct")
 		puzzle_completed.emit()
 		return
 	_feedback.text = "Correct!"
+	AudioManager.play_sfx(&"gold", -4.0)
 	_start_round()
 
 

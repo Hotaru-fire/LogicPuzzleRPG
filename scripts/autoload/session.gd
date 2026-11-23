@@ -454,6 +454,7 @@ func award_exp(amount: int) -> int:
 		level += 1
 		_apply_player_level_up_stats()
 		levels_gained += 1
+		AudioManager.play_sfx(&"level_up")
 		print("LEVEL UP! Current level: ", level)
 
 	if levels_gained > 0 and is_logged_in():

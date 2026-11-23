@@ -1,5 +1,26 @@
 extends Control
 
+const SettingsDialog := preload("res://scripts/ui/settings_dialog.gd")
+
+var _settings_dialog: Control
+
+
+func _ready() -> void:
+	var settings_button := get_node_or_null("VBoxContainer2/SettingsButton") as Button
+	if settings_button != null:
+		settings_button.pressed.connect(_open_settings)
+
+
+func _open_settings() -> void:
+	if _settings_dialog == null or not is_instance_valid(_settings_dialog):
+		_settings_dialog = SettingsDialog.new()
+		_settings_dialog.visible = false
+		get_parent().add_child(_settings_dialog)
+		_settings_dialog.closed.connect(func() -> void: show())
+	hide()
+	_settings_dialog.show()
+
+
 func _input(event):
 	if (
 		event.is_action_pressed("pause_game")
@@ -8,6 +29,9 @@ func _input(event):
 	):
 		get_tree().paused = !get_tree().paused
 		visible = get_tree().paused
+		if _settings_dialog != null and is_instance_valid(_settings_dialog):
+			_settings_dialog.hide()
+		AudioManager.play_sfx(&"pause_open" if visible else &"pause_close")
 
 func save_game():
 	print("SAVE FUNCTION STARTED")

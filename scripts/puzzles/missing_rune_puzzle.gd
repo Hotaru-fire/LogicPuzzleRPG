@@ -118,6 +118,7 @@ func _on_rune_button_pressed(rune_index: int) -> void:
 		)
 		var active_attempt := _attempt_id
 		instruction_label.text = "Watch the pattern again."
+		AudioManager.play_sfx(&"puzzle_wrong")
 		await _play_sequence(active_attempt)
 		if _is_current_attempt(active_attempt):
 			instruction_label.text = "Click all six runes in the same order."
@@ -130,6 +131,7 @@ func _on_rune_button_pressed(rune_index: int) -> void:
 		for button in answer_buttons:
 			button.disabled = true
 		feedback_label.text = "Success! The rune sequence is complete."
+		AudioManager.play_sfx(&"puzzle_correct")
 		puzzle_completed.emit()
 		return
 

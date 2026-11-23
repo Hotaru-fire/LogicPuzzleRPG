@@ -137,6 +137,7 @@ func load_floor(
 		await previous_floor.tree_exited
 
 	current_floor = next_floor
+	AudioManager.play_music(&"boss" if path == BOSS_FLOOR else &"dungeon")
 	floor_holder.add_child(current_floor)
 	BattleData.current_floor_path = path
 

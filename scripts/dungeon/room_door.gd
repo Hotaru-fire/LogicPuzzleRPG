@@ -11,6 +11,7 @@ var player_nearby := false
 func _ready() -> void:
 	add_to_group("room_door")
 	prompt.hide()
+	_pulse_marker()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -37,6 +38,7 @@ func _travel() -> void:
 		push_error("Room door has no target room scene assigned!")
 		return
 
+	AudioManager.play_sfx(&"stairs")
 	var dungeon_manager := get_tree().get_first_node_in_group("dungeon_manager")
 	if dungeon_manager == null or not dungeon_manager.has_method("load_floor"):
 		push_error("Room door could not find a dungeon manager!")
@@ -48,3 +50,12 @@ func _travel() -> void:
 		true,
 		target_spawn_marker
 	)
+
+
+func _pulse_marker() -> void:
+	var marker := get_node_or_null("DoorMarker") as CanvasItem
+	if marker == null or not marker.visible:
+		return
+	var tween := create_tween().set_loops()
+	tween.tween_property(marker, "modulate:a", 0.45, 0.9).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(marker, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)

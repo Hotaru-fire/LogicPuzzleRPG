@@ -1425,3 +1425,96 @@ color = Color(0.8, 0.4, 1, 0.8)
 polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
 
 [node name="DialogueBox" parent="." unique_id=737193392 instance=ExtResource("7_nlybu")]
+
+[node name="RoomDEntrance" type="Area2D" parent="."]
+position = Vector2(696, 120)
+collision_layer = 0
+script = ExtResource("3_room_door")
+target_room_path = "res://scenes/maps/levels/Floor 1/rooms/room_d.tscn"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDEntrance"]
+shape = SubResource("RectangleShape2D_RoomDoor")
+
+[node name="DoorMarker" type="Polygon2D" parent="RoomDEntrance"]
+color = Color(0.6, 0.85, 1.0, 0.32)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="RoomDEntrance"]
+offset_left = -70.0
+offset_top = -56.0
+offset_right = 70.0
+offset_bottom = -33.0
+text = "Press F: Frost Crypt"
+
+[node name="RoomDReturn" type="Marker2D" parent="."]
+position = Vector2(696, 140)
+
+[node name="RoomEEntrance" type="Area2D" parent="."]
+position = Vector2(792, 424)
+collision_layer = 0
+script = ExtResource("3_room_door")
+target_room_path = "res://scenes/maps/levels/Floor 1/rooms/room_e.tscn"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomEEntrance"]
+shape = SubResource("RectangleShape2D_RoomDoor")
+
+[node name="DoorMarker" type="Polygon2D" parent="RoomEEntrance"]
+color = Color(0.55, 1.0, 0.5, 0.32)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="RoomEEntrance"]
+offset_left = -70.0
+offset_top = -56.0
+offset_right = 70.0
+offset_bottom = -33.0
+text = "Press F: Venom Cellar"
+
+[node name="RoomEReturn" type="Marker2D" parent="."]
+position = Vector2(792, 444)
+
+[node name="RoomFEntrance" type="Area2D" parent="."]
+position = Vector2(632, 584)
+collision_layer = 0
+script = ExtResource("3_room_door")
+target_room_path = "res://scenes/maps/levels/Floor 1/rooms/room_f.tscn"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomFEntrance"]
+shape = SubResource("RectangleShape2D_RoomDoor")
+
+[node name="DoorMarker" type="Polygon2D" parent="RoomFEntrance"]
+color = Color(1.0, 0.6, 0.3, 0.32)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="RoomFEntrance"]
+offset_left = -70.0
+offset_top = -56.0
+offset_right = 70.0
+offset_bottom = -33.0
+text = "Press F: Ember Forge"
+
+[node name="RoomFReturn" type="Marker2D" parent="."]
+position = Vector2(632, 604)
+
+[node name="RoomGEntrance" type="Area2D" parent="."]
+position = Vector2(248, 440)
+collision_layer = 0
+script = ExtResource("3_room_door")
+target_room_path = "res://scenes/maps/levels/Floor 1/rooms/room_g.tscn"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomGEntrance"]
+shape = SubResource("RectangleShape2D_RoomDoor")
+
+[node name="DoorMarker" type="Polygon2D" parent="RoomGEntrance"]
+color = Color(1.0, 0.85, 0.4, 0.32)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="RoomGEntrance"]
+offset_left = -70.0
+offset_top = -56.0
+offset_right = 70.0
+offset_bottom = -33.0
+text = "Press F: Gilded Vault"
+
+[node name="RoomGReturn" type="Marker2D" parent="."]
+position = Vector2(248, 460)
+
