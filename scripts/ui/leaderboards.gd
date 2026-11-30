@@ -47,10 +47,12 @@ const ANALYTICS_VALUE_LABELS := [
 
 @onready var analytics_scroll: ScrollContainer = $MainMargin/MainVBox/Content/AnalyticsScroll
 @onready var leaderboards_scroll: ScrollContainer = $MainMargin/MainVBox/Content/LeaderboardsScroll
-@onready var player_rows: VBoxContainer = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/PlayerScroll/PlayerRows
+@onready var player_rows: VBoxContainer = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/PlayerRows
 @onready var total_players_value: Label = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/SummaryCard/LeaderboardSummary/PlayersCard/PlayersVBox/TotalPlayersValue
 @onready var my_rank_value: Label = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/SummaryCard/LeaderboardSummary/RankCard/RankVBox2/MyRankValue
 @onready var status_label: Label = $MainMargin/MainVBox/StatusLabel
+@onready var score_graph: Control = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/ScoreGraphCard/ScoreGraphVBox/LeaderboardBarChart
+@onready var score_graph_empty_label: Label = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/ScoreGraphCard/ScoreGraphVBox/ScoreGraphEmptyLabel
 
 var analytics_refresh_timer: Timer
 var analytics_value_labels: Dictionary = {}
@@ -168,29 +170,35 @@ func _on_game_api_response_received(
 
 	if not success:
 		_show_status(message)
+		_display_score_graph([])
 		return
 
 	var entries: Variant = data.get("leaderboard", [])
 	if not (entries is Array):
 		_show_status("The server returned invalid leaderboard data.")
+		_display_score_graph([])
 		return
 
 	_clear_rows()
 	total_players_value.text = str(int(data.get("total_players", 0)))
 	my_rank_value.text = "N/A"
 
+	var graph_entries: Array[Dictionary] = []
 	for entry in entries:
 		if not (entry is Dictionary):
 			continue
 
-		var rank := int(entry.get("rank", 0))
-		var username := str(entry.get("username", ""))
-		var score := int(entry.get("score", 0))
+		var entry_data: Dictionary = entry
+		var rank := int(entry_data.get("rank", 0))
+		var username := str(entry_data.get("username", ""))
+		var score := int(entry_data.get("score", 0))
 		_add_row(rank, username, score)
+		graph_entries.append(entry_data)
 
 		if username == Session.username:
 			my_rank_value.text = str(rank)
 
+	_display_score_graph(graph_entries)
 	status_label.hide()
 
 
@@ -399,6 +407,17 @@ func _add_row(rank: int, username: String, score: int) -> void:
 func _clear_rows() -> void:
 	for row in player_rows.get_children():
 		row.queue_free()
+
+
+func _display_score_graph(entries: Array[Dictionary]) -> void:
+	if entries.is_empty():
+		score_graph_empty_label.show()
+		var empty_entries: Array[Dictionary] = []
+		score_graph.call("set_entries", empty_entries)
+		return
+
+	score_graph_empty_label.hide()
+	score_graph.call("set_entries", entries)
 
 
 func _show_status(message: String) -> void:
