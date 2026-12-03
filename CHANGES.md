@@ -21,6 +21,10 @@ Regenerate/modify with `tools/build_maps.gd` (see header).
 - Global theme `resources/ui/game_theme.tres` (set in Project Settings > GUI > Theme).
 - New Settings dialog (master/music/SFX volume, fullscreen) in the main menu (new Settings button) and the pause menu.
 - Location banner on entering new maps; readable HUD health bar; pause menu restyled.
+- Login/register: wide rounded card with a transparent textured background, Nunito Black title, Nunito inputs, and pill-shaped buttons.
+- Leaderboards: score bar chart sits above the rank table, with rounded cards, rank medals, grouped scores, and a responsive three-column table.
+- Typography: consistent Nunito across login, leaderboards, and analytics (Nunito Black headings, Nunito Bold values, Nunito body) instead of Cinzel body text.
+- Analytics: responsive stat rows (no fixed-width spacing) so the panel fits inside the game viewport and scrolls vertically.
 
 ## Polish
 - Screen shake when hit, smooth HP bar + low-health tint, pulsing door pads, music per scene/battle/boss.

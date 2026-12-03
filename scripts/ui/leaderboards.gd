@@ -362,46 +362,118 @@ func _format_puzzle_time(seconds: float) -> String:
 	return "%.2f s" % seconds
 
 
-# Set this path to your gold bar's HBoxContainer (the one holding RANK / PLAYER / SCORE)
-@onready var header_row: HBoxContainer = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/TableCard/TableHeader
+const ROW_HEIGHT := 42.0
+const RANK_COLUMN_WIDTH := 160.0
+const SCORE_COLUMN_WIDTH := 220.0
+const ROW_COLOR_A := Color(0.10980392, 0.101960786, 0.16862746, 0.85)
+const ROW_COLOR_B := Color(0.12941177, 0.11764706, 0.19607843, 0.85)
+const ROW_COLOR_TOP := Color(0.2, 0.16078432, 0.2901961, 1)
+const ROW_BORDER := Color(0.9098039, 0.77254903, 0.42745098, 0.45)
+const ROW_TEXT := Color(0.9490196, 0.92156863, 0.8666667, 1)
+const ROW_TEXT_MUTED := Color(0.77254903, 0.7137255, 0.9098039, 1)
+const ROW_TEXT_GOLD := Color(0.9098039, 0.77254903, 0.42745098, 1)
+const ROW_TEXT_SILVER := Color(0.81960785, 0.84705883, 0.9098039, 1)
+const ROW_TEXT_BRONZE := Color(0.85882354, 0.5882353, 0.3647059, 1)
 
 
-const ROW_HEIGHT := 40.0
-const CELL_PADDING := 24.0
+func _make_row_style(index: int) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	if index == 0:
+		style.bg_color = ROW_COLOR_TOP
+	elif index % 2 == 0:
+		style.bg_color = ROW_COLOR_A
+	else:
+		style.bg_color = ROW_COLOR_B
+	style.corner_radius_top_left = 12
+	style.corner_radius_top_right = 12
+	style.corner_radius_bottom_right = 12
+	style.corner_radius_bottom_left = 12
+	style.content_margin_left = 16.0
+	style.content_margin_top = 6.0
+	style.content_margin_right = 16.0
+	style.content_margin_bottom = 6.0
+	if index < 3:
+		style.border_width_left = 1
+		style.border_width_top = 1
+		style.border_width_right = 1
+		style.border_width_bottom = 1
+		style.border_color = ROW_BORDER
+	return style
 
 
-func _add_cell(row: Control, text: String, header_cell: Control) -> void:
+func _make_row_label(
+	text: String,
+	width: float,
+	expand: bool,
+	color: Color
+) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.clip_text = false
-	label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-	row.add_child(label)  # add first so the theme/font is applied before measuring
+	label.size_flags_horizontal = (
+		Control.SIZE_EXPAND_FILL if expand else Control.SIZE_FILL
+	)
+	label.custom_minimum_size = Vector2(width, ROW_HEIGHT)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", 17)
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	return label
 
-	var text_width := label.get_minimum_size().x + CELL_PADDING
-	var width := maxf(header_cell.size.x, text_width)
-	var center_x := header_cell.global_position.x + header_cell.size.x * 0.5 - player_rows.global_position.x
 
-	label.position = Vector2(center_x - width * 0.5, 0.0)
-	label.size = Vector2(width, ROW_HEIGHT)
+func _rank_color(rank: int) -> Color:
+	if rank == 1:
+		return ROW_TEXT_GOLD
+	if rank == 2:
+		return ROW_TEXT_SILVER
+	if rank == 3:
+		return ROW_TEXT_BRONZE
+	return ROW_TEXT_MUTED
 
 
 func _add_row(rank: int, username: String, score: int) -> void:
-	var header_cells := header_row.get_children()
-	if header_cells.size() < 3:
-		push_error("Header row needs 3 children (rank, player, score).")
-		return
-
-	var row := Control.new()
-	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	var row := PanelContainer.new()
+	row.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.clip_contents = false
+	row.add_theme_stylebox_override(
+		"panel",
+		_make_row_style(player_rows.get_child_count())
+	)
+
+	var row_box := HBoxContainer.new()
+	row_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row_box.add_theme_constant_override("separation", 0)
+	row.add_child(row_box)
+
+	row_box.add_child(
+		_make_row_label(str(rank), RANK_COLUMN_WIDTH, false, _rank_color(rank))
+	)
+
+	var name_label := _make_row_label(username, 0.0, true, ROW_TEXT)
+	name_label.tooltip_text = username
+	row_box.add_child(name_label)
+
+	row_box.add_child(
+		_make_row_label(
+			_format_score(score),
+			SCORE_COLUMN_WIDTH,
+			false,
+			ROW_TEXT_GOLD
+		)
+	)
+
 	player_rows.add_child(row)
 
-	_add_cell(row, str(rank), header_cells[0])
-	_add_cell(row, username, header_cells[1])
-	_add_cell(row, str(score), header_cells[2])
+
+func _format_score(value: int) -> String:
+	var digits := str(absi(value))
+	var grouped := ""
+	while digits.length() > 3:
+		grouped = "," + digits.substr(digits.length() - 3) + grouped
+		digits = digits.substr(0, digits.length() - 3)
+	grouped = digits + grouped
+	return ("-" + grouped) if value < 0 else grouped
 
 
 func _clear_rows() -> void:
