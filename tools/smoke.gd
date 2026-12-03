@@ -21,19 +21,16 @@ func _ready() -> void:
 	await get_tree().create_timer(1.5).timeout
 	var mgr := get_tree().get_first_node_in_group("dungeon_manager")
 	print("manager: ", mgr != null)
-	for rid in ["room_d", "room_e", "room_f", "room_g"]:
-		await mgr.load_floor("res://scenes/maps/levels/Floor 2/rooms/%s.tscn" % rid, true, ^"DungeonSpawn")
+	for rid in ["room_d", "room_e", "room_f", "room_g", "room_a"]:
+		await mgr.load_floor("res://scenes/maps/levels/Floor 1/rooms/%s.tscn" % rid, true, ^"DungeonSpawn")
 		await get_tree().create_timer(0.8).timeout
 		var enemies := get_tree().get_nodes_in_group("enemies").size()
 		var player := level.get_node("player") as Node2D
 		var spawn := mgr.current_floor.get_node("DungeonSpawn") as Node2D
 		print(rid, " enemies=", enemies, " player_at_spawn=", player.global_position.distance_to(spawn.global_position) < 40.0, " music=", AudioManager.current_music())
-	await mgr.load_floor("res://scenes/maps/levels/Floor 1/rooms/room_a.tscn", true, ^"DungeonSpawn")
-	await get_tree().create_timer(0.8).timeout
-	print("room_a loaded from Floor 1/rooms")
-	# return trip to Floor 2 hub using the new return markers
+	# return trip to hub using the new return markers
 	for k in ["D", "E", "F", "G"]:
-		await mgr.load_floor("res://scenes/maps/levels/Floor 2/dungeon_2_floor.tscn", true, NodePath("Room%sReturn" % k))
+		await mgr.load_floor("res://scenes/maps/levels/Floor 1/dungeon_1_floor.tscn", true, NodePath("Room%sReturn" % k))
 		await get_tree().create_timer(0.3).timeout
 		var p := (level.get_node("player") as Node2D).global_position
 		print("return marker Room", k, " -> player at ", p)

@@ -1,15 +1,14 @@
 extends SceneTree
-# Generates the four dungeon wing maps in Floor 2/rooms. Run:
+# Generates the four new dungeon wing maps. Run:
 #   godot --headless --path . --script res://tools/build_maps.gd
 
-# Floor 1 is still the wall/decor stamp library for the generated rooms.
 const FLOOR1 := "res://scenes/maps/levels/Floor 1/dungeon_1_floor.tscn"
 const SHELL := "res://scenes/maps/tile_maps.tscn"
-const OUT_DIR := "res://scenes/maps/levels/Floor 2/rooms/"
+const OUT_DIR := "res://scenes/maps/levels/Floor 1/rooms/"
 const WALL_SCRIPT := "res://scripts/dungeon/wall_collision_setup.gd"
 const ROOM_DOOR := "res://scripts/dungeon/room_door.gd"
 const ROOM_ZONE := "res://scripts/dungeon/room_zone.gd"
-const FLOOR2_PATH := "res://scenes/maps/levels/Floor 2/dungeon_2_floor.tscn"
+const FLOOR1_PATH := "res://scenes/maps/levels/Floor 1/dungeon_1_floor.tscn"
 
 # Stamp library: rectangles copied from Floor 1's hand-built walls (x0,y0,x1,y1 inclusive).
 const S_LONG := Rect2i(4, 20, 19, 6)      # long brick wall with torches
@@ -209,11 +208,11 @@ func _build(m: Dictionary, f1_wall: TileMapLayer, f1_decor: TileMapLayer, top_de
 
 	# Return door (stairs back up), placed beside the entry.
 	var door := Area2D.new()
-	door.name = "ReturnToFloor2"
+	door.name = "ReturnToFloor1"
 	door.collision_layer = 0
 	door.position = entry_pos + Vector2(0, -20)
 	door.set_script(load(ROOM_DOOR))
-	door.set("target_room_path", FLOOR2_PATH)
+	door.set("target_room_path", FLOOR1_PATH)
 	door.set("target_spawn_marker", NodePath("%sReturn" % m["name"]))
 	root.add_child(door)
 	door.owner = root
