@@ -1,5 +1,7 @@
 extends Control
 
+const ScoreBarChart := preload("res://scripts/ui/score_bar_chart.gd")
+
 const ANALYTICS_REFRESH_INTERVAL := 5.0
 const ANALYTICS_REQUIRED_FIELDS := [
 	"character_class",
@@ -47,14 +49,13 @@ const ANALYTICS_VALUE_LABELS := [
 
 @onready var analytics_scroll: ScrollContainer = $MainMargin/MainVBox/Content/AnalyticsScroll
 @onready var leaderboards_scroll: ScrollContainer = $MainMargin/MainVBox/Content/LeaderboardsScroll
-@onready var player_rows: VBoxContainer = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/PlayerRows
+@onready var player_rows: VBoxContainer = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/PlayerScroll/PlayerRows
 @onready var total_players_value: Label = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/SummaryCard/LeaderboardSummary/PlayersCard/PlayersVBox/TotalPlayersValue
 @onready var my_rank_value: Label = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/SummaryCard/LeaderboardSummary/RankCard/RankVBox2/MyRankValue
 @onready var status_label: Label = $MainMargin/MainVBox/StatusLabel
-@onready var score_graph: Control = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/ScoreGraphCard/ScoreGraphVBox/LeaderboardBarChart
-@onready var score_graph_empty_label: Label = $MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/ScoreGraphCard/ScoreGraphVBox/ScoreGraphEmptyLabel
 
 var analytics_refresh_timer: Timer
+var score_chart: Control
 var analytics_value_labels: Dictionary = {}
 var analytics_request_pending := false
 var analytics_request_user_id := -1
@@ -65,6 +66,8 @@ func _ready() -> void:
 	analytics_scroll.show()
 	leaderboards_scroll.hide()
 	status_label.hide()
+	_build_score_chart()
+	call_deferred("_fit_leaderboards_scroll")
 	_cache_analytics_labels()
 	_set_analytics_placeholders("--")
 	_set_analytics_identity(
@@ -170,35 +173,40 @@ func _on_game_api_response_received(
 
 	if not success:
 		_show_status(message)
-		_display_score_graph([])
 		return
 
 	var entries: Variant = data.get("leaderboard", [])
 	if not (entries is Array):
 		_show_status("The server returned invalid leaderboard data.")
-		_display_score_graph([])
 		return
 
 	_clear_rows()
 	total_players_value.text = str(int(data.get("total_players", 0)))
 	my_rank_value.text = "N/A"
 
-	var graph_entries: Array[Dictionary] = []
+	# Bar graph of the top scores (entries arrive ranked best-first).
+	if score_chart != null:
+		score_chart.set_entries(entries, Session.username)
+
 	for entry in entries:
 		if not (entry is Dictionary):
 			continue
 
-		var entry_data: Dictionary = entry
-		var rank := int(entry_data.get("rank", 0))
-		var username := str(entry_data.get("username", ""))
-		var score := int(entry_data.get("score", 0))
+		var rank := int(entry.get("rank", 0))
+		var username := str(entry.get("username", ""))
+		var raw_score: Variant = entry.get("score", 0)
+		var score := int(raw_score) if raw_score != null else 0
 		_add_row(rank, username, score)
-		graph_entries.append(entry_data)
 
 		if username == Session.username:
 			my_rank_value.text = str(rank)
 
-	_display_score_graph(graph_entries)
+	# Size the table to its rows so the chart sits right below it.
+	var table_scroll := player_rows.get_parent() as ScrollContainer
+	if table_scroll != null:
+		var row_step := ROW_HEIGHT + player_rows.get_theme_constant("separation", "VBoxContainer")
+		table_scroll.custom_minimum_size.y = clampf(entries.size() * row_step + 12.0, 80.0, 600.0)
+
 	status_label.hide()
 
 
@@ -404,20 +412,59 @@ func _add_row(rank: int, username: String, score: int) -> void:
 	_add_cell(row, str(score), header_cells[2])
 
 
+# The scene's leaderboard scroll area is taller than the window, which hides the
+# bottom of the page. Trim it so everything (including the chart) can be reached.
+func _fit_leaderboards_scroll() -> void:
+	await get_tree().process_frame
+	var overflow := leaderboards_scroll.get_global_rect().end.y - get_viewport_rect().size.y
+	if overflow > 0.0:
+		leaderboards_scroll.offset_bottom -= overflow
+
+
+func _build_score_chart() -> void:
+	var vbox := find_child("LeaderboardsVBox", true, false) as VBoxContainer
+	if vbox == null:
+		push_error("Score chart: could not find LeaderboardsVBox in the scene.")
+		return
+
+	var card := PanelContainer.new()
+	card.name = "ScoreChartCard"
+	# Dark card with a gold border so the chart is easy to read.
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.07, 0.065, 0.12, 1.0)
+	style.border_color = Color(0.72, 0.55, 0.12, 1.0)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
+	card.add_theme_stylebox_override("panel", style)
+
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 6)
+	card.add_child(inner)
+
+	var title := Label.new()
+	title.text = "TOP SCORES"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", Color(0.95, 0.80, 0.35))
+	var header_label := header_row.get_child(0) as Label if header_row.get_child_count() > 0 else null
+	if header_label != null and header_label.has_theme_font_override("font"):
+		title.add_theme_font_override("font", header_label.get_theme_font("font"))
+	inner.add_child(title)
+
+	score_chart = ScoreBarChart.new()
+	inner.add_child(score_chart)
+
+	# add_child puts the card at the end, so the graph shows below the table.
+	vbox.add_child(card)
+
+
 func _clear_rows() -> void:
 	for row in player_rows.get_children():
 		row.queue_free()
-
-
-func _display_score_graph(entries: Array[Dictionary]) -> void:
-	if entries.is_empty():
-		score_graph_empty_label.show()
-		var empty_entries: Array[Dictionary] = []
-		score_graph.call("set_entries", empty_entries)
-		return
-
-	score_graph_empty_label.hide()
-	score_graph.call("set_entries", entries)
 
 
 func _show_status(message: String) -> void:

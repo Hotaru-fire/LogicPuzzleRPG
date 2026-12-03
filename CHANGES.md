@@ -1,14 +1,14 @@
 # Changes in this version
 
-## 4 side maps (Floor 2 hub -> glowing pads on the floor, press F)
+## 4 new maps (Floor 1 hub -> glowing pads on the floor, press F)
 | Map | File | Music |
 |---|---|---|
-| Frost Crypt  | scenes/maps/levels/Floor 2/rooms/room_d.tscn | frost |
+| Frost Crypt  | scenes/maps/levels/Floor 1/rooms/room_d.tscn | frost |
 | Venom Cellar | .../room_e.tscn | venom |
 | Ember Forge  | .../room_f.tscn | ember |
 | Gilded Vault | .../room_g.tscn | vault |
-Each has its own layout, color theme, 4-5 enemy spawns, candles, a title banner and a return door to Floor 2.
-They live in `Floor 2/rooms/` so saving/loading and battle-return work unchanged.
+Each has its own layout, color theme, 4-5 enemy spawns, candles, a title banner and a return door.
+They live in the existing `rooms/` folder so saving/loading and battle-return work unchanged.
 Regenerate/modify with `tools/build_maps.gd` (see header).
 
 ## Audio
