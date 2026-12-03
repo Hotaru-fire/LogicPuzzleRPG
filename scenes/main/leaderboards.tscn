@@ -2,7 +2,7 @@
 
 [ext_resource type="FontFile" uid="uid://c5vadbmr6ktn3" path="res://assets/fonts/Cinzel/Cinzel-VariableFont_wght.ttf" id="1_k1hxs"]
 [ext_resource type="Script" uid="uid://ba8epx84xpl84" path="res://scripts/ui/leaderboards.gd" id="1_utcwe"]
-[ext_resource type="Script" path="res://scripts/ui/leaderboard_bar_chart.gd" id="2_chart"]
+[ext_resource type="Script" uid="uid://c88a4lhm4vdoq" path="res://scripts/ui/leaderboard_bar_chart.gd" id="2_chart"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ptxvi"]
 bg_color = Color(0.16078432, 0.14117648, 0.23529412, 1)
@@ -206,7 +206,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 horizontal_scroll_mode = 0
-vertical_scroll_mode = 1
 
 [node name="AnalyticsPanel" type="PanelContainer" parent="MainMargin/MainVBox/Content/AnalyticsScroll" unique_id=1823505650]
 custom_minimum_size = Vector2(0, 650)
@@ -665,8 +664,6 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-horizontal_scroll_mode = 1
-vertical_scroll_mode = 1
 
 [node name="LeaderboardsPanel" type="PanelContainer" parent="MainMargin/MainVBox/Content/LeaderboardsScroll" unique_id=259729205]
 custom_minimum_size = Vector2(1152, 0)
@@ -759,15 +756,15 @@ layout_mode = 2
 size_flags_horizontal = 3
 alignment = 1
 
-[node name="ScoreGraphCard" type="PanelContainer" parent="MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox"]
+[node name="ScoreGraphCard" type="PanelContainer" parent="MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox" unique_id=1463723062]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_f0d1l")
 
-[node name="ScoreGraphVBox" type="VBoxContainer" parent="MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/ScoreGraphCard"]
+[node name="ScoreGraphVBox" type="VBoxContainer" parent="MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/ScoreGraphCard" unique_id=1686873766]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ScoreGraphTitle" type="Label" parent="MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/ScoreGraphCard/ScoreGraphVBox"]
+[node name="ScoreGraphTitle" type="Label" parent="MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/ScoreGraphCard/ScoreGraphVBox" unique_id=935669993]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 0.5019608, 1)
 theme_override_fonts/font = ExtResource("1_k1hxs")
@@ -775,14 +772,14 @@ theme_override_font_sizes/font_size = 24
 text = "TOP PLAYER SCORES (HIGHEST TO LOWEST)"
 horizontal_alignment = 1
 
-[node name="ScoreGraphEmptyLabel" type="Label" parent="MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/ScoreGraphCard/ScoreGraphVBox"]
+[node name="ScoreGraphEmptyLabel" type="Label" parent="MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/ScoreGraphCard/ScoreGraphVBox" unique_id=1501217335]
 visible = false
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_k1hxs")
 text = "No score data yet."
 horizontal_alignment = 1
 
-[node name="LeaderboardBarChart" type="Control" parent="MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/ScoreGraphCard/ScoreGraphVBox"]
+[node name="LeaderboardBarChart" type="Control" parent="MainMargin/MainVBox/Content/LeaderboardsScroll/LeaderboardsPanel/LeaderboardsVBox/ScoreGraphCard/ScoreGraphVBox" unique_id=1037347516]
 layout_mode = 2
 script = ExtResource("2_chart")
 
