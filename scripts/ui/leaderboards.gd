@@ -185,10 +185,13 @@ func _on_game_api_response_received(
 	my_rank_value.text = "N/A"
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 	# Bar graph of the top scores (entries arrive ranked best-first).
 	if score_chart != null:
 		score_chart.set_entries(entries, Session.username)
 
+=======
+>>>>>>> parent of 619e89fa (latest up)
 =======
 >>>>>>> parent of 619e89fa (latest up)
 	for entry in entries:
@@ -198,8 +201,12 @@ func _on_game_api_response_received(
 		var rank := int(entry.get("rank", 0))
 		var username := str(entry.get("username", ""))
 <<<<<<< HEAD
+<<<<<<< HEAD
 		var raw_score: Variant = entry.get("score", 0)
 		var score := int(raw_score) if raw_score != null else 0
+=======
+		var score := int(entry.get("score", 0))
+>>>>>>> parent of 619e89fa (latest up)
 =======
 		var score := int(entry.get("score", 0))
 >>>>>>> parent of 619e89fa (latest up)
@@ -209,12 +216,15 @@ func _on_game_api_response_received(
 			my_rank_value.text = str(rank)
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 	# Size the table to its rows so the chart sits right below it.
 	var table_scroll := player_rows.get_parent() as ScrollContainer
 	if table_scroll != null:
 		var row_step := ROW_HEIGHT + player_rows.get_theme_constant("separation", "VBoxContainer")
 		table_scroll.custom_minimum_size.y = clampf(entries.size() * row_step + 12.0, 80.0, 600.0)
 
+=======
+>>>>>>> parent of 619e89fa (latest up)
 =======
 >>>>>>> parent of 619e89fa (latest up)
 	status_label.hide()

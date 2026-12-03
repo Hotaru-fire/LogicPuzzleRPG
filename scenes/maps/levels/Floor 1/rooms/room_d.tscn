@@ -30,6 +30,9 @@
 [ext_resource type="Texture2D" uid="uid://dj7n07gtbkqpk" path="res://assets/map tileset/Hero spawn/Texture/TX Props.png" id="13_y50rh"]
 [ext_resource type="Texture2D" uid="uid://dy5enm8actueb" path="res://assets/main/sprites/dungeon_entrance.png" id="14_door_tex"]
 [ext_resource type="PackedScene" path="res://scenes/puzzles/hint_npc.tscn" id="15_hint_npc"]
+<<<<<<< HEAD:scenes/maps/levels/Floor 1/rooms/room_d.tscn
+>>>>>>> parent of 619e89fa (latest up):scenes/maps/levels/Floor 2/rooms/room_d.tscn
+=======
 >>>>>>> parent of 619e89fa (latest up):scenes/maps/levels/Floor 2/rooms/room_d.tscn
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
