@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+<<<<<<< HEAD:scenes/maps/levels/Floor 1/rooms/room_d.tscn
 [ext_resource type="PackedScene" path="res://scenes/maps/tile_maps.tscn" id="1_08tiu"]
 [ext_resource type="Texture2D" path="res://assets/map tileset/dungeon/mainlevbuild.png" id="2_tuq1l"]
 [ext_resource type="Script" path="res://scripts/dungeon/wall_collision_setup.gd" id="3_2p31g"]
@@ -11,6 +12,25 @@
 [ext_resource type="Texture2D" path="res://assets/map tileset/dungeon/candleA_03.png" id="9_tl6so"]
 [ext_resource type="Texture2D" path="res://assets/map tileset/dungeon/candleA_04.png" id="10_2cf0k"]
 [ext_resource type="Script" path="res://scripts/dungeon/room_zone.gd" id="11_n7h0a"]
+=======
+[ext_resource type="PackedScene" uid="uid://by0aq6evrjfw2" path="res://scenes/maps/tile_maps.tscn" id="1_08tiu"]
+[ext_resource type="Texture2D" uid="uid://cntyn5hclrswi" path="res://assets/map tileset/dungeon/mainlevbuild.png" id="2_tuq1l"]
+[ext_resource type="Script" uid="uid://daywbqbk30g5k" path="res://scripts/dungeon/wall_collision_setup.gd" id="3_2p31g"]
+[ext_resource type="Texture2D" uid="uid://c6fdh07o370c2" path="res://assets/map tileset/dungeon/decorative.png" id="4_apepn"]
+[ext_resource type="Texture2D" uid="uid://vvpa5voo0ctt" path="res://assets/map tileset/Hero spawn/Texture/TX Tileset Stone Ground.png" id="5_367j4"]
+[ext_resource type="Texture2D" uid="uid://c53tyc6i5ja5q" path="res://assets/map tileset/dungeon/torch_4.png" id="5_uqxl0"]
+[ext_resource type="Script" uid="uid://cqmbpmsuvpr2w" path="res://scripts/dungeon/room_door.gd" id="6_l8fjr"]
+[ext_resource type="Texture2D" uid="uid://cg0o35aa2llhh" path="res://assets/map tileset/dungeon/candleA_01.png" id="7_yalbu"]
+[ext_resource type="Texture2D" uid="uid://dg7pqe70gughd" path="res://assets/map tileset/dungeon/candleA_02.png" id="8_o4x4v"]
+[ext_resource type="Texture2D" uid="uid://cua1t2cc48yrm" path="res://assets/map tileset/dungeon/candleA_03.png" id="9_tl6so"]
+[ext_resource type="Texture2D" uid="uid://cm1nsp1tei873" path="res://assets/map tileset/dungeon/candleA_04.png" id="10_2cf0k"]
+[ext_resource type="Script" uid="uid://di75xhsdwt82i" path="res://scripts/dungeon/room_zone.gd" id="11_n7h0a"]
+[ext_resource type="PackedScene" path="res://scenes/puzzles/pressure_plates_puzzle.tscn" id="12_puzzle"]
+[ext_resource type="Script" uid="uid://d3wufxka8kesh" path="res://scripts/puzzles/puzzle_door.gd" id="13_door_script"]
+[ext_resource type="Texture2D" uid="uid://dj7n07gtbkqpk" path="res://assets/map tileset/Hero spawn/Texture/TX Props.png" id="13_y50rh"]
+[ext_resource type="Texture2D" uid="uid://dy5enm8actueb" path="res://assets/main/sprites/dungeon_entrance.png" id="14_door_tex"]
+[ext_resource type="PackedScene" path="res://scenes/puzzles/hint_npc.tscn" id="15_hint_npc"]
+>>>>>>> parent of 619e89fa (latest up):scenes/maps/levels/Floor 2/rooms/room_d.tscn
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_tuq1l")
