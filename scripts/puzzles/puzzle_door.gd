@@ -16,6 +16,8 @@ func _ready() -> void:
 		door_sprite = get_node_or_null("DoorVisual") as Sprite2D
 	if door_sprite != null and door_sprite.texture == null:
 		door_sprite.texture = closed_texture
+	if _opened:
+		visible = false
 
 
 func open() -> void:
@@ -26,9 +28,10 @@ func open() -> void:
 	if shape != null:
 		shape.set_deferred("disabled", true)
 	if door_sprite == null:
+		visible = false
 		return
 	if opened_texture != null:
 		door_sprite.texture = opened_texture
 		return
-	var tween := create_tween()
-	tween.tween_property(door_sprite, "modulate:a", 0.0, open_fade_time)
+	# No opened texture: hide the door completely when solved.
+	visible = false

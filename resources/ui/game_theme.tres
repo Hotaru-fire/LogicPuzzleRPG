@@ -1,6 +1,6 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://b54tyxlms1gl2"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/Nunito/Nunito-VariableFont_wght.ttf" id="1_wir6v"]
+[ext_resource type="FontFile" uid="uid://cyxjm36ca8e7y" path="res://assets/fonts/Nunito/Nunito-VariableFont_wght.ttf" id="1_wir6v"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1e81c"]
 content_margin_left = 14.0

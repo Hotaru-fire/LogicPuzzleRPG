@@ -552,6 +552,17 @@ func boss_defeated() -> void:
 		else:
 			enemy_sprite.stop()
 
+	# Let the death animation play, then return to the floor the fight started on.
+	await get_tree().create_timer(1.0).timeout
+	if not is_instance_valid(self):
+		return
+
+	print("Returning to dungeon floor: ", BattleData.return_scene)
+	if not BattleData.return_scene.is_empty():
+		get_tree().change_scene_to_file(BattleData.return_scene)
+	else:
+		push_error("Cannot return to dungeon: BattleData.return_scene is empty!")
+
 
 func player_defeated() -> void:
 	if battle_ended:

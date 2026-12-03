@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://by0aq6evrjfw2" path="res://scenes/maps/tile_maps.tscn" id="1_hreg6"]
 [ext_resource type="Texture2D" uid="uid://cntyn5hclrswi" path="res://assets/map tileset/dungeon/mainlevbuild.png" id="2_7yfae"]
+[ext_resource type="Script" uid="uid://cqmbpmsuvpr2w" path="res://scripts/dungeon/room_door.gd" id="3_room_door"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_t8xru"]
 texture = ExtResource("2_7yfae")
@@ -2071,6 +2072,9 @@ terrain_set_0/terrain_0/name = "Terrain 0"
 terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
 sources/0 = SubResource("TileSetAtlasSource_hreg6")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_Floor2RoomDoor"]
+size = Vector2(36, 48)
+
 [node name="Floor2" type="Node2D" unique_id=1902637122]
 
 [node name="TileMaps" parent="." unique_id=810194849 instance=ExtResource("1_hreg6")]
@@ -2092,3 +2096,23 @@ position = Vector2(267, 144)
 position = Vector2(571, 344)
 
 [node name="BossSpawnPoint" type="Marker2D" parent="BossSpawnPoints" unique_id=1143714415]
+
+[node name="RoomDEntrance" type="Area2D" parent="." unique_id=2031269160]
+position = Vector2(914, 351)
+collision_layer = 0
+script = ExtResource("3_room_door")
+target_room_path = "res://scenes/maps/levels/Floor 2/rooms/room_d.tscn"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomDEntrance" unique_id=934005494]
+shape = SubResource("RectangleShape2D_Floor2RoomDoor")
+
+[node name="DoorMarker" type="Polygon2D" parent="RoomDEntrance" unique_id=1061638870]
+color = Color(0.6, 0.85, 1, 0.32)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="RoomDEntrance" unique_id=1489746165]
+offset_left = -70.0
+offset_top = -56.0
+offset_right = 70.0
+offset_bottom = -33.0
+text = "Press F: Frost Crypt"
