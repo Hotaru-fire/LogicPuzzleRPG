@@ -3,9 +3,10 @@
 [ext_resource type="Script" uid="uid://djvw55lq48pou" path="res://scripts/database/login_register.gd" id="1_8x1u8"]
 [ext_resource type="Script" uid="uid://du3vn7r0mp7jb" path="res://scripts/ui/parallax_background.gd" id="2_ckjjb"]
 [ext_resource type="Texture2D" uid="uid://cw14tan7ko23t" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/dawn/layers/00_sky.png" id="2_d0nti"]
-[ext_resource type="Texture2D" uid="uid://ckoo8kx8ep18p" path="res://assets/dialogue assets/ui/x4/panels/panel_medium.png" id="2_etgfe"]
 [ext_resource type="Texture2D" uid="uid://docivp1h4er0x" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/dawn/layers/01_clouds.png" id="3_ckjjb"]
 [ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="3_s7053"]
+[ext_resource type="FontFile" uid="uid://sgygjac7o8hl" path="res://assets/fonts/Nunito/static/Nunito-SemiBold.ttf" id="3_nunito_semibold"]
+[ext_resource type="FontFile" uid="uid://dkoij1sl8sdnb" path="res://assets/fonts/Nunito/static/Nunito-Bold.ttf" id="3_nunito_bold"]
 [ext_resource type="Texture2D" uid="uid://2hitvgqmdy2q" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/dawn/layers/02_mountains.png" id="4_of2id"]
 [ext_resource type="Texture2D" uid="uid://q1slwpbp2qb7" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/dawn/layers/03_hills.png" id="5_b0idg"]
 [ext_resource type="Texture2D" uid="uid://ceuia8olhab07" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/dawn/layers/04_fog.png" id="6_5fpei"]
@@ -33,72 +34,182 @@
 [ext_resource type="Texture2D" uid="uid://dpvavrfdul33j" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/05_trees.png" id="28_huxb4"]
 [ext_resource type="Texture2D" uid="uid://c1xi11yv48uth" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/06_foreground.png" id="29_767rg"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_tnaqn"]
-texture = ExtResource("2_etgfe")
-texture_margin_left = 1.0
-texture_margin_top = 1.0
-texture_margin_right = 1.0
-texture_margin_bottom = 1.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ckjjb"]
-bg_color = Color(0.7764706, 0.6509804, 0.41960785, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_login_panel"]
+bg_color = Color(0.05882353, 0.06666667, 0.105882354, 0.72)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9098039, 0.8392157, 0.6784314, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+border_color = Color(0.8509804, 0.72156864, 0.44313726, 0.85)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 18
+shadow_offset = Vector2(0, 8)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_of2id"]
-bg_color = Color(0.6627451, 0.5372549, 0.3137255, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_login_input"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.047058824, 0.05490196, 0.08627451, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45490196, 0.39215687, 0.2627451, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_login_input_focus"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.07450981, 0.08627451, 0.13333334, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.7764706, 0.6509804, 0.41960785, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+border_color = Color(0.92941177, 0.8039216, 0.47843137, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b0idg"]
-bg_color = Color(0.8509804, 0.7411765, 0.5294118, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_login_primary"]
+content_margin_left = 26.0
+content_margin_top = 9.0
+content_margin_right = 26.0
+content_margin_bottom = 9.0
+bg_color = Color(0.80784315, 0.6784314, 0.43529412, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.94509804, 0.89411765, 0.77254903, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+border_color = Color(0.9490196, 0.87058824, 0.6431373, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5fpei"]
-bg_color = Color(0.50980395, 0.47058824, 0.34509805, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_login_primary_hover"]
+content_margin_left = 26.0
+content_margin_top = 9.0
+content_margin_right = 26.0
+content_margin_bottom = 9.0
+bg_color = Color(0.8901961, 0.77254903, 0.5372549, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.6392157, 0.5921569, 0.47058824, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+border_color = Color(1, 0.9411765, 0.78039217, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 6
+shadow_offset = Vector2(0, 2)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3w8e4"]
-bg_color = Color(0.9098039, 0.8392157, 0.6784314, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_login_primary_pressed"]
+content_margin_left = 26.0
+content_margin_top = 9.0
+content_margin_right = 26.0
+content_margin_bottom = 9.0
+bg_color = Color(0.65882355, 0.5294118, 0.30980393, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+border_color = Color(0.80784315, 0.6784314, 0.43529412, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_login_primary_disabled"]
+content_margin_left = 26.0
+content_margin_top = 9.0
+content_margin_right = 26.0
+content_margin_bottom = 9.0
+bg_color = Color(0.3764706, 0.34509805, 0.2784314, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45490196, 0.41960785, 0.3529412, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_login_secondary"]
+content_margin_left = 26.0
+content_margin_top = 9.0
+content_margin_right = 26.0
+content_margin_bottom = 9.0
+bg_color = Color(0.078431375, 0.08627451, 0.13725491, 0.55)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8509804, 0.72156864, 0.44313726, 0.8)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_login_secondary_hover"]
+content_margin_left = 26.0
+content_margin_top = 9.0
+content_margin_right = 26.0
+content_margin_bottom = 9.0
+bg_color = Color(0.8509804, 0.72156864, 0.44313726, 0.18)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9490196, 0.87058824, 0.6431373, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_login_secondary_pressed"]
+content_margin_left = 26.0
+content_margin_top = 9.0
+content_margin_right = 26.0
+content_margin_bottom = 9.0
+bg_color = Color(0.8509804, 0.72156864, 0.44313726, 0.32)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9490196, 0.87058824, 0.6431373, 1)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_login_focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9490196, 0.87058824, 0.6431373, 0.9)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_right = 23
+corner_radius_bottom_left = 23
 
 [node name="LoginRegister" type="Control" unique_id=1157974621]
 layout_mode = 3
@@ -1091,82 +1202,121 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1900031486]
-custom_minimum_size = Vector2(420, 400)
+custom_minimum_size = Vector2(760, 396)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_tnaqn")
+theme_override_styles/panel = SubResource("StyleBoxFlat_login_panel")
 
 [node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=156575985]
 layout_mode = 2
-theme_override_constants/margin_left = 70
-theme_override_constants/margin_top = 60
-theme_override_constants/margin_right = 70
+theme_override_constants/margin_left = 80
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 80
+theme_override_constants/margin_bottom = 34
 
 [node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=725032808]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 12
+alignment = 1
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1263918405]
 layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.9490196, 0.85882354, 0.6117647, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
 theme_override_fonts/font = ExtResource("3_s7053")
+theme_override_font_sizes/font_size = 34
 text = "WELCOME, ADVENTURER"
 horizontal_alignment = 1
 
 [node name="UsernameInput" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=135248137]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9411765, 0.92156863, 0.8666667, 1)
+theme_override_colors/font_placeholder_color = Color(0.6392157, 0.6392157, 0.72156864, 1)
+theme_override_colors/caret_color = Color(0.92941177, 0.8039216, 0.47843137, 1)
+theme_override_fonts/font = ExtResource("3_nunito_semibold")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_login_input")
+theme_override_styles/focus = SubResource("StyleBoxFlat_login_input_focus")
 placeholder_text = "Username"
 
 [node name="PasswordInput" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1131545092]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9411765, 0.92156863, 0.8666667, 1)
+theme_override_colors/font_placeholder_color = Color(0.6392157, 0.6392157, 0.72156864, 1)
+theme_override_colors/caret_color = Color(0.92941177, 0.8039216, 0.47843137, 1)
+theme_override_fonts/font = ExtResource("3_nunito_semibold")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_login_input")
+theme_override_styles/focus = SubResource("StyleBoxFlat_login_input_focus")
 placeholder_text = "Password"
 secret = true
 
 [node name="ConfirmPasswordInput" type="LineEdit" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1607752860]
 visible = false
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9411765, 0.92156863, 0.8666667, 1)
+theme_override_colors/font_placeholder_color = Color(0.6392157, 0.6392157, 0.72156864, 1)
+theme_override_colors/caret_color = Color(0.92941177, 0.8039216, 0.47843137, 1)
+theme_override_fonts/font = ExtResource("3_nunito_semibold")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_login_input")
+theme_override_styles/focus = SubResource("StyleBoxFlat_login_input_focus")
 placeholder_text = "Confirm Password"
 secret = true
 
 [node name="MessageLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=2098940152]
-custom_minimum_size = Vector2(10, 75)
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.05490196, 0.05490196, 1)
-theme_override_fonts/font = ExtResource("3_s7053")
-text = "Message"
+theme_override_colors/font_color = Color(1, 0.47058824, 0.47058824, 1)
+theme_override_fonts/font = ExtResource("3_nunito_semibold")
+theme_override_font_sizes/font_size = 16
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1887168609]
 layout_mode = 2
+theme_override_constants/separation = 14
 size_flags_horizontal = 4
+alignment = 1
 
 [node name="SubmitButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Buttons" unique_id=1331021826]
-custom_minimum_size = Vector2(100, 30)
+custom_minimum_size = Vector2(180, 46)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_focus_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_pressed_color = Color(0.94509804, 0.9098039, 0.8352941, 1)
-theme_override_colors/font_hover_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_disabled_color = Color(0.84705883, 0.7882353, 0.654902, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_ckjjb")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_of2id")
-theme_override_styles/hover = SubResource("StyleBoxFlat_b0idg")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_5fpei")
-theme_override_styles/focus = SubResource("StyleBoxFlat_3w8e4")
+theme_override_colors/font_color = Color(0.12941177, 0.14117648, 0.10980392, 1)
+theme_override_colors/font_focus_color = Color(0.12941177, 0.14117648, 0.10980392, 1)
+theme_override_colors/font_hover_color = Color(0.12941177, 0.14117648, 0.10980392, 1)
+theme_override_colors/font_pressed_color = Color(0.9490196, 0.92156863, 0.8666667, 1)
+theme_override_colors/font_disabled_color = Color(0.64705884, 0.627451, 0.56078434, 1)
+theme_override_fonts/font = ExtResource("3_nunito_bold")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_login_primary")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_login_primary_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_login_primary_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_login_primary_disabled")
+theme_override_styles/focus = SubResource("StyleBoxFlat_login_focus")
 text = "Login"
 
 [node name="SwitchModeButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/Buttons" unique_id=791127426]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(240, 46)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_focus_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_pressed_color = Color(0.94509804, 0.9098039, 0.8352941, 1)
-theme_override_colors/font_hover_color = Color(0.14901961, 0.23137255, 0.21176471, 1)
-theme_override_colors/font_disabled_color = Color(0.84705883, 0.7882353, 0.654902, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_ckjjb")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_of2id")
-theme_override_styles/hover = SubResource("StyleBoxFlat_b0idg")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_5fpei")
-theme_override_styles/focus = SubResource("StyleBoxFlat_3w8e4")
+theme_override_colors/font_color = Color(0.9490196, 0.87058824, 0.6431373, 1)
+theme_override_colors/font_focus_color = Color(0.9490196, 0.87058824, 0.6431373, 1)
+theme_override_colors/font_hover_color = Color(1, 0.9411765, 0.78039217, 1)
+theme_override_colors/font_pressed_color = Color(0.9490196, 0.87058824, 0.6431373, 1)
+theme_override_colors/font_disabled_color = Color(0.61960787, 0.5882353, 0.50980395, 1)
+theme_override_fonts/font = ExtResource("3_nunito_bold")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_login_secondary")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_login_secondary_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_login_secondary_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_login_secondary")
+theme_override_styles/focus = SubResource("StyleBoxFlat_login_focus")
 text = "Create an account"
 
 [node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=1424706617]
