@@ -1,6 +1,7 @@
 [gd_scene format=4 uid="uid://csxrjwrdp6b1y"]
 
 [ext_resource type="PackedScene" uid="uid://by0aq6evrjfw2" path="res://scenes/maps/tile_maps.tscn" id="1_akxmq"]
+[ext_resource type="PackedScene" uid="uid://btk4gwjs1k35f" path="res://scenes/player/player.tscn" id="2_nl2yt"]
 [ext_resource type="Texture2D" uid="uid://cntyn5hclrswi" path="res://assets/map tileset/dungeon/mainlevbuild.png" id="2_r2eic"]
 [ext_resource type="Script" uid="uid://daywbqbk30g5k" path="res://scripts/dungeon/wall_collision_setup.gd" id="3_6s068"]
 [ext_resource type="Texture2D" uid="uid://c6fdh07o370c2" path="res://assets/map tileset/dungeon/decorative.png" id="4_u1u7a"]
@@ -11,6 +12,9 @@
 [ext_resource type="Texture2D" uid="uid://cua1t2cc48yrm" path="res://assets/map tileset/dungeon/candleA_03.png" id="9_qvgbf"]
 [ext_resource type="Texture2D" uid="uid://cm1nsp1tei873" path="res://assets/map tileset/dungeon/candleA_04.png" id="10_20we3"]
 [ext_resource type="Script" uid="uid://di75xhsdwt82i" path="res://scripts/dungeon/room_zone.gd" id="11_otn6c"]
+[ext_resource type="PackedScene" uid="uid://bvp008q7k1e4" path="res://scenes/puzzles/poison_vial_puzzle.tscn" id="12_poison"]
+[ext_resource type="Script" uid="uid://d3wufxka8kesh" path="res://scripts/puzzles/puzzle_door.gd" id="13_door_script"]
+[ext_resource type="Texture2D" uid="uid://dy5enm8actueb" path="res://assets/main/sprites/dungeon_entrance.png" id="14_door_tex"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_r2eic")
@@ -1198,9 +1202,6 @@ texture = ExtResource("5_j2prb")
 sources/0 = SubResource("TileSetAtlasSource_cr3nh")
 sources/3 = SubResource("TileSetAtlasSource_nlybu")
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_vq0bm"]
-size = Vector2(36, 48)
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_6w3yd"]
 animations = [{
 "frames": [{
@@ -1224,11 +1225,17 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vkhud"]
 size = Vector2(36, 48)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_PuzzleDoor"]
+size = Vector2(100, 50)
+
 [node name="RoomE" type="Node2D" unique_id=1075572261]
 y_sort_enabled = true
 
 [node name="TileMaps" parent="." unique_id=810194849 instance=ExtResource("1_akxmq")]
 modulate = Color(0.85, 1.35, 0.85, 1)
+
+[node name="player" parent="TileMaps" unique_id=1523946503 instance=ExtResource("2_nl2yt")]
+position = Vector2(342.19995, 181.29999)
 
 [node name="Layout" type="Node2D" parent="." unique_id=51099558]
 modulate = Color(0.85, 1.35, 0.85, 1)
@@ -1276,7 +1283,7 @@ sprite_frames = SubResource("SpriteFrames_6w3yd")
 autoplay = "default"
 
 [node name="Candle2" type="AnimatedSprite2D" parent="." unique_id=1362819195]
-position = Vector2(808, 456)
+position = Vector2(860, 150)
 sprite_frames = SubResource("SpriteFrames_6w3yd")
 autoplay = "default"
 
@@ -1291,7 +1298,7 @@ sprite_frames = SubResource("SpriteFrames_6w3yd")
 autoplay = "default"
 
 [node name="Candle5" type="AnimatedSprite2D" parent="." unique_id=1768932831]
-position = Vector2(648, 504)
+position = Vector2(220, 400)
 sprite_frames = SubResource("SpriteFrames_6w3yd")
 autoplay = "default"
 
@@ -1331,3 +1338,26 @@ offset_top = -56.0
 offset_right = 70.0
 offset_bottom = -33.0
 text = "Press F: Ember Forge"
+
+[node name="PoisonVialPuzzle" parent="." unique_id=284417829 instance=ExtResource("12_poison")]
+position = Vector2(648, 408)
+
+[node name="PuzzleDoor" type="StaticBody2D" parent="." unique_id=230702329 groups=["puzzle_reward"]]
+position = Vector2(1071.9998, 335)
+rotation = 1.5683427
+collision_mask = 0
+script = ExtResource("13_door_script")
+door_sprite = NodePath("DoorVisual")
+closed_texture = ExtResource("14_door_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PuzzleDoor" unique_id=1620401711]
+visible = false
+shape = SubResource("RectangleShape2D_PuzzleDoor")
+
+[node name="DoorVisual" type="Sprite2D" parent="PuzzleDoor" unique_id=1325449291]
+position = Vector2(-22.993214, 0.5460443)
+rotation = -1.5734559
+scale = Vector2(1.0048527, 1)
+texture = ExtResource("14_door_tex")
+region_enabled = true
+region_rect = Rect2(494.10672, 29.719765, 98.44028, 84.86016)

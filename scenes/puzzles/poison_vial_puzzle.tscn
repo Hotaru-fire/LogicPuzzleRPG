@@ -1,0 +1,158 @@
+[gd_scene format=3 uid="uid://bvp008q7k1e4"]
+
+[ext_resource type="Script" path="res://scripts/puzzles/poison_vial_puzzle.gd" id="1_poison"]
+[ext_resource type="FontFile" uid="uid://cyxjm36ca8e7y" path="res://assets/fonts/Nunito/Nunito-VariableFont_wght.ttf" id="2_nunito"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vial"]
+size = Vector2(44, 44)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_clue"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.04, 0.09, 0.07, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.9, 0.5, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="PoisonVialPuzzle" type="Node2D" unique_id=1957012345]
+script = ExtResource("1_poison")
+puzzle_id = "f2_room_e_puzzle"
+
+[node name="ClueBoard" type="PanelContainer" parent="." unique_id=1044578123]
+offset_left = -250.0
+offset_top = -210.0
+offset_right = 250.0
+offset_bottom = -40.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_clue")
+
+[node name="ClueLabel" type="Label" parent="ClueBoard" unique_id=1842991104]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_nunito")
+theme_override_font_sizes/font_size = 16
+text = "VENOM VIAL LOGIC
+- Green is not last.
+- Green is somewhere before Blue.
+- Blue is somewhere before Red.
+- Blue is not next to Yellow.
+- Yellow is immediately before Red."
+horizontal_alignment = 1
+
+[node name="FeedbackLabel" type="Label" parent="." unique_id=1377844609]
+offset_left = -250.0
+offset_top = 150.0
+offset_right = 250.0
+offset_bottom = 190.0
+theme_override_fonts/font = ExtResource("2_nunito")
+theme_override_font_sizes/font_size = 16
+text = "Read the clues, then pull the vials in the safe order."
+horizontal_alignment = 1
+
+[node name="Vials" type="Node2D" parent="." unique_id=1210965478]
+
+[node name="Green" type="Area2D" parent="Vials" unique_id=1728371101]
+position = Vector2(-150, 90)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Vials/Green" unique_id=1589612402]
+shape = SubResource("RectangleShape2D_vial")
+
+[node name="Visual" type="Polygon2D" parent="Vials/Green" unique_id=1125144488]
+color = Color(0.25, 0.9, 0.4, 1)
+polygon = PackedVector2Array(0, -22, 14, -8, 14, 18, -14, 18, -14, -8)
+
+[node name="Label" type="Label" parent="Vials/Green" unique_id=1435507821]
+offset_left = -70.0
+offset_top = 28.0
+offset_right = 70.0
+offset_bottom = 52.0
+theme_override_fonts/font = ExtResource("2_nunito")
+theme_override_font_sizes/font_size = 14
+text = "Press F: Green"
+horizontal_alignment = 1
+
+[node name="Blue" type="Area2D" parent="Vials" unique_id=1829873124]
+position = Vector2(150, 90)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Vials/Blue" unique_id=1924412110]
+shape = SubResource("RectangleShape2D_vial")
+
+[node name="Visual" type="Polygon2D" parent="Vials/Blue" unique_id=1180192491]
+color = Color(0.25, 0.55, 1, 1)
+polygon = PackedVector2Array(0, -22, 14, -8, 14, 18, -14, 18, -14, -8)
+
+[node name="Label" type="Label" parent="Vials/Blue" unique_id=1807658122]
+offset_left = -70.0
+offset_top = 28.0
+offset_right = 70.0
+offset_bottom = 52.0
+theme_override_fonts/font = ExtResource("2_nunito")
+theme_override_font_sizes/font_size = 14
+text = "Press F: Blue"
+horizontal_alignment = 1
+
+[node name="Purple" type="Area2D" parent="Vials" unique_id=1245592813]
+position = Vector2(300, 90)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Vials/Purple" unique_id=1477448390]
+shape = SubResource("RectangleShape2D_vial")
+
+[node name="Visual" type="Polygon2D" parent="Vials/Purple" unique_id=1618180748]
+color = Color(0.65, 0.35, 0.95, 1)
+polygon = PackedVector2Array(0, -22, 14, -8, 14, 18, -14, 18, -14, -8)
+
+[node name="Label" type="Label" parent="Vials/Purple" unique_id=1039504226]
+offset_left = -70.0
+offset_top = 28.0
+offset_right = 70.0
+offset_bottom = 52.0
+theme_override_fonts/font = ExtResource("2_nunito")
+theme_override_font_sizes/font_size = 14
+text = "Press F: Purple"
+horizontal_alignment = 1
+
+[node name="Red" type="Area2D" parent="Vials" unique_id=1635724404]
+position = Vector2(-300, 90)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Vials/Red" unique_id=1395366317]
+shape = SubResource("RectangleShape2D_vial")
+
+[node name="Visual" type="Polygon2D" parent="Vials/Red" unique_id=1988150242]
+color = Color(1, 0.3, 0.3, 1)
+polygon = PackedVector2Array(0, -22, 14, -8, 14, 18, -14, 18, -14, -8)
+
+[node name="Label" type="Label" parent="Vials/Red" unique_id=1907523480]
+offset_left = -70.0
+offset_top = 28.0
+offset_right = 70.0
+offset_bottom = 52.0
+theme_override_fonts/font = ExtResource("2_nunito")
+theme_override_font_sizes/font_size = 14
+text = "Press F: Red"
+horizontal_alignment = 1
+
+[node name="Yellow" type="Area2D" parent="Vials" unique_id=2048572391]
+position = Vector2(0, 90)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Vials/Yellow" unique_id=1749203857]
+shape = SubResource("RectangleShape2D_vial")
+
+[node name="Visual" type="Polygon2D" parent="Vials/Yellow" unique_id=1266049134]
+color = Color(0.95, 0.82, 0.2, 1)
+polygon = PackedVector2Array(0, -22, 14, -8, 14, 18, -14, 18, -14, -8)
+
+[node name="Label" type="Label" parent="Vials/Yellow" unique_id=1538462019]
+offset_left = -70.0
+offset_top = 28.0
+offset_right = 70.0
+offset_bottom = 52.0
+theme_override_fonts/font = ExtResource("2_nunito")
+theme_override_font_sizes/font_size = 14
+text = "Press F: Yellow"
+horizontal_alignment = 1

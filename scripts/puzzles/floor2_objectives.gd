@@ -111,11 +111,11 @@ func _build_objectives(path: String) -> Dictionary:
 		ROOM_E:
 			title = "Objective: Room E - Venom Cellar"
 			lines = [
-				_mark(e) + " Watch the brazier flashes",
-				_mark(e) + " Pull the levers in that order",
+				_mark(e) + " Read the venom vial clues",
+				_mark(e) + " Pull the vials in the safe order",
 				_mark(e) + " Open the door to Room F",
 			]
-			hint = "Press F beside a lever. A wrong lever restarts the pattern."
+			hint = "Press F beside each vial. A wrong vial poisons you and restarts the sequence."
 		ROOM_F:
 			title = "Objective: Room F - Ember Forge"
 			lines = [
