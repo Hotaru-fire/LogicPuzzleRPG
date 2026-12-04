@@ -111,6 +111,13 @@ func start_battle(body: Node2D) -> void:
 	BattleData.return_position = body.global_position
 	BattleData.return_scene = get_tree().current_scene.scene_file_path
 
+	var bm := get_node_or_null("/root/BattleManager")
+	if bm != null and bm.has_method("start_battle"):
+		if not bm.call("start_battle"):
+			battle_started = false
+			push_error("BattleManager could not start boss battle.")
+		return
+
 	get_tree().call_deferred(
 		"change_scene_to_file",
 		"res://scenes/battle/enemy_battle.tscn"

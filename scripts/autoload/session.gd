@@ -178,6 +178,11 @@ func begin_player_death() -> void:
 	if is_logged_in():
 		GameAPI.record_death()
 
+	# If a battle overlay is active, remove it before the death screen transition.
+	var bm := get_node_or_null("/root/BattleManager")
+	if bm != null and bm.has_method("end_battle") and bool(bm.get("is_battle_active")):
+		bm.call("end_battle", "lose")
+
 	get_tree().paused = true
 	call_deferred("_change_to_death_screen")
 

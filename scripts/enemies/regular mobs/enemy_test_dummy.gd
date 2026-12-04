@@ -286,13 +286,18 @@ func start_battle():
 	# Save the current dungeon scene
 	BattleData.return_scene = get_tree().current_scene.scene_file_path
 
-	# Open the battle scene
+	# Open the battle as an overlay so the map keeps its state.
+	var bm := get_node_or_null("/root/BattleManager")
+	if bm != null and bm.has_method("start_battle"):
+		if not bm.call("start_battle"):
+			battle_started = false
+			print("ERROR: BattleManager could not start battle.")
+		return
+
+	# Fallback: legacy scene swap.
 	if battle_scene:
-
 		get_tree().change_scene_to_packed(battle_scene)
-
 	else:
-
 		print("ERROR: Battle Scene has not been assigned!")
 
 

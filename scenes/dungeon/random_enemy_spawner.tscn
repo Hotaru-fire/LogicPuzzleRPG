@@ -1,0 +1,43 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/random_enemy_spawner.gd" id="1_script"]
+
+[node name="RandomEnemySpawner" type="Node2D"]
+script = ExtResource("1_script")
+enemy_scenes = []
+max_alive = 4
+total_to_spawn = 6
+spawn_interval = 5.0
+initial_delay = 3.0
+spawn_area_rect = Rect2(120, 120, 820, 420)
+min_distance_from_player = 150.0
+min_distance_between_spawns = 60.0
+puzzle_id = "f2_room_d_puzzle"
+
+[node name="SpawnPoints" type="Node2D" parent="."]
+
+[node name="SpawnPoint1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(220, 180)
+
+[node name="SpawnPoint2" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(520, 160)
+
+[node name="SpawnPoint3" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(760, 180)
+
+[node name="SpawnPoint4" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(260, 360)
+
+[node name="SpawnPoint5" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(520, 360)
+
+[node name="SpawnPoint6" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(760, 500)
+
+[node name="SpawnArea" type="ReferenceRect" parent="."]
+offset_left = 120.0
+offset_top = 120.0
+offset_right = 940.0
+offset_bottom = 540.0
+border_color = Color(1, 0.4, 0.2, 0.6)
+editor_only = true

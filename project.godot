@@ -22,6 +22,7 @@ SceneTransition="*uid://bvvsfdm5nvals"
 BattleData="*uid://bnqq5shnll7tv"
 Session="*uid://bs6mdbulvqmq6"
 GameAPI="*uid://dv8faasy1lc6e"
+BattleManager="*res://scripts/autoload/BattleManager.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 Floor2Objectives="*res://scripts/puzzles/floor2_objectives.gd"
 

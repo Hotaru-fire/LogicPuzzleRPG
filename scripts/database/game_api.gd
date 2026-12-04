@@ -54,6 +54,9 @@ func get_leaderboard() -> bool:
 
 
 func save_checkpoint() -> bool:
+	if BattleData.battle_overlay_active or get_tree().current_scene == null or str(get_tree().current_scene.scene_file_path).contains("/battle/"):
+		push_warning("SAVE: checkpoint blocked while battle scene is active.")
+		return false
 	var snapshot := create_progress_snapshot()
 	if snapshot.is_empty():
 		return false
@@ -85,6 +88,9 @@ func record_death() -> bool:
 
 
 func save_progress() -> bool:
+	if BattleData.battle_overlay_active or (get_tree().current_scene != null and str(get_tree().current_scene.scene_file_path).contains("/battle/")):
+		push_warning("SAVE: progress save blocked while battle scene is active.")
+		return false
 	var payload := create_progress_snapshot()
 	if payload.is_empty():
 		return false

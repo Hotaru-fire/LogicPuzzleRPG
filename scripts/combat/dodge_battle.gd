@@ -12,12 +12,33 @@ var dodge_timer := 0.0
 var dodge_active := false
 var hit_cooldown := false
 
+const PROJECTILE_RADIUS := 10.0
+const FALLBACK_BOX_SIZE := Vector2(850.0, 280.0)
+
 
 func clear_attacks() -> void:
 	for a in attacks:
 		if is_instance_valid(a):
 			a.queue_free()
 	attacks.clear()
+
+
+func get_battle_bounds() -> Rect2:
+	var box := $BattleBox as Control
+	var box_size := box.size
+	if box_size.x <= 0.0 or box_size.y <= 0.0:
+		box_size = FALLBACK_BOX_SIZE
+	return Rect2(Vector2.ZERO, box_size)
+
+
+func _clamp_spawn_position(position: Vector2) -> Vector2:
+	var inner := get_battle_bounds().grow(-PROJECTILE_RADIUS)
+	if inner.size.x <= 0.0 or inner.size.y <= 0.0:
+		return position
+	return Vector2(
+		clampf(position.x, inner.position.x, inner.end.x),
+		clampf(position.y, inner.position.y, inner.end.y)
+	)
 
 
 func finish_dodge():
@@ -93,7 +114,7 @@ func spawn_attack(start_position: Vector2, direction: Vector2, speed := 200.0):
 
 	$BattleBox/AttackContainer.add_child(attack)
 
-	attack.position = start_position
+	attack.position = _clamp_spawn_position(start_position)
 	attack.set_meta("direction", direction)
 	attack.set_meta("speed", speed)
 
@@ -103,11 +124,22 @@ func spawn_attack(start_position: Vector2, direction: Vector2, speed := 200.0):
 
 
 func _physics_process(delta):
-	for attack in attacks:
-		if is_instance_valid(attack):
-			var direction = attack.get_meta("direction")
-			var speed = attack.get_meta("speed", 200.0)
-			attack.position += direction * speed * delta
+	var despawn_bounds := get_battle_bounds()
+
+	for index in range(attacks.size() - 1, -1, -1):
+		var attack = attacks[index]
+		if not is_instance_valid(attack):
+			attacks.remove_at(index)
+			continue
+
+		var direction = attack.get_meta("direction")
+		var speed = attack.get_meta("speed", 200.0)
+		attack.position += direction * speed * delta
+
+		# Projectiles live only inside the battle box.
+		if not despawn_bounds.has_point(attack.position):
+			attack.queue_free()
+			attacks.remove_at(index)
 
 
 func pattern_horizontal():

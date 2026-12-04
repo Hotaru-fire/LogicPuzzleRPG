@@ -223,6 +223,13 @@ func start_battle():
 
 	BattleData.return_scene = get_tree().current_scene.scene_file_path
 
+	var bm := get_node_or_null("/root/BattleManager")
+	if bm != null and bm.has_method("start_battle"):
+		if not bm.call("start_battle"):
+			battle_started = false
+			print("ERROR: BattleManager could not start battle.")
+		return
+
 	if battle_scene:
 		get_tree().change_scene_to_packed(battle_scene)
 	else:

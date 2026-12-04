@@ -5,6 +5,7 @@ extends Node2D
 
 var _base_enemy_scale := Vector2.ONE
 const MEMORY_PUZZLE_SCENE = preload("res://scenes/battle/MemoryPuzzle.tscn")
+const CHIMP_MEMORY_TEST_SCENE = preload("res://scenes/battle/ChimpMemoryTest.tscn")
 const ENEMY_SPRITE_FRAMES: Dictionary[String, SpriteFrames] = {
 	"goblin": preload("res://resources/mobs/Goblin.tres"),
 	"orc": preload("res://resources/mobs/orc.tres"),
@@ -47,6 +48,7 @@ var enemy_attacking := false
 @onready var projectile_spawn: Marker2D = $player/ProjectileSpawn
 
 var current_puzzle = null
+var current_chimp_test = null
 var enemy_hp := 20
 var enemy_damage := 10
 var enemy_type := ""
@@ -74,16 +76,22 @@ var boss_hit_effect_running := false
 @onready var turn_label: Label = $CanvasLayer/TurnLabel
 @onready var attack_button: Button = \
 	$CanvasLayer/Actions/HBoxContainer/AttackButton
+@onready var heal_button: Button = \
+	$CanvasLayer/Actions/HBoxContainer/HealButton
 @onready var run_button: Button = \
 	$CanvasLayer/Actions/HBoxContainer/RunButton
+@onready var player_name_label: Label = \
+	$CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerNameLabel
+@onready var player_hp_value_label: Label = \
+	$CanvasLayer/MarginContainerPlayer/PlayerUI/InfoRow/HPValueLabel
+@onready var player_def_label: Label = \
+	$CanvasLayer/MarginContainerPlayer/PlayerUI/InfoRow/DefLabel
 @onready var enemy_sprite: AnimatedSprite2D = $Enemy/AnimatedSprite2D
 @onready var player_sprite: AnimatedSprite2D = $player/AnimatedSprite2D
 @onready var enemy_name_label: Label = \
 	$CanvasLayer/MarginContainerBoss/BossUI/BossNameLabel
-@onready var player_name_label: Label = \
-	$CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerNameLabel
 @onready var boss_ui: Control = $CanvasLayer/MarginContainerBoss/BossUI
-@onready var player_ui: Control = $CanvasLayer/MarginContainerPlayer/PlayerUI
+@onready var player_ui: Control = $CanvasLayer/MarginContainerPlayer
 @onready var actions: Control = $CanvasLayer/Actions
 @onready var dodge_popup: Control = $CanvasLayer/DodgePopup
 @onready var dodge_battle: Control = $CanvasLayer/DodgePopup/DodgeBattle
@@ -101,6 +109,8 @@ func _ready() -> void:
 		PlayerData.health_changed.connect(_on_player_health_changed)
 	if not run_button.pressed.is_connected(_on_run_button_pressed):
 		run_button.pressed.connect(_on_run_button_pressed)
+	if not heal_button.pressed.is_connected(_on_heal_button_pressed):
+		heal_button.pressed.connect(_on_heal_button_pressed)
 
 	enemy_hp = maxi(BattleData.enemy_hp, 1)
 	enemy_damage = maxi(BattleData.enemy_damage, 0)
@@ -132,6 +142,7 @@ func _ready() -> void:
 
 	_on_player_health_changed(player_hp, player_max_hp)
 	player_name_label.text = Session.username
+	player_def_label.text = "DEF %d" % maxi(PlayerData.saved_defense, 0)
 	load_selected_character()
 
 	enemy_sprite.stop()
@@ -228,15 +239,19 @@ func _input(event: InputEvent) -> void:
 func update_turn_ui() -> void:
 	if battle_ended:
 		attack_button.disabled = true
+		heal_button.disabled = true
+		run_button.disabled = true
 		return
 
 	if player_turn:
 		turn_label.text = "PLAYER TURN"
 		attack_button.disabled = false
+		heal_button.disabled = false
 		run_button.disabled = false
 	else:
 		turn_label.text = "ENEMY TURN" if enemy_type != "boss" else "BOSS TURN"
 		attack_button.disabled = true
+		heal_button.disabled = true
 		run_button.disabled = true
 
 
@@ -248,22 +263,14 @@ func _on_run_button_pressed() -> void:
 	BattleData.enemy_defeated = false
 	turn_label.text = "YOU ESCAPED!"
 	attack_button.disabled = true
+	heal_button.disabled = true
 	run_button.disabled = true
 	actions.hide()
 
 	await get_tree().create_timer(1.0).timeout
 	if not is_instance_valid(self):
 		return
-	if BattleData.return_scene.is_empty():
-		push_error("Cannot escape battle: BattleData.return_scene is empty.")
-		return
-
-	var error := get_tree().change_scene_to_file(BattleData.return_scene)
-	if error != OK:
-		push_error(
-			"Could not return from battle to '%s'. Error: %s"
-			% [BattleData.return_scene, error]
-		)
+	_end_battle("run")
 
 
 func _on_attack_button_pressed() -> void:
@@ -272,6 +279,7 @@ func _on_attack_button_pressed() -> void:
 
 	print("Opening Memory Puzzle")
 	attack_button.disabled = true
+	heal_button.disabled = true
 	boss_ui.visible = false
 	player_ui.visible = false
 	turn_label.visible = false
@@ -282,6 +290,71 @@ func _on_attack_button_pressed() -> void:
 	current_puzzle.turn_number = puzzle_turn
 	$CanvasLayer.add_child(current_puzzle)
 	current_puzzle.puzzle_finished.connect(_on_puzzle_finished)
+
+
+func _on_heal_button_pressed() -> void:
+	if not player_turn or battle_ended:
+		return
+
+	print("Opening chimp memory test for healing")
+	attack_button.disabled = true
+	heal_button.disabled = true
+	run_button.disabled = true
+	boss_ui.visible = false
+	player_ui.visible = false
+	turn_label.visible = false
+	actions.visible = false
+
+	current_chimp_test = CHIMP_MEMORY_TEST_SCENE.instantiate()
+	$CanvasLayer.add_child(current_chimp_test)
+	current_chimp_test.test_finished.connect(_on_chimp_test_finished)
+
+
+func _on_chimp_test_finished(success: bool) -> void:
+	if battle_ended:
+		return
+
+	if is_instance_valid(current_chimp_test):
+		current_chimp_test.queue_free()
+		current_chimp_test = null
+
+	boss_ui.visible = true
+	player_ui.visible = true
+	turn_label.visible = true
+	actions.visible = true
+	attack_button.disabled = true
+	heal_button.disabled = true
+	run_button.disabled = true
+
+	if success:
+		var heal_amount := _calculate_heal_amount()
+		var previous_hp := player_hp
+		player_hp = mini(player_hp + heal_amount, player_max_hp)
+		var healed := player_hp - previous_hp
+		turn_label.text = "HEALED +%d" % healed
+		print("Chimp test passed! Healed ", healed, " HP.")
+	else:
+		turn_label.text = "MEMORY FAILED!"
+		print("Chimp test failed. No healing.")
+
+	await get_tree().create_timer(0.9).timeout
+	if battle_ended or not is_inside_tree():
+		return
+
+	player_turn = false
+	update_turn_ui()
+
+	$BattleTimer.start()
+	await $BattleTimer.timeout
+	if not battle_ended:
+		boss_turn()
+
+
+func _calculate_heal_amount() -> int:
+	var maximum_hp := maxi(player_max_hp, 1)
+	var defense := maxi(PlayerData.saved_defense, 0)
+	# 20% of max HP plus 0.2% of defense.
+	return maxi(int(round(maximum_hp * 0.20 + defense * 0.002)), 1)
 
 
 func _on_puzzle_finished(success: bool) -> void:
@@ -365,6 +438,7 @@ func start_dodge_phase() -> void:
 		return
 
 	attack_button.disabled = true
+	heal_button.disabled = true
 	actions.visible = false
 	boss_ui.visible = true
 	player_ui.visible = true
@@ -421,13 +495,15 @@ func _on_dodge_player_hit() -> void:
 
 	if player_hp <= 0:
 		player_defeated()
-	elif Session.is_logged_in() and not GameAPI.save_progress():
+	elif Session.is_logged_in() and not BattleData.battle_overlay_active and not GameAPI.save_progress():
 		push_error("Could not start saving player HP after an enemy attack.")
 
 
 func _on_player_health_changed(current_hp: int, maximum_hp: int) -> void:
 	player_hp_bar.max_value = maximum_hp
 	player_hp_bar.value = current_hp
+	if is_instance_valid(player_hp_value_label):
+		player_hp_value_label.text = "%d / %d" % [current_hp, maximum_hp]
 
 
 func player_hit_effect() -> void:
@@ -452,6 +528,7 @@ func enemy_defeated() -> void:
 	turn_label.visible = true
 	turn_label.text = "ENEMY DEFEATED!"
 	attack_button.disabled = true
+	heal_button.disabled = true
 	actions.visible = false
 	enemy_sprite.modulate = Color.WHITE
 
@@ -492,7 +569,7 @@ func enemy_defeated() -> void:
 			)
 		should_save_progress = true
 
-	if should_save_progress:
+	if should_save_progress and not BattleData.battle_overlay_active:
 		if Session.is_logged_in():
 			print("Saving enemy kill and reward data to database...")
 			if not GameAPI.save_progress():
@@ -506,11 +583,7 @@ func enemy_defeated() -> void:
 	if not is_instance_valid(self):
 		return
 
-	print("Returning to dungeon: ", BattleData.return_scene)
-	if not BattleData.return_scene.is_empty():
-		get_tree().change_scene_to_file(BattleData.return_scene)
-	else:
-		push_error("Cannot return to dungeon: BattleData.return_scene is empty!")
+	_end_battle("win")
 
 
 func boss_defeated() -> void:
@@ -524,6 +597,7 @@ func boss_defeated() -> void:
 	turn_label.visible = true
 	turn_label.text = "BOSS DEFEATED!"
 	attack_button.disabled = true
+	heal_button.disabled = true
 	actions.visible = false
 
 	if BattleData.boss_id == "minotaur":
@@ -536,11 +610,11 @@ func boss_defeated() -> void:
 	print("TOTAL BOSSES KILLED: ", Session.bosses_killed)
 	print("TOTAL MOBS DEFEATED: ", Session.mobs_defeated)
 	print("BOSS COMPLETED: ", PlayerData.saved_boss_completed)
-	if Session.is_logged_in():
+	if Session.is_logged_in() and not BattleData.battle_overlay_active:
 		print("Saving boss progress to database...")
 		if not GameAPI.save_progress():
 			push_error("Could not start saving boss completion and rewards.")
-	else:
+	elif not Session.is_logged_in():
 		print("WARNING: Not logged in. Boss progress was not saved.")
 
 	await get_tree().create_timer(1.0).timeout
@@ -557,11 +631,7 @@ func boss_defeated() -> void:
 	if not is_instance_valid(self):
 		return
 
-	print("Returning to dungeon floor: ", BattleData.return_scene)
-	if not BattleData.return_scene.is_empty():
-		get_tree().change_scene_to_file(BattleData.return_scene)
-	else:
-		push_error("Cannot return to dungeon: BattleData.return_scene is empty!")
+	_end_battle("win")
 
 
 func player_defeated() -> void:
@@ -572,8 +642,27 @@ func player_defeated() -> void:
 	print("PLAYER DEFEATED!")
 	turn_label.text = "YOU WERE DEFEATED!"
 	attack_button.disabled = true
+	heal_button.disabled = true
 	actions.visible = false
+	_end_battle("lose")
 	Session.begin_player_death()
+
+
+func _end_battle(result: String) -> void:
+	var bm := get_node_or_null("/root/BattleManager")
+	if BattleData.battle_overlay_active and bm != null and bm.has_method("end_battle"):
+		bm.call("end_battle", result)
+		return
+	# Fallback for legacy scene-swap flow.
+	if not BattleData.return_scene.is_empty():
+		var error := get_tree().change_scene_to_file(BattleData.return_scene)
+		if error != OK:
+			push_error(
+				"Could not return from battle to '%s'. Error: %s"
+				% [BattleData.return_scene, error]
+			)
+	else:
+		push_error("Cannot return to dungeon: BattleData.return_scene is empty!")
 
 
 func load_selected_character() -> void:

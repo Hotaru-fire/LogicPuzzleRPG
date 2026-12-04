@@ -1425,5 +1425,3 @@ color = Color(0.8, 0.4, 1, 0.8)
 polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
 
 [node name="DialogueBox" parent="." unique_id=737193392 instance=ExtResource("7_nlybu")]
-
-

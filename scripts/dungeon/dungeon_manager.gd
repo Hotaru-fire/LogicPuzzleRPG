@@ -437,8 +437,13 @@ func enemy_defeated(
 	print("Active enemies: ", active_enemies)
 	print("Global score: ", Session.score)
 
-	if Session.is_logged_in():
+	if Session.is_logged_in() and not BattleData.battle_overlay_active:
 		GameAPI.save_progress()
+
+
+func mark_enemy_removed_for_battle_win() -> void:
+	# Kill/rewards are handled by the battle scene; this only syncs room bookkeeping.
+	active_enemies = max(active_enemies - 1, 0)
 
 
 func _register_trial_npcs() -> void:

@@ -12,11 +12,13 @@
 [ext_resource type="Texture2D" uid="uid://cua1t2cc48yrm" path="res://assets/map tileset/dungeon/candleA_03.png" id="9_tl6so"]
 [ext_resource type="Texture2D" uid="uid://cm1nsp1tei873" path="res://assets/map tileset/dungeon/candleA_04.png" id="10_2cf0k"]
 [ext_resource type="Script" uid="uid://di75xhsdwt82i" path="res://scripts/dungeon/room_zone.gd" id="11_n7h0a"]
-[ext_resource type="PackedScene" path="res://scenes/puzzles/pressure_plates_puzzle.tscn" id="12_puzzle"]
+[ext_resource type="PackedScene" uid="uid://bm7iny2tt0v5m" path="res://scenes/puzzles/pressure_plates_puzzle.tscn" id="12_puzzle"]
 [ext_resource type="Script" uid="uid://d3wufxka8kesh" path="res://scripts/puzzles/puzzle_door.gd" id="13_door_script"]
 [ext_resource type="Texture2D" uid="uid://dj7n07gtbkqpk" path="res://assets/map tileset/Hero spawn/Texture/TX Props.png" id="13_y50rh"]
 [ext_resource type="Texture2D" uid="uid://dy5enm8actueb" path="res://assets/main/sprites/dungeon_entrance.png" id="14_door_tex"]
 [ext_resource type="PackedScene" uid="uid://djctqal3hkkli" path="res://scenes/puzzles/hint_npc.tscn" id="15_hint_npc"]
+[ext_resource type="Script" uid="uid://bomggarxaocbt" path="res://scripts/dungeon/random_enemy_spawner.gd" id="16_spawner"]
+[ext_resource type="PackedScene" uid="uid://cpefs0p1mujsv" path="res://scenes/enemies/enemy_test_dummy.tscn" id="17_dummy"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_tuq1l")
@@ -1542,48 +1544,47 @@ text = "Press F: Venom Cellar"
 [node name="PressurePlatesPuzzle" parent="." unique_id=284417828 instance=ExtResource("12_puzzle")]
 reward_node = NodePath("../PuzzleDoor")
 
-[node name="Plate2" parent="PressurePlatesPuzzle" index="1"]
+[node name="Plate1" parent="PressurePlatesPuzzle" index="0" unique_id=272758572]
+visible = false
+
+[node name="Plate2" parent="PressurePlatesPuzzle" index="1" unique_id=565105283]
+visible = false
 position = Vector2(464, 320)
 
-[node name="Plate3" parent="PressurePlatesPuzzle" index="2"]
+[node name="Plate3" parent="PressurePlatesPuzzle" index="2" unique_id=38821390]
+visible = false
 position = Vector2(608, 320)
 
-[node name="Crate1" parent="PressurePlatesPuzzle" index="3"]
+[node name="Crate1" parent="PressurePlatesPuzzle" index="3" unique_id=367095217]
 position = Vector2(1054, 139)
 
-[node name="CollisionShape2D" parent="PressurePlatesPuzzle/Crate1" index="0"]
+[node name="CollisionShape2D" parent="PressurePlatesPuzzle/Crate1" index="0" unique_id=86394137]
 position = Vector2(0, 1)
 scale = Vector2(0.6096548, 0.838453)
 
-[node name="CrateVisual" parent="PressurePlatesPuzzle/Crate1" index="1"]
+[node name="CrateVisual" parent="PressurePlatesPuzzle/Crate1" index="1" unique_id=1058942157]
 texture = ExtResource("13_y50rh")
 region_rect = Rect2(14.928238, 8.86364, 64, 64)
 
-[node name="Crate2" parent="PressurePlatesPuzzle" index="4"]
+[node name="Crate2" parent="PressurePlatesPuzzle" index="4" unique_id=483452177]
 position = Vector2(979, 559)
 
-[node name="CollisionShape2D" parent="PressurePlatesPuzzle/Crate2" index="0"]
+[node name="CollisionShape2D" parent="PressurePlatesPuzzle/Crate2" index="0" unique_id=82057108]
 scale = Vector2(-0.68045616, 0.8237333)
 
-[node name="CrateVisual" parent="PressurePlatesPuzzle/Crate2" index="1"]
+[node name="CrateVisual" parent="PressurePlatesPuzzle/Crate2" index="1" unique_id=1507405792]
 texture = ExtResource("13_y50rh")
 region_rect = Rect2(15.861252, 9.796654, 64, 64)
 
-[node name="Crate3" parent="PressurePlatesPuzzle" index="5"]
+[node name="Crate3" parent="PressurePlatesPuzzle" index="5" unique_id=435928605]
 position = Vector2(79, 245)
 
-[node name="CollisionShape2D" parent="PressurePlatesPuzzle/Crate3" index="0"]
+[node name="CollisionShape2D" parent="PressurePlatesPuzzle/Crate3" index="0" unique_id=1339983451]
 scale = Vector2(0.6315554, 0.86055595)
 
-[node name="CrateVisual" parent="PressurePlatesPuzzle/Crate3" index="1"]
+[node name="CrateVisual" parent="PressurePlatesPuzzle/Crate3" index="1" unique_id=733830786]
 texture = ExtResource("13_y50rh")
 region_rect = Rect2(16.192825, 7.710869, 64, 64)
-
-[node name="HintLabel" parent="PressurePlatesPuzzle" index="7"]
-offset_left = 250.0
-offset_top = 604.0
-offset_right = 250.0
-offset_bottom = 604.0
 
 [node name="PuzzleDoor" type="StaticBody2D" parent="." unique_id=230702328 groups=["puzzle_reward"]]
 position = Vector2(1071.9998, 327)
@@ -1610,5 +1611,46 @@ position = Vector2(539, 379)
 puzzle_id = "f2_room_d_puzzle"
 hint_lines = ["Three plates will wake the door. No two awake plates may stand side by side.", "Walk into a crate to push it. Press F at the red lever if you need to reset."]
 after_lines = ["The plates are awake, and the door has answered. Well done, traveler.", "No two awake plates stood side by side - you read the riddle clearly. Onward to Room E."]
+
+[node name="RandomEnemySpawner" type="Node2D" parent="." unique_id=889101686]
+script = ExtResource("16_spawner")
+enemy_scenes = Array[PackedScene]([ExtResource("17_dummy")])
+spawn_area_rect = Rect2(120, 120, 820, 420)
+
+[node name="SpawnPoints" type="Node2D" parent="RandomEnemySpawner" unique_id=932448982]
+
+[node name="SpawnPoint1" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=192314351]
+position = Vector2(220, 180)
+
+[node name="SpawnPoint2" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=816752123]
+position = Vector2(520, 160)
+
+[node name="SpawnPoint3" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=356918005]
+position = Vector2(760, 180)
+
+[node name="SpawnPoint4" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=47374566]
+position = Vector2(260, 360)
+
+[node name="SpawnPoint5" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=954338853]
+position = Vector2(520, 360)
+
+[node name="SpawnPoint6" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=1577813844]
+position = Vector2(760, 500)
+
+[node name="SpawnArea" type="ReferenceRect" parent="RandomEnemySpawner" unique_id=146031929]
+offset_left = 120.0
+offset_top = 120.0
+offset_right = 940.0
+offset_bottom = 540.0
+border_color = Color(1, 0.4, 0.2, 0.6)
+
+[node name="Floor2EntranceE" type="Sprite2D" parent="." unique_id=661687803]
+y_sort_enabled = true
+position = Vector2(1009, 351)
+texture = ExtResource("2_tuq1l")
+offset = Vector2(0, 50)
+region_enabled = true
+region_rect = Rect2(721.50653, 44.255337, 57.130554, 67.014725)
+region_filter_clip_enabled = true
 
 [editable path="PressurePlatesPuzzle"]

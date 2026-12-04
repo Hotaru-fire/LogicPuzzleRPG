@@ -27,3 +27,4 @@ var returning_from_battle := false
 var enemy_instance_id := 0
 var room_enemy_snapshot: Array[Dictionary] = []
 var battle_return_grace_until_msec := 0
+var battle_overlay_active := false

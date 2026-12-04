@@ -9,11 +9,8 @@
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4v7s"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
-border_width_left = 2
 border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.8392157, 0.6039216, 0.4627451, 1)
+border_color = Color(0.8392157, 0.6039216, 0.4627451, 0.65)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y6yk7"]
 bg_color = Color(0.28627452, 0.1882353, 0.23529412, 1)
@@ -89,6 +86,54 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_panel"]
+bg_color = Color(0.101960786, 0.05882353, 0.08627451, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8392157, 0.6039216, 0.4627451, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_hp_bg"]
+bg_color = Color(0.16862746, 0.09411765, 0.1254902, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5019608, 0.3137255, 0.24705882, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_hp_fill"]
+bg_color = Color(0.4627451, 0.7882353, 0.44313726, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="Gradient" id="Gradient_player_platform"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.1764706, 0.09019608, 0.12941177, 1, 0.12156863, 0.05882353, 0.08627451, 1, 0.0627451, 0.02745098, 0.043137256, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_player_platform"]
+gradient = SubResource("Gradient_player_platform")
+width = 64
+height = 256
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
 
 [node name="EnemyBattle" type="Node2D" unique_id=1885786285]
 script = ExtResource("1_cofk1")
@@ -196,32 +241,53 @@ theme_override_fonts/font = ExtResource("5_x5lu0")
 text = "MINOTAUR"
 horizontal_alignment = 2
 
-[node name="MarginContainerPlayer" type="MarginContainer" parent="CanvasLayer" unique_id=166987519]
-offset_right = 382.0
-offset_bottom = 25.0
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 10
+[node name="MarginContainerPlayer" type="PanelContainer" parent="CanvasLayer" unique_id=166987519]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 374.0
+offset_bottom = 140.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_player_panel")
 
 [node name="PlayerUI" type="VBoxContainer" parent="CanvasLayer/MarginContainerPlayer" unique_id=695587697]
 layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="PlayerNameLabel" type="Label" parent="CanvasLayer/MarginContainerPlayer/PlayerUI" unique_id=161163423]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9490196, 0.85882354, 0.78431374, 1)
+theme_override_fonts/font = ExtResource("5_x5lu0")
+theme_override_font_sizes/font_size = 19
+text = "Name"
 
 [node name="PlayerHPBar" type="ProgressBar" parent="CanvasLayer/MarginContainerPlayer/PlayerUI" unique_id=1154104448]
-custom_minimum_size = Vector2(0, 25)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9411765, 0.84313726, 0.77254903, 1)
-theme_override_styles/background = SubResource("StyleBoxFlat_y6yk7")
-theme_override_styles/fill = SubResource("StyleBoxFlat_tnaqn")
+theme_override_styles/background = SubResource("StyleBoxFlat_player_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_player_hp_fill")
 max_value = 200.0
 value = 200.0
 show_percentage = false
 
-[node name="PlayerNameLabel" type="Label" parent="CanvasLayer/MarginContainerPlayer/PlayerUI" unique_id=161163423]
+[node name="InfoRow" type="HBoxContainer" parent="CanvasLayer/MarginContainerPlayer/PlayerUI" unique_id=1392877254]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9411765, 0.84313726, 0.77254903, 1)
+theme_override_constants/separation = 8
+
+[node name="HPValueLabel" type="Label" parent="CanvasLayer/MarginContainerPlayer/PlayerUI/InfoRow" unique_id=1103927162]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6392157, 0.88235295, 0.6156863, 1)
 theme_override_fonts/font = ExtResource("5_x5lu0")
-text = "Name"
+theme_override_font_sizes/font_size = 13
+text = "200 / 200"
+
+[node name="DefLabel" type="Label" parent="CanvasLayer/MarginContainerPlayer/PlayerUI/InfoRow" unique_id=1439382106]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.72156864, 0.6117647, 0.6039216, 1)
+theme_override_fonts/font = ExtResource("5_x5lu0")
+theme_override_font_sizes/font_size = 13
+text = "DEF 10"
+horizontal_alignment = 2
 
 [node name="TurnLabel" type="Label" parent="CanvasLayer" unique_id=218934118]
 anchors_preset = 5
@@ -280,7 +346,8 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_vdr03")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_x5lu0")
 theme_override_styles/hover = SubResource("StyleBoxFlat_54lvs")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_fre0k")
-text = "ITEM"
+tooltip_text = "Pass the memory test to heal."
+text = "HEAL"
 
 [node name="RunButton" type="Button" parent="CanvasLayer/Actions/HBoxContainer" unique_id=1732645907]
 custom_minimum_size = Vector2(150, 40)

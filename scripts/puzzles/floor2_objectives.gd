@@ -20,7 +20,8 @@ var _last_key := ""
 
 
 func _process(_delta: float) -> void:
-	if not is_instance_valid(_panel):
+	if not is_instance_valid(_panel) or not is_instance_valid(_box):
+		_reset_refs()
 		_find_panel()
 		if _panel == null:
 			return
@@ -37,11 +38,13 @@ func _process(_delta: float) -> void:
 	if is_floor2 != _in_floor2:
 		_in_floor2 = is_floor2
 		for original in _originals:
-			original.visible = not is_floor2
+			if is_instance_valid(original):
+				original.visible = not is_floor2
 		_last_key = ""
 	if not is_floor2:
 		for label in _dynamic:
-			label.visible = false
+			if is_instance_valid(label):
+				label.visible = false
 		return
 
 	var data := _build_objectives(path)
@@ -50,6 +53,15 @@ func _process(_delta: float) -> void:
 		return
 	_last_key = key
 	_render(data)
+
+
+func _reset_refs() -> void:
+	_panel = null
+	_box = null
+	_originals.clear()
+	_dynamic.clear()
+	_in_floor2 = false
+	_last_key = ""
 
 
 func _find_panel() -> void:
@@ -138,6 +150,14 @@ func _mark(complete: bool) -> String:
 
 
 func _render(data: Dictionary) -> void:
+	if not is_instance_valid(_box):
+		_reset_refs()
+		return
+
+	for i in range(_dynamic.size() - 1, -1, -1):
+		if not is_instance_valid(_dynamic[i]):
+			_dynamic.remove_at(i)
+
 	var lines: Array = data["lines"]
 	var needed := lines.size() + 3
 	while _dynamic.size() < needed:
@@ -149,10 +169,23 @@ func _render(data: Dictionary) -> void:
 		_dynamic.append(label)
 
 	for i in _dynamic.size():
-		_dynamic[i].visible = i < needed
+		var label := _dynamic[i]
+		if is_instance_valid(label):
+			label.visible = i < needed
 
-	_dynamic[0].text = str(data["title"])
+	if _dynamic.size() < needed:
+		return
+
+	var title_label := _dynamic[0]
+	if is_instance_valid(title_label):
+		title_label.text = str(data["title"])
 	for i in lines.size():
-		_dynamic[i + 1].text = lines[i]
-	_dynamic[needed - 2].text = str(data["progress"])
-	_dynamic[needed - 1].text = "Tip: " + str(data["hint"])
+		var line_label := _dynamic[i + 1]
+		if is_instance_valid(line_label):
+			line_label.text = lines[i]
+	var progress_label := _dynamic[needed - 2]
+	if is_instance_valid(progress_label):
+		progress_label.text = str(data["progress"])
+	var hint_label := _dynamic[needed - 1]
+	if is_instance_valid(hint_label):
+		hint_label.text = "Tip: " + str(data["hint"])
