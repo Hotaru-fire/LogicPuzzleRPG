@@ -9,12 +9,19 @@
 | Gilded Vault | .../room_g.tscn | vault |
 Each has its own layout, color theme, 4-5 enemy spawns, candles, a title banner and a return door to Floor 2.
 They live in `Floor 2/rooms/` so saving/loading and battle-return work unchanged.
-Regenerate/modify with `tools/build_maps.gd` (see header).
+Regenerate/modify with `tools/build_maps.gd` (see header). Note: regeneration rewrites the room scenes and removes the hand-wired puzzle nodes/doors in rooms D, E, and F, so re-add them afterward.
+
+## Room F - Ember Forge puzzle
+- `scenes/puzzles/ember_mirror_puzzle.tscn` + `scripts/puzzles/ember_mirror_puzzle.gd`: an ember emitter fires a beam that the player routes with four rotating mirrors (plus one decoy) into a target crystal beside the Gilded Vault door.
+- The beam is grid-marched against the room's wall layers, so it stops on walls instead of clipping through them; mirrors rotate 90 degrees on F between `/` and `\`, and the beam recolors when it reaches the crystal.
+- Solving lights the crystal, records `f2_room_f_puzzle` through `PuzzleBase`, and opens the `PuzzleDoor` before `RoomGEntrance`. Solved reloads restore the mirror orientations, lit beam, and open gate.
+- `scenes/maps/levels/Floor 2/rooms/room_f.tscn` wires the puzzle instance, reward door, and door collision.
 
 ## Room E - Venom Cellar puzzle
 - `scenes/puzzles/poison_vial_puzzle.tscn` + `scripts/puzzles/poison_vial_puzzle.gd`: five shuffled vials and a harder clue set; press F at the vials in the safe order the clues describe.
 - Correct vials stay lit; a wrong vial poisons the player (halved speed for 2.5s) and resets the sequence.
 - Solving unlocks the gate to Room F and records `f2_room_e_puzzle` through `PuzzleBase` (analytics/leaderboard compatible).
+- Polish: vials bob gently, vial prompts use readable outlines and stay hidden until nearby, the clue board switches to a green completion message, and the feedback line has stronger contrast.
 - `scripts/puzzles/floor2_objectives.gd` and `scenes/maps/levels/Floor 2/rooms/room_e.tscn` updated to match.
 
 ## Audio

@@ -11,6 +11,9 @@
 [ext_resource type="Texture2D" uid="uid://cua1t2cc48yrm" path="res://assets/map tileset/dungeon/candleA_03.png" id="9_myy3a"]
 [ext_resource type="Texture2D" uid="uid://cm1nsp1tei873" path="res://assets/map tileset/dungeon/candleA_04.png" id="10_nunr2"]
 [ext_resource type="Script" uid="uid://di75xhsdwt82i" path="res://scripts/dungeon/room_zone.gd" id="11_o6ugx"]
+[ext_resource type="PackedScene" path="res://scenes/puzzles/ember_mirror_puzzle.tscn" id="12_ember"]
+[ext_resource type="Script" uid="uid://d3wufxka8kesh" path="res://scripts/puzzles/puzzle_door.gd" id="13_door_script"]
+[ext_resource type="Texture2D" uid="uid://dy5enm8actueb" path="res://assets/main/sprites/dungeon_entrance.png" id="14_door_tex"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_ufuyv")
@@ -1198,9 +1201,6 @@ texture = ExtResource("5_t6cjq")
 sources/0 = SubResource("TileSetAtlasSource_cr3nh")
 sources/3 = SubResource("TileSetAtlasSource_nlybu")
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_vcy05"]
-size = Vector2(36, 48)
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_awcxj"]
 animations = [{
 "frames": [{
@@ -1223,6 +1223,9 @@ animations = [{
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j2b8b"]
 size = Vector2(36, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_PuzzleDoor"]
+size = Vector2(100, 50)
 
 [node name="RoomF" type="Node2D" unique_id=1252638088]
 y_sort_enabled = true
@@ -1331,3 +1334,25 @@ offset_top = -56.0
 offset_right = 70.0
 offset_bottom = -33.0
 text = "Press F: Gilded Vault"
+
+[node name="EmberMirrorPuzzle" parent="." unique_id=284417831 instance=ExtResource("12_ember")]
+
+[node name="PuzzleDoor" type="StaticBody2D" parent="." unique_id=230702330 groups=["puzzle_reward"]]
+position = Vector2(1072, 358)
+rotation = 1.5683427
+collision_mask = 0
+script = ExtResource("13_door_script")
+door_sprite = NodePath("DoorVisual")
+closed_texture = ExtResource("14_door_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PuzzleDoor" unique_id=1620401712]
+visible = false
+shape = SubResource("RectangleShape2D_PuzzleDoor")
+
+[node name="DoorVisual" type="Sprite2D" parent="PuzzleDoor" unique_id=1325449292]
+position = Vector2(-22.993214, 0.5460443)
+rotation = -1.5734559
+scale = Vector2(1.0048527, 1)
+texture = ExtResource("14_door_tex")
+region_enabled = true
+region_rect = Rect2(494.10672, 29.719765, 98.44028, 84.86016)

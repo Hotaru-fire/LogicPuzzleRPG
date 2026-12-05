@@ -1,7 +1,6 @@
 [gd_scene format=4 uid="uid://csxrjwrdp6b1y"]
 
 [ext_resource type="PackedScene" uid="uid://by0aq6evrjfw2" path="res://scenes/maps/tile_maps.tscn" id="1_akxmq"]
-[ext_resource type="PackedScene" uid="uid://btk4gwjs1k35f" path="res://scenes/player/player.tscn" id="2_nl2yt"]
 [ext_resource type="Texture2D" uid="uid://cntyn5hclrswi" path="res://assets/map tileset/dungeon/mainlevbuild.png" id="2_r2eic"]
 [ext_resource type="Script" uid="uid://daywbqbk30g5k" path="res://scripts/dungeon/wall_collision_setup.gd" id="3_6s068"]
 [ext_resource type="Texture2D" uid="uid://c6fdh07o370c2" path="res://assets/map tileset/dungeon/decorative.png" id="4_u1u7a"]
@@ -1233,9 +1232,6 @@ y_sort_enabled = true
 
 [node name="TileMaps" parent="." unique_id=810194849 instance=ExtResource("1_akxmq")]
 modulate = Color(0.85, 1.35, 0.85, 1)
-
-[node name="player" parent="TileMaps" unique_id=1523946503 instance=ExtResource("2_nl2yt")]
-position = Vector2(342.19995, 181.29999)
 
 [node name="Layout" type="Node2D" parent="." unique_id=51099558]
 modulate = Color(0.85, 1.35, 0.85, 1)

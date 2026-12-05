@@ -123,7 +123,7 @@ func _build_objectives(path: String) -> Dictionary:
 				_mark(f) + " Guide the light to the target crystal",
 				_mark(f) + " Open the door to the Gilded Vault",
 			]
-			hint = "Press F at a mirror to turn it 90 degrees. Follow the light with your eyes."
+			hint = "Press F at a mirror to turn it 90 degrees. The beam stops at walls, so line up every mirror between the emitter and the crystal."
 		ROOM_G:
 			title = "Objective: Gilded Vault"
 			lines = [

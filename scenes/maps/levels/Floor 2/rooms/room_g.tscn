@@ -1,15 +1,15 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://dgi87d87rghs5"]
 
-[ext_resource type="PackedScene" path="res://scenes/maps/tile_maps.tscn" id="1_iksch"]
-[ext_resource type="Texture2D" path="res://assets/map tileset/dungeon/mainlevbuild.png" id="2_xixar"]
-[ext_resource type="Script" path="res://scripts/dungeon/wall_collision_setup.gd" id="3_vk6u0"]
-[ext_resource type="Texture2D" path="res://assets/map tileset/dungeon/decorative.png" id="4_ai12j"]
-[ext_resource type="Texture2D" path="res://assets/map tileset/dungeon/torch_4.png" id="5_wemt5"]
-[ext_resource type="Texture2D" path="res://assets/map tileset/dungeon/candleA_01.png" id="7_lae0b"]
-[ext_resource type="Texture2D" path="res://assets/map tileset/dungeon/candleA_02.png" id="8_e2x4g"]
-[ext_resource type="Texture2D" path="res://assets/map tileset/dungeon/candleA_03.png" id="9_nn4un"]
-[ext_resource type="Texture2D" path="res://assets/map tileset/dungeon/candleA_04.png" id="10_hap4f"]
-[ext_resource type="Script" path="res://scripts/dungeon/room_zone.gd" id="11_hme6k"]
+[ext_resource type="PackedScene" uid="uid://by0aq6evrjfw2" path="res://scenes/maps/tile_maps.tscn" id="1_iksch"]
+[ext_resource type="Texture2D" uid="uid://cntyn5hclrswi" path="res://assets/map tileset/dungeon/mainlevbuild.png" id="2_xixar"]
+[ext_resource type="Script" uid="uid://daywbqbk30g5k" path="res://scripts/dungeon/wall_collision_setup.gd" id="3_vk6u0"]
+[ext_resource type="Texture2D" uid="uid://c6fdh07o370c2" path="res://assets/map tileset/dungeon/decorative.png" id="4_ai12j"]
+[ext_resource type="Texture2D" uid="uid://c53tyc6i5ja5q" path="res://assets/map tileset/dungeon/torch_4.png" id="5_wemt5"]
+[ext_resource type="Texture2D" uid="uid://cg0o35aa2llhh" path="res://assets/map tileset/dungeon/candleA_01.png" id="7_lae0b"]
+[ext_resource type="Texture2D" uid="uid://dg7pqe70gughd" path="res://assets/map tileset/dungeon/candleA_02.png" id="8_e2x4g"]
+[ext_resource type="Texture2D" uid="uid://cua1t2cc48yrm" path="res://assets/map tileset/dungeon/candleA_03.png" id="9_nn4un"]
+[ext_resource type="Texture2D" uid="uid://cm1nsp1tei873" path="res://assets/map tileset/dungeon/candleA_04.png" id="10_hap4f"]
+[ext_resource type="Script" uid="uid://di75xhsdwt82i" path="res://scripts/dungeon/room_zone.gd" id="11_hme6k"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_xixar")
@@ -1212,7 +1212,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("10_hap4f")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 8.0
 }]
@@ -1220,9 +1220,8 @@ animations = [{
 [node name="RoomG" type="Node2D" unique_id=330286651]
 y_sort_enabled = true
 
-[node name="TileMaps" type="Node2D" parent="." unique_id=810194849 instance=ExtResource("1_iksch")]
+[node name="TileMaps" parent="." unique_id=810194849 instance=ExtResource("1_iksch")]
 modulate = Color(1.45, 1.25, 0.8, 1)
-y_sort_enabled = true
 
 [node name="Layout" type="Node2D" parent="." unique_id=2112356987]
 modulate = Color(1.45, 1.25, 0.8, 1)

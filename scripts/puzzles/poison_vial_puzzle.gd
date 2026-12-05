@@ -36,8 +36,24 @@ func _setup_puzzle() -> void:
 		if not vial.body_exited.is_connected(_on_body_exited.bind(vial_name)):
 			vial.body_exited.connect(_on_body_exited.bind(vial_name))
 		_set_vial_state(vial_name, false)
+	_start_vial_idle()
 	_update_feedback("Read the clues, then pull the vials in the safe order.")
 	_set_clues()
+
+
+func _start_vial_idle() -> void:
+	for vial in vials:
+		var visual := vial.get_node_or_null("Visual") as Node2D
+		if visual == null:
+			continue
+		var tween := create_tween().set_loops()
+		tween.tween_interval(randf_range(0.0, 0.6))
+		tween.tween_property(
+			visual, "scale", Vector2(1.05, 1.05), 0.9
+		).set_trans(Tween.TRANS_SINE)
+		tween.tween_property(
+			visual, "scale", Vector2.ONE, 0.9
+		).set_trans(Tween.TRANS_SINE)
 
 func _discover_vials() -> void:
 	if not vials.is_empty():
@@ -169,6 +185,9 @@ func _apply_solved_state() -> void:
 	_clear_poison()
 	_discover_vials()
 	_update_feedback("Solved. The path to the Ember Forge is open.")
+	if clue_label != null:
+		clue_label.text = "VENOM LOCK BROKEN\nThe path to the Ember Forge is open."
+		clue_label.add_theme_color_override("font_color", Color(0.62, 1.0, 0.7))
 	for vial in vials:
 		var label := vial.get_node_or_null("Label") as Label
 		if label != null:
