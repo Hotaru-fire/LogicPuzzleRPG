@@ -2,11 +2,11 @@ extends CharacterBody2D
 
 @export var boss_id := "minotaur"
 @export var boss_name := "Juhantor, The Bison Guardian"
-@export var hp := 500
-@export var damage := 10
-@export var exp_reward := 100
-@export var gold_reward := 50
-@export var score_reward := 100
+@export var hp := 260
+@export var damage := 28
+@export var exp_reward := 150
+@export var gold_reward := 80
+@export var score_reward := 120
 
 @export var dungeon_scale := Vector2(2.0, 2.0)
 @export var battle_scale := Vector2(6, 6)
@@ -16,6 +16,12 @@ extends CharacterBody2D
 	"So, you have completed the trials.",
 	"No one leaves my labyrinth alive.",
 	"Prepare yourself, hero!",
+]
+
+@export_multiline var defeat_lines: PackedStringArray = [
+	"Impossible... the labyrinth has chosen you.",
+	"Go, hero. The way forward is yours.",
+	"...Forgive me, guardians. My watch is over.",
 ]
 
 @onready var detection_area: Area2D = $DetectionArea
@@ -32,14 +38,18 @@ func get_intro_lines() -> PackedStringArray:
 	return intro_lines
 
 
+func get_defeat_lines() -> PackedStringArray:
+	return defeat_lines
+
+
 func set_dungeon_level(level: int) -> void:
 	dungeon_level = clampi(level, 1, Session.MAX_DUNGEON_LEVEL)
 	if _base_hp < 0:
 		_base_hp = hp
 	if _base_damage < 0:
 		_base_damage = damage
-	hp = Session.scale_dungeon_stat(_base_hp, level, 1)
-	damage = Session.scale_dungeon_stat(_base_damage, level)
+	hp = Session.scale_enemy_stat(_base_hp, level, 1)
+	damage = Session.scale_enemy_stat(_base_damage, level)
 
 
 func set_passive(value: bool) -> void:
@@ -88,10 +98,11 @@ func start_battle(body: Node2D) -> void:
 	BattleData.boss_id = boss_id
 	BattleData.enemy = self
 	BattleData.enemy_name = boss_name
-	BattleData.enemy_level = dungeon_level
+	BattleData.enemy_level = Session.get_enemy_level(dungeon_level)
 	BattleData.enemy_type = "boss"
 	BattleData.enemy_sprite_frames = boss_sprite.sprite_frames
 	BattleData.enemy_sprite_frames_type = BattleData.enemy_type
+	BattleData.enemy_defeat_lines = defeat_lines
 	BattleData.enemy_hp = hp
 	BattleData.enemy_damage = damage
 	BattleData.enemy_exp_reward = exp_reward

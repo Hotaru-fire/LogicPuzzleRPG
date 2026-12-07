@@ -43,6 +43,7 @@ func _ready() -> void:
 	settings_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 
 	_add_settings_button()
+	_add_credits_button()
 
 	play_panel.hide()
 	settings_panel.hide()
@@ -71,6 +72,22 @@ func _add_settings_button() -> void:
 	menu_buttons.add_child(button)
 	menu_buttons.move_child(button, maxi(menu_buttons.get_child_count() - 2, 0))
 	button.pressed.connect(_open_settings)
+
+
+func _add_credits_button() -> void:
+	var template := menu_buttons.get_node_or_null("LeaderBoardButton") as Button
+	if template == null:
+		return
+	var button := template.duplicate(Node.DUPLICATE_GROUPS) as Button
+	button.name = "CreditsButton"
+	button.text = "Credits"
+	menu_buttons.add_child(button)
+	menu_buttons.move_child(button, maxi(menu_buttons.get_child_count() - 2, 0))
+	button.pressed.connect(_open_credits)
+
+
+func _open_credits() -> void:
+	get_tree().change_scene_to_file("res://scenes/main/ending.tscn")
 
 
 func _open_settings() -> void:
@@ -268,9 +285,10 @@ func _on_start_button_pressed() -> void:
 	# Reset old saved player data.
 	PlayerData.has_save_data = false
 	PlayerData.saved_position = Vector2.ZERO
-	PlayerData.saved_hp = 0
 	PlayerData.reset_health()
 	PlayerData.saved_mana = 0
+	PlayerData.saved_attack = 30
+	PlayerData.saved_defense = 10
 	PlayerData.saved_current_scene = "res://scenes/maps/world.tscn"
 	PlayerData.saved_boss_completed = false
 	PlayerData.saved_inventory = "[]"

@@ -276,6 +276,8 @@ func boss_defeated() -> void:
 
 	# Record the boss completion and final battle HP.
 	PlayerData.saved_boss_completed = true
+	# Defeating the boss raises the dungeon level by one; it is saved below.
+	Session.add_dungeon_level(1)
 	PlayerData.saved_hp = player_hp
 	PlayerData.saved_current_scene = BattleData.return_scene
 	PlayerData.saved_position = BattleData.return_position

@@ -10,20 +10,27 @@
 [ext_resource type="PackedScene" uid="uid://d2vqebc8wg7vg" path="res://scenes/dialogue/DialogueBox.tscn" id="8_r6lkc"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4v7s"]
-content_margin_left = 10.0
-content_margin_top = 5.0
-content_margin_right = 10.0
-content_margin_bottom = 10.0
-bg_color = Color(0.7764706, 0.6509804, 0.41960785, 1)
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.10980392, 0.101960786, 0.14509805, 0.9411765)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9098039, 0.8392157, 0.6784314, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+border_color = Color(0.8509804, 0.7058824, 0.42745098, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.3529412)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_sep"]
+color = Color(0.8509804, 0.7058824, 0.42745098, 0.4)
+thickness = 1
 
 [node name="Dungeon1" type="Node2D" unique_id=1561035224]
 y_sort_enabled = true
@@ -44,26 +51,11 @@ animation = &"attack_left"
 
 [node name="MinotaurTrialsLayer" type="CanvasLayer" parent="." unique_id=1186390486]
 
-[node name="DungeonLevelLabel" type="Label" parent="MinotaurTrialsLayer" unique_id=1935033117]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -300.0
-offset_top = 189.0
-offset_right = -10.0
-offset_bottom = 221.0
-grow_horizontal = 0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_fonts/font = ExtResource("5_e1p1w")
-text = "Dungeon Level: 1 / 20"
-horizontal_alignment = 2
-
 [node name="MarginContainer" type="MarginContainer" parent="MinotaurTrialsLayer" unique_id=2004531586]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -300.0
+offset_left = -310.0
 offset_bottom = 157.0
 grow_horizontal = 0
 theme_override_constants/margin_left = 10
@@ -72,48 +64,126 @@ theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
 [node name="MinotaurTrialsPanel" type="PanelContainer" parent="MinotaurTrialsLayer/MarginContainer" unique_id=1189549839]
-custom_minimum_size = Vector2(300, 150)
+custom_minimum_size = Vector2(290, 150)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_g4v7s")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel" unique_id=1024907156]
 layout_mode = 2
+theme_override_constants/separation = 4
 
 [node name="TitleLabel" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=2025736531]
 layout_mode = 2
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.9529412, 0.8117647, 0.50980395, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8509804)
 theme_override_fonts/font = ExtResource("5_e1p1w")
+theme_override_font_sizes/font_size = 15
 text = "Objective: Complete Minotaur's 3 Trials"
 autowrap_mode = 2
 
 [node name="Trial1Label" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=592833323]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.90588236, 0.8862745, 0.8392157, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5882353)
 theme_override_fonts/font = ExtResource("6_r6lkc")
+theme_override_font_sizes/font_size = 13
 text = "[ ] Trial 1: Room A"
 
 [node name="Trial2Label" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=559059489]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.90588236, 0.8862745, 0.8392157, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5882353)
 theme_override_fonts/font = ExtResource("6_r6lkc")
+theme_override_font_sizes/font_size = 13
 text = "[ ] Trial 2: Room B"
 
 [node name="Trial3Label" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=1219861601]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.90588236, 0.8862745, 0.8392157, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5882353)
 theme_override_fonts/font = ExtResource("6_r6lkc")
+theme_override_font_sizes/font_size = 13
 text = "[ ] Trial 3: Room C"
+
+[node name="Floor2TitleLabel" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=1336260551]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9529412, 0.8117647, 0.50980395, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8509804)
+theme_override_fonts/font = ExtResource("5_e1p1w")
+theme_override_font_sizes/font_size = 15
+text = "Objective: Floor 2"
+autowrap_mode = 2
+
+[node name="ObjectiveLine1Label" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=1277061501]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.90588236, 0.8862745, 0.8392157, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5882353)
+theme_override_fonts/font = ExtResource("6_r6lkc")
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="ObjectiveLine2Label" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=1974968961]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.90588236, 0.8862745, 0.8392157, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5882353)
+theme_override_fonts/font = ExtResource("6_r6lkc")
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="ObjectiveLine3Label" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=1822017421]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.90588236, 0.8862745, 0.8392157, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5882353)
+theme_override_fonts/font = ExtResource("6_r6lkc")
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="Floor2ProgressLabel" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=1897519711]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8509804, 0.7411765, 0.5019608, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("5_e1p1w")
+theme_override_font_sizes/font_size = 13
+text = "Progress: 0 / 1"
 
 [node name="ProgressLabel" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=2099373109]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.8509804, 0.7411765, 0.5019608, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_fonts/font = ExtResource("5_e1p1w")
+theme_override_font_sizes/font_size = 13
 text = "Progress: 0 / 3"
+
+[node name="HintLabel" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=1452887946]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7372549, 0.78431374, 0.8784314, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5882353)
+theme_override_fonts/font = ExtResource("6_r6lkc")
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="FooterSeparator" type="HSeparator" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=1729250041]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_sep")
+
+[node name="DungeonLevelLabel" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=1935033117]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7058824, 0.8, 0.9490196, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("5_e1p1w")
+theme_override_font_sizes/font_size = 12
+text = "Dungeon Level: 1 / 10"
+horizontal_alignment = 1
 
 [node name="DialogueBox" parent="." unique_id=737193392 instance=ExtResource("8_r6lkc")]
 
 [node name="Priestess" parent="." unique_id=1074553048 instance=ExtResource("5_t04vq")]
-z_index = 100
 position = Vector2(259, 120)
 
 [editable path="player"]

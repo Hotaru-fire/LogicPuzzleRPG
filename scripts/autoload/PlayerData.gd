@@ -8,6 +8,7 @@ const DUNGEON_MAIN_SCENE := "res://scenes/maps/levels/Floor 1/current_level.tscn
 const DUNGEON_FLOOR_SCENE := "res://scenes/maps/levels/Floor 1/dungeon_1_floor.tscn"
 const DUNGEON_ROOM_DIRECTORY := "res://scenes/maps/levels/Floor 1/rooms/"
 const DUNGEON_FLOOR2_ROOM_DIRECTORY := "res://scenes/maps/levels/Floor 2/rooms/"
+const DUNGEON_FLOOR3_ROOM_DIRECTORY := "res://scenes/maps/levels/Floor 3/"
 
 var player_name: String = ""
 var selected_character: int = 0
@@ -43,6 +44,7 @@ func is_dungeon_floor_scene(scene_path: String) -> bool:
 	var is_room := (
 		normalized_path.begins_with(DUNGEON_ROOM_DIRECTORY)
 		or normalized_path.begins_with(DUNGEON_FLOOR2_ROOM_DIRECTORY)
+		or normalized_path.begins_with(DUNGEON_FLOOR3_ROOM_DIRECTORY)
 	)
 	return (
 		is_room

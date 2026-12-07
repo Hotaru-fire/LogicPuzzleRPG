@@ -15,13 +15,16 @@ var _tutorial_running := false
 
 func _ready() -> void:
 	add_to_group("tutorial_manager")
+	if not BattleManager.battle_ended.is_connected(_on_battle_ended):
+		BattleManager.battle_ended.connect(_on_battle_ended)
 
 	var current_user_id := Session.user_id if Session.is_logged_in() else -1
 	if _completed_user_id != current_user_id:
 		tutorial_completed = false
 		_completed_user_id = current_user_id
-	if Session.tutorial_done:
-		tutorial_completed = true
+	# Keep static state in sync with the current save/session. A new game resets
+	# Session.tutorial_done while keeping the same user id.
+	tutorial_completed = Session.tutorial_done
 
 	if player == null:
 		player = get_tree().get_first_node_in_group("player") as CharacterBody2D
@@ -102,7 +105,11 @@ func _run_tutorial() -> void:
 	priestess.call("face_toward", player.global_position)
 	await say(
 		"Priestess",
-		"Welcome, hero. I am glad you are here. Let me teach you how to survive."
+		"Welcome, hero. The demon Nick Bielzabub has taken the Princess."
+	)
+	await say(
+		"Priestess",
+		"I am glad you are here. Let me teach you how to survive what lies ahead."
 	)
 
 	player.call("face_toward", priestess.global_position)
@@ -165,11 +172,10 @@ func _restore_after_battle() -> void:
 		returning_to_battle_scene = (
 			BattleData.return_scene == current_scene.scene_file_path
 		)
-	if returning_to_battle_scene and BattleData.enemy_defeated:
-		if BattleData.has_meta("enemy_spawn_id"):
-			returning_from_tutorial_orc = (
-				str(BattleData.get_meta("enemy_spawn_id")) == "tutorial_orc"
-			)
+	if BattleData.enemy_defeated and BattleData.has_meta("enemy_spawn_id"):
+		returning_from_tutorial_orc = (
+			str(BattleData.get_meta("enemy_spawn_id")) == "tutorial_orc"
+		)
 	if returning_to_battle_scene and BattleData.return_position != Vector2.ZERO:
 		player.global_position = BattleData.return_position
 	if returning_to_battle_scene:
@@ -187,6 +193,27 @@ func _restore_after_battle() -> void:
 		enemy_spawn.call("spawn_enemy")
 
 
+func _on_battle_ended(result: String) -> void:
+	if result != "win":
+		return
+	if not is_inside_tree() or not tutorial_completed:
+		return
+	if not Session.cleared_spawns.has("tutorial_orc"):
+		return
+	if BattleData.has_meta("enemy_spawn_id") and str(BattleData.get_meta("enemy_spawn_id")) != "tutorial_orc":
+		return
+	if not is_instance_valid(player) or not is_instance_valid(priestess):
+		return
+	if priestess.is_in_group("priestess_companion"):
+		return
+
+	# The stash/restore battle flow keeps this scene loaded, so _ready() won't run again.
+	BattleData.enemy_defeated = false
+	if BattleData.has_meta("enemy_spawn_id") and str(BattleData.get_meta("enemy_spawn_id")) == "tutorial_orc":
+		BattleData.remove_meta("enemy_spawn_id")
+	call_deferred("_introduce_companion")
+
+
 func _introduce_companion() -> void:
 	priestess.global_position = player.global_position + Vector2(-32.0, 0.0)
 	priestess.show()
@@ -198,7 +225,7 @@ func _introduce_companion() -> void:
 	)
 	await say(
 		"Priestess",
-		"Wherever your path leads, I will be there beside you."
+		"Wherever your path leads, I will be there beside you. Even into Hell, if that is where the Princess waits."
 	)
 	await say(
 		"Priestess",

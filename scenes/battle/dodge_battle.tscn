@@ -3,13 +3,74 @@
 [ext_resource type="Script" uid="uid://ct2n26v43tb65" path="res://scripts/combat/dodge_battle.gd" id="1_k5oij"]
 [ext_resource type="Script" uid="uid://5licyugdgs7t" path="res://scripts/combat/dodge_player.gd" id="2_f6jn0"]
 [ext_resource type="Texture2D" uid="uid://bhjy4wynhye6j" path="res://assets/ui/Pixel RPG Health Bars - Classic Hearts/Hearts/Heart-Full.png" id="2_tqplk"]
+[ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="4_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ulmbm"]
+content_margin_top = 3.0
+bg_color = Color(0.07058824, 0.03529412, 0.05490196, 1)
+border_width_top = 3
+border_color = Color(0.8392157, 0.6039216, 0.4627451, 0.95)
+
+[sub_resource type="Gradient" id="Gradient_platform"]
+offsets = PackedFloat32Array(0, 0.04, 0.11, 0.55, 1)
+colors = PackedColorArray(0.30980393, 0.17254902, 0.23137255, 1, 0.24313726, 0.12941177, 0.18039216, 1, 0.09803922, 0.047058824, 0.07058824, 1, 0.13725491, 0.07058824, 0.101960786, 1, 0.043137256, 0.019607844, 0.03137255, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_platform"]
+gradient = SubResource("Gradient_platform")
+width = 64
+height = 256
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_vignette"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0.06, 0, 0, 0, 0.48)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_vignette"]
+gradient = SubResource("Gradient_vignette")
+width = 512
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.32)
+fill_to = Vector2(1, 0.32)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inset"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8392157, 0.6039216, 0.4627451, 0.16)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_battlebox"]
+bg_color = Color(0.047058824, 0.019607844, 0.03529412, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.8392157, 0.6039216, 0.4627451, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_time"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.101960786, 0.050980393, 0.078431375, 0.92)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.8392157, 0.6039216, 0.4627451, 1)
+border_color = Color(0.8392157, 0.6039216, 0.4627451, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a3n7i"]
 size = Vector2(31.796951, 29.239883)
@@ -46,9 +107,48 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_ulmbm")
 
-[node name="Background" type="ColorRect" parent="PanelContainer" unique_id=924949525]
+[node name="Platform" type="Control" parent="PanelContainer"]
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
-color = Color(0.4627451, 0.1764706, 0.23921569, 1)
+mouse_filter = 2
+
+[node name="PlatformGradient" type="TextureRect" parent="PanelContainer/Platform"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_platform")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Vignette" type="TextureRect" parent="PanelContainer/Platform"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_vignette")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Inset" type="Panel" parent="PanelContainer/Platform"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inset")
 
 [node name="BattleBox" type="Panel" parent="." unique_id=1143470734]
 layout_mode = 0
@@ -57,6 +157,7 @@ offset_top = 418.0
 offset_right = 1148.0
 offset_bottom = 698.0
 scale = Vector2(0.7233396, 0.7523981)
+theme_override_styles/panel = SubResource("StyleBoxFlat_battlebox")
 
 [node name="Player" type="CharacterBody2D" parent="BattleBox" unique_id=1853939787]
 position = Vector2(425, 140)
@@ -102,11 +203,16 @@ shape = SubResource("RectangleShape2D_mg7cm")
 
 [node name="TimeLabel" type="Label" parent="." unique_id=541611918]
 layout_mode = 0
-offset_left = 226.0
-offset_top = 418.0
-offset_right = 291.0
-offset_bottom = 441.0
+offset_left = 298.0
+offset_top = 382.0
+offset_right = 390.0
+offset_bottom = 414.0
+theme_override_colors/font_color = Color(0.9490196, 0.85882354, 0.78431374, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_time")
 text = "5.0"
+horizontal_alignment = 1
 
 [node name="DodgeTimer" type="Timer" parent="." unique_id=861348383]
 wait_time = 5.0

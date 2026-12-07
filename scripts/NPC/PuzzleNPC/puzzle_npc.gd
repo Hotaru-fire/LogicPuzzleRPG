@@ -172,6 +172,10 @@ func _on_rune_puzzle_completed() -> void:
 		return
 
 	_trial_completed = true
+	# Completion chime for every NPC trial. The built-in trial puzzles play
+	# it themselves too; AudioManager de-duplicates same-frame repeats, and
+	# this guarantees a sound even for a swapped-in/custom trial puzzle.
+	AudioManager.play_puzzle_complete()
 	_update_interaction_button()
 	puzzle_completed.emit()
 	trial_completed.emit(trial_id)

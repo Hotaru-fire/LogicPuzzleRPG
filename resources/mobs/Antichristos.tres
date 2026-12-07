@@ -1,0 +1,107 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://c5n8q2v7m4kx1"]
+
+[ext_resource type="Texture2D" uid="uid://cbrov7axlp7ki" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/walk/left/1.png" id="14_r4uqo"]
+[ext_resource type="Texture2D" uid="uid://6j1kqdg38cft" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/walk/down/2.png" id="15_pnqf4"]
+[ext_resource type="Texture2D" uid="uid://ctrc7xmea6gly" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/walk/right/1.png" id="16_gxxsv"]
+[ext_resource type="Texture2D" uid="uid://qgsn1dewpmks" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/walk/up/1.png" id="17_g3g7c"]
+[ext_resource type="Texture2D" uid="uid://bv710i6eu66qe" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/spellcast/left/1.png" id="t9"]
+[ext_resource type="Texture2D" uid="uid://b5t5hqytohrnr" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/spellcast/left/2.png" id="t10"]
+[ext_resource type="Texture2D" uid="uid://bmjf4l8nrtkeu" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/spellcast/left/3.png" id="t11"]
+[ext_resource type="Texture2D" uid="uid://42dff483pt2n" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/spellcast/left/4.png" id="t12"]
+[ext_resource type="Texture2D" uid="uid://dt3te4017vys4" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/spellcast/left/5.png" id="t13"]
+[ext_resource type="Texture2D" uid="uid://dr7ixr5t4x24s" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/spellcast/left/6.png" id="t14"]
+[ext_resource type="Texture2D" uid="uid://cfro5psgaifcv" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/spellcast/left/7.png" id="t15"]
+[ext_resource type="Texture2D" uid="uid://brtwmnxajao5f" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/hurt/up/1.png" id="t16"]
+[ext_resource type="Texture2D" uid="uid://c8lp533etyda0" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/hurt/up/2.png" id="t17"]
+[ext_resource type="Texture2D" uid="uid://2l4rcv6htbe3" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/hurt/up/3.png" id="t18"]
+[ext_resource type="Texture2D" uid="uid://bewex7juk8gmc" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/hurt/up/4.png" id="t19"]
+[ext_resource type="Texture2D" uid="uid://bbke765ugonl7" path="res://assets/Characters/enemies/boss/Antichristos Petros Kapunis,/standard/hurt/up/5.png" id="t20"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("t9")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t12")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t13")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t14")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t15")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("t16")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t17")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t18")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t19")
+}, {
+"duration": 1.0,
+"texture": ExtResource("t20")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("14_r4uqo")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("15_pnqf4")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("14_r4uqo")
+}],
+"loop": 1,
+"name": &"idle_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_gxxsv")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_g3g7c")
+}],
+"loop": 1,
+"name": &"idle_up",
+"speed": 5.0
+}]

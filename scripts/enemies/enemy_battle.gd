@@ -3,9 +3,17 @@ extends Node2D
 @export var boss_battle_scale := Vector2(6, 6)
 @export var boss_battle_position := Vector2(924, 182)
 
+## Antichristos only. Leave this at (0, 0) to keep him at the regular
+## Enemy/AnimatedSprite2D position. Set another value to override it with
+## absolute battle-scene coordinates (X goes right, Y goes down).
+@export var antichristos_battle_position := Vector2.ZERO
+
 var _base_enemy_scale := Vector2.ONE
+var _base_enemy_position := Vector2.ZERO
 const MEMORY_PUZZLE_SCENE = preload("res://scenes/battle/MemoryPuzzle.tscn")
 const CHIMP_MEMORY_TEST_SCENE = preload("res://scenes/battle/ChimpMemoryTest.tscn")
+const MAGIC_CUP_PUZZLE_SCENE = preload("res://scenes/battle/MagicCupPuzzle.tscn")
+const DIALOGUE_BOX_SCENE = preload("res://scenes/dialogue/DialogueBox.tscn")
 const ENEMY_SPRITE_FRAMES: Dictionary[String, SpriteFrames] = {
 	"goblin": preload("res://resources/mobs/Goblin.tres"),
 	"orc": preload("res://resources/mobs/orc.tres"),
@@ -26,6 +34,24 @@ const PROJECTILE_SCENES := {
 @export var melee_gap := 20.0
 @export var projectile_hit_offset := 60.0
 
+# Turns the heal button stays on cooldown after being used.
+const HEAL_COOLDOWN_TURNS := 3
+
+# Turns the Ultimate attack stays on cooldown after being used.
+const ULTIMATE_COOLDOWN_TURNS := 4
+
+# Each escape attempt has this chance to succeed. A failed attempt uses the turn.
+const RUN_SUCCESS_CHANCE := 0.5
+
+# Faster puzzle clears have a higher chance to boost the follow-up attack.
+const PUZZLE_SPEED_BONUS_MIN_CHANCE := 0.2
+const PUZZLE_SPEED_BONUS_MAX_CHANCE := 0.8
+const PUZZLE_SPEED_BONUS_MULTIPLIER := 1.75
+
+# Visual identity for the Ultimate: gold energy, screen flashes, and sparks.
+const ULTIMATE_COLOR := Color(1.0, 0.82, 0.28)
+const ULTIMATE_FONT = preload("res://assets/fonts/Nunito/static/Nunito-Black.ttf")
+
 # true = enemy dashes to the player, false = enemy fires a projectile
 const ENEMY_IS_MELEE := {
 	"goblin": true,
@@ -36,13 +62,266 @@ const ENEMY_IS_MELEE := {
 const ENEMY_PROJECTILE_SCENE := preload("res://scenes/battle/MageProjectile.tscn")  # placeholder
 const ENEMY_DASH_SPEED := 1000.0
 
+# Antichristos mutters about the god he believes is the only true one.
+const ANTICHRISTOS_TURN_LINES := [
+	"Mmm... my god is the true god... the rest are echoes.",
+	"Do you hear him? He speaks in the spaces between...",
+	"Every breath you take is heresy...",
+	"He promised me a crown of stars...",
+	"He says the other gods are thieves wearing stolen faces...",
+	"When the sanctum opens, he will eat the false heaven...",
+	"You cannot kill a truth...",
+	"Kneel. It is easier than thinking.",
+]
+
+const ANTICHRISTOS_RAGE_LINES := [
+	"Yes... YES... feed the flame of my rage!",
+	"My god answers... he heals what you break!",
+	"Another wound... another prayer answered!",
+	"Do you see? He loves me!",
+]
+
+const ANTICHRISTOS_HURT_LINES := [
+	"Blasphemer! You cannot cut the truth!",
+	"My god... why is the light so quiet?",
+	"Lies... your weapons are lies...",
+]
+
+const ANTICHRISTOS_PHASE2_LINES := [
+	"Enough! My god will not be mocked by dust!",
+	"I feel him inside my chest... he is waking!",
+	"The mask of patience is gone. Behold the true flame!",
+]
+
+# Antichristos rotates through his own litany of counterattacks instead of
+# the generic boss volley. "lances" extra spectral spears accompany each one.
+const ANTICHRISTOS_ATTACKS := [
+	{
+		"name": "PROFANE LANCE",
+		"line": "Kneel before the one true god...",
+		"lances": 0,
+	},
+	{
+		"name": "TRIAD OF IDOLS",
+		"line": "Three false faces... and three spears.",
+		"lances": 2,
+	},
+	{
+		"name": "CROWN OF STARS",
+		"line": "He crowns me with falling stars!",
+		"lances": 3,
+	},
+	{
+		"name": "MARTYR'S WRATH",
+		"line": "Every wound is a hymn! Sing with me!",
+		"lances": 4,
+	},
+]
+
+# Nick Bielzabub: the final boss of the Hellboss Layer. He is vain, loud and
+# utterly convinced the catwalk belongs to him. His two girlfriends back him up.
+const HELLBOSS_INTRO_LINES := [
+	"Welcome to MY catwalk, little hero. The lighting is exquisite, no?",
+	"I am Nick Bielzabub, Lord of the Catwalk, and Hell is my runway.",
+	"You came for the Princess? She is in the VIP lounge. You are not on the list.",
+]
+const HELLBOSS_TURN_LINES := [
+	"Watch the hips. Everyone watches the hips.",
+	"Strike a pose, darling. It may be your last.",
+	"Hell applauds only the beautiful.",
+	"Do you know how long it took me to get this silhouette?",
+	"The runway is mine. The Princess is mine. The encore is mine.",
+]
+const HELLBOSS_HURT_LINES := [
+	"Careful! This face is insured.",
+	"My costume! Do you know what this cost?",
+	"Rude. Utterly rude.",
+]
+const HELLBOSS_PHASE2_LINES := [
+	"Enough! Bring me my girlfriends' power!",
+	"The catwalk is on fire tonight, darling!",
+	"This is my FINAL look!",
+]
+const CASIPHIA_RESURRECT_LINES := [
+	"Casiphia: Not today, darling. Love brings you back.",
+	"Casiphia: Nicky, my sweet little demon, rise.",
+	"Casiphia: Death is such a bad look on you.",
+]
+const PORCILLION_HEAT_LINES := [
+	"Porcillion: Ohhh, hero... why is it so hot in here?",
+	"Porcillion: I am in heat, and you are looking delicious.",
+	"Porcillion: Come closer, little hero. I do not bite. Much.",
+	"Porcillion: Nicky, may I keep this one?",
+]
+const GIRLFRIEND_TEXTURES := {
+	"casiphia": "res://assets/npc/pixel-npc/Clara.png",
+	"porcillion": "res://assets/npc/pixel-npc/Emma.png",
+}
+const HELLBOSS_MAX_HEAT := 5
+
+## ---------------------------------------------------------------------------
+## NICK BEELZEBUB, DEMON PRINCE OF THE SANCTUM
+## He throws tridents, burns the arena and keeps the captured Princess as a
+## bargaining chip. He revives at full HP once, and grows angrier every time
+## he is wounded (the rage only lasts for his next turn).
+## ---------------------------------------------------------------------------
+const BEELZEBUB_INTRO_LINES := [
+	"Ah... the hero, in MY sanctum. Did you bring flowers for the Princess?",
+	"I am Nick Beelzebub. This palace is my body and Hell is my blood.",
+	"The Princess is my crown jewel, hero. She sings your name while she weeps.",
+	"Let me show you how a demon welcomes a guest. Trident first, manners later.",
+]
+const BEELZEBUB_TURN_LINES := [
+	"Did you hear that? The Princess just gasped for you.",
+	"Every tear she sheds is a hymn to my name.",
+	"My trident thirsts, hero. Shall I introduce you?",
+	"She begs me to spare you, you know. It is adorable.",
+	"I will hang your heart beside her cage.",
+	"Run, little hero. The flames love a moving target.",
+]
+const BEELZEBUB_HURT_LINES := [
+	"Insolent worm! That was my favorite rib!",
+	"You dare scratch a prince? The Princess will pay for that.",
+	"Hot... hotter... YES, give me more pain!",
+	"My blood is lava, hero. Keep cutting.",
+]
+const BEELZEBUB_RAGE_LINES := [
+	"YES! Every wound is fuel!",
+	"Can you feel it? The air is catching fire!",
+	"The Princess screamed when you did that. Do it again!",
+	"My rage is a furnace, and you keep feeding it!",
+]
+const BEELZEBUB_REVIVE_LINES := [
+	"Did you think a prince dies once? Hell spits me back out!",
+	"The Princess wept for me. How sweet... now I will make her weep louder.",
+	"I am reborn in flame, hero. Try again.",
+]
+const BEELZEBUB_CUP_LINES := [
+	"Three cups, hero. One holds a gift with your name on it.",
+	"Watch closely. Demons never play fair, but I always play to win.",
+	"Choose well. The bomb is very fond of brave little heroes.",
+]
+const BEELZEBUB_PHASE2_LINES := [
+	"Enough! You will not take her from me!",
+	"Burn, hero, burn! This is my true face!",
+]
+
 # How far right of the player the enemy stops / projectiles land
 @export var enemy_stop_offset := 200.0
 @export var enemy_projectile_hit_offset := 40.0
 # Where the projectile leaves the enemy, relative to its sprite
 @export var enemy_projectile_origin := Vector2(-80, -20)
 
+# ---------------------------------------------------------------------------
+# PRIESTESS BATTLE SUPPORT
+# The companion Priestess heals, converts a fraction of the damage the player
+# deals into healing, and casts a shield and a blessing. Every skill has its
+# own cooldown that is shown in her panel. All of it scales with her level,
+# which always matches the player's.
+# ---------------------------------------------------------------------------
+const PRIESTESS_SUPPORT_INTERVAL := 1
+# Mirrors priestess.gd: she gains levels faster than the hero.
+const PRIESTESS_LEVELS_PER_PLAYER_LEVEL := 2
+const PRIESTESS_LEVEL_HEAD_START := 1
+# Turns each Priestess skill stays on cooldown after being used.
+const PRIESTESS_SKILL_COOLDOWN := 2
+const PRIESTESS_LIFESTEAL_RATIO := 0.004
+# Her kit scales generously with her (fast-growing) level so every level-up
+# is felt: heals, shields, blessings and siphon all get stronger.
+const PRIESTESS_HEAL_BASE := 5
+const PRIESTESS_HEAL_PER_LEVEL := 4
+const PRIESTESS_SHIELD_BASE := 10
+const PRIESTESS_SHIELD_PER_LEVEL := 6
+const PRIESTESS_BUFF_BASE := 0.05
+const PRIESTESS_BUFF_PER_LEVEL := 0.02
+const PRIESTESS_BUFF_TURNS := 3
+const PRIESTESS_SIPHON_MISSING_HP_RATIO := 0.18
+const PRIESTESS_SIPHON_DAMAGE_PER_LEVEL := 2
+## Below this HP fraction she prioritizes healing / draining.
+const PRIESTESS_LOW_HP_RATIO := 0.35
+const PRIESTESS_WOUNDED_HP_RATIO := 0.6
+
+const PRIESTESS_HEAL_LINES := [
+	"Light, gather in his wounds.",
+	"Hold on, hero. I am here.",
+	"Not yet. Your story is not finished.",
+	"Breathe. The pain will pass.",
+	"The gods are not done with you.",
+	"Stay with me, champion.",
+	"A little warmth for a stubborn heart.",
+	"May the dawn find you standing.",
+]
+
+const PRIESTESS_SHIELD_LINES := [
+	"Stand behind my prayer.",
+	"No darkness reaches you while I hold the line.",
+	"A veil of light upon your shoulders.",
+	"They will strike. They will not break you.",
+	"I have bound your fate to safer hands.",
+	"Let their hatred break against this ward.",
+]
+
+const PRIESTESS_BUFF_LINES := [
+	"Your blade remembers the sun.",
+	"Go. Strike with the weight of every dawn.",
+	"I lend you the strength of a thousand hymns.",
+	"Let your courage burn brighter.",
+	"The light walks with you.",
+	"Rise, and make them believe.",
+]
+
+const PRIESTESS_LIFESTEAL_LINES := [
+	"Every blow you land feeds the light.",
+	"Your courage returns to you.",
+	"Warmth for warmth. Steel for steel.",
+	"I catch what spills from their ruin.",
+	"The light remembers every wound you give.",
+]
+
 var enemy_attacking := false
+var boss_rage := 0
+var _speech_tween: Tween
+var _antichristos_attack_index := 0
+var _antichristos_phase2 := false
+
+var _hellboss_max_hp := 0
+var _hellboss_revived := false
+var _hellboss_phase2 := false
+var _hellboss_turn := 0
+var _porcillion_heat := 0
+var _casiphia_node: Node2D
+var _porcillion_node: Node2D
+var _porcillion_heat_label: Label
+
+var _beelzebub_max_hp := 0
+var _beelzebub_revived := false
+var _beelzebub_phase2 := false
+var _beelzebub_turn := 0
+var _beelzebub_rage := 0
+## Enemy turn number on which each gated attack becomes available again.
+## The hardest dodge pattern has a 2-turn cooldown (used again 3 turns later),
+## the magic cup attack has a 3-turn cooldown.
+var _beelzebub_hard_available_turn := 2
+var _beelzebub_cup_available_turn := 3
+var _puzzle_speed_multiplier := 1.0
+
+var _priestess_active := false
+var _priestess_level := 1
+var _priestess_turn_count := 0
+var _priestess_shield := 0
+var _priestess_buff_turns := 0
+var _priestess_buff_bonus := 0.0
+var _priestess_lifesteal_accum := 0.0
+var _priestess_line_bags: Dictionary = {}
+var _priestess_last_lines: Dictionary = {}
+var _priestess_bubble_tween: Tween
+var _priestess_ui_hidden := false
+var _priestess_cooldowns: Dictionary = {
+	"mend": 0,
+	"aegis": 0,
+	"blessing": 0,
+	"siphon": 0,
+}
 
 @onready var player_node: Node2D = $player
 @onready var projectile_spawn: Marker2D = $player/ProjectileSpawn
@@ -68,6 +347,9 @@ var player_turn := true
 var battle_ended := false
 var player_hit_effect_running := false
 var boss_hit_effect_running := false
+var heal_cooldown := 0
+var ultimate_cooldown := 0
+var _spark_texture: GradientTexture2D = null
 
 @onready var boss_hp_bar: ProgressBar = \
 	$CanvasLayer/MarginContainerBoss/BossUI/BossHPBar
@@ -78,29 +360,55 @@ var boss_hit_effect_running := false
 	$CanvasLayer/Actions/HBoxContainer/AttackButton
 @onready var heal_button: Button = \
 	$CanvasLayer/Actions/HBoxContainer/HealButton
+@onready var ultimate_button: Button = \
+	$CanvasLayer/Actions/HBoxContainer/UltimateButton
 @onready var run_button: Button = \
 	$CanvasLayer/Actions/HBoxContainer/RunButton
 @onready var player_name_label: Label = \
 	$CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerNameLabel
-@onready var player_hp_value_label: Label = \
-	$CanvasLayer/MarginContainerPlayer/PlayerUI/InfoRow/HPValueLabel
-@onready var player_def_label: Label = \
-	$CanvasLayer/MarginContainerPlayer/PlayerUI/InfoRow/DefLabel
 @onready var enemy_sprite: AnimatedSprite2D = $Enemy/AnimatedSprite2D
 @onready var player_sprite: AnimatedSprite2D = $player/AnimatedSprite2D
 @onready var enemy_name_label: Label = \
 	$CanvasLayer/MarginContainerBoss/BossUI/BossNameLabel
 @onready var boss_ui: Control = $CanvasLayer/MarginContainerBoss/BossUI
-@onready var player_ui: Control = $CanvasLayer/MarginContainerPlayer
+@onready var player_ui: Control = $CanvasLayer/MarginContainerPlayer/PlayerUI
 @onready var actions: Control = $CanvasLayer/Actions
 @onready var dodge_popup: Control = $CanvasLayer/DodgePopup
 @onready var dodge_battle: Control = $CanvasLayer/DodgePopup/DodgeBattle
+@onready var boss_rage_label: Label = \
+	$CanvasLayer/MarginContainerBoss/BossUI/BossRageLabel
+@onready var boss_rage_bar: ProgressBar = \
+	$CanvasLayer/MarginContainerBoss/BossUI/BossRageBar
+@onready var speech_bubble: Control = $CanvasLayer/SpeechBubble
+@onready var speech_label: Label = $CanvasLayer/SpeechBubble/SpeechLabel
+@onready var priestess_ui: Control = $CanvasLayer/PriestessUI
+@onready var _priestess_name_label: Label = \
+	$CanvasLayer/PriestessUI/VBox/HeaderRow/HeaderInfo/PriestessNameLabel
+@onready var _priestess_speech_label: Label = \
+	$CanvasLayer/PriestessUI/VBox/PriestessSpeechLabel
+@onready var _priestess_status_label: Label = \
+	$CanvasLayer/PriestessUI/VBox/PriestessStatusLabel
+@onready var _priestess_heal_ability_label: Label = \
+	$CanvasLayer/PriestessUI/VBox/AbilityGrid/HealAbility
+@onready var _priestess_shield_ability_label: Label = \
+	$CanvasLayer/PriestessUI/VBox/AbilityGrid/ShieldAbility
+@onready var _priestess_blessing_ability_label: Label = \
+	$CanvasLayer/PriestessUI/VBox/AbilityGrid/BlessingAbility
+@onready var _priestess_lifesteal_ability_label: Label = \
+	$CanvasLayer/PriestessUI/VBox/AbilityGrid/LifestealAbility
+@onready var _priestess_sprite: AnimatedSprite2D = \
+	$PriestessAlly/AnimatedSprite2D
+@onready var _priestess_hint_label: Label = \
+	$BackgroundUI/Background/PlayerPanel/Platform/PriestessHint
 
 
 func _ready() -> void:
 	enemy_type = _resolve_enemy_type()
 	if not _load_enemy_sprite_frames():
 		attack_button.disabled = true
+		heal_button.disabled = true
+		ultimate_button.disabled = true
+		run_button.disabled = true
 		return
 
 	if not dodge_battle.player_hit.is_connected(_on_dodge_player_hit):
@@ -111,6 +419,8 @@ func _ready() -> void:
 		run_button.pressed.connect(_on_run_button_pressed)
 	if not heal_button.pressed.is_connected(_on_heal_button_pressed):
 		heal_button.pressed.connect(_on_heal_button_pressed)
+	if not ultimate_button.pressed.is_connected(_on_ultimate_button_pressed):
+		ultimate_button.pressed.connect(_on_ultimate_button_pressed)
 
 	enemy_hp = maxi(BattleData.enemy_hp, 1)
 	enemy_damage = maxi(BattleData.enemy_damage, 0)
@@ -137,12 +447,11 @@ func _ready() -> void:
 	enemy_name_label.text += "  LV. %d" % clampi(
 		BattleData.enemy_level,
 		1,
-		Session.MAX_DUNGEON_LEVEL
+		Session.MAX_ENEMY_LEVEL
 	)
 
 	_on_player_health_changed(player_hp, player_max_hp)
 	player_name_label.text = Session.username
-	player_def_label.text = "DEF %d" % maxi(PlayerData.saved_defense, 0)
 	load_selected_character()
 
 	enemy_sprite.stop()
@@ -151,6 +460,7 @@ func _ready() -> void:
 	if enemy_type in ["goblin", "orc"]:
 		enemy_sprite.scale = Vector2(3, 3)
 	_base_enemy_scale = enemy_sprite.scale
+	_base_enemy_position = enemy_sprite.position
 	if enemy_type == "boss":
 		enemy_sprite.scale = (
 			BattleData.boss_battle_scale
@@ -162,10 +472,48 @@ func _ready() -> void:
 			if BattleData.boss_battle_position != Vector2.ZERO
 			else boss_battle_position
 		)
+		# Antichristos fights at the player's own size instead of the
+		# oversized boss scale, and lines up with the regular enemy model
+		# unless a custom battle position is set in the Inspector.
+		if _is_antichristos():
+			enemy_sprite.scale = player_sprite.scale
+			enemy_sprite.position = (
+				antichristos_battle_position
+				if antichristos_battle_position != Vector2.ZERO
+				else _base_enemy_position
+			)
 	_play_enemy_idle()
 	player_sprite.play("idle_right")
 	dodge_popup.visible = false
+	# Bosses are meant to be committed fights: no escape option.
+	run_button.visible = enemy_type != "boss"
+	run_button.tooltip_text = "Try to escape (%d%% chance)." % int(
+		RUN_SUCCESS_CHANCE * 100.0
+	)
 	update_turn_ui()
+	_setup_priestess_assist()
+
+	if _is_antichristos():
+		_setup_antichristos_battle_aura()
+		call_deferred(
+			"_show_boss_speech",
+			_random_line(ANTICHRISTOS_TURN_LINES),
+			3.5
+		)
+	elif _is_hellboss():
+		_setup_hellboss_support()
+		call_deferred(
+			"_show_boss_speech",
+			_random_line(HELLBOSS_INTRO_LINES),
+			4.5
+		)
+	elif _is_beelzebub():
+		_setup_beelzebub_support()
+		call_deferred(
+			"_show_boss_speech",
+			_random_line(BEELZEBUB_INTRO_LINES),
+			5.0
+		)
 
 
 func _resolve_enemy_type() -> String:
@@ -189,6 +537,408 @@ func _resolve_enemy_type() -> String:
 			return "goblin"
 
 	return "boss"
+
+
+func _is_antichristos() -> bool:
+	return enemy_type == "boss" and BattleData.boss_id == "antichristos"
+
+
+func _is_hellboss() -> bool:
+	return enemy_type == "boss" and BattleData.boss_id == "hellboss"
+
+
+func _is_beelzebub() -> bool:
+	return enemy_type == "boss" and BattleData.boss_id == "beelzebub"
+
+
+## Both named bosses get speech bubbles and custom counterattacks.
+func _boss_can_speak() -> bool:
+	return _is_antichristos() or _is_hellboss() or _is_beelzebub()
+
+
+## Breathing shroud of violet-black energy around Antichristos in battle,
+## matching the aura he wears in the world encounter.
+func _setup_antichristos_battle_aura() -> void:
+	if not is_instance_valid(enemy_sprite):
+		return
+	var enemy_root := enemy_sprite.get_parent() as Node2D
+	if enemy_root == null:
+		return
+
+	var aura_texture := _make_dark_aura_texture()
+
+	var aura := Sprite2D.new()
+	aura.name = "AntichristosAura"
+	aura.texture = aura_texture
+	aura.position = enemy_sprite.position
+	aura.z_index = -1
+	aura.modulate = Color(0.55, 0.15, 0.85, 0.5)
+	aura.scale = Vector2(2.0, 2.0)
+	var aura_material := CanvasItemMaterial.new()
+	aura_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	aura.material = aura_material
+	enemy_root.add_child(aura)
+	enemy_root.move_child(aura, 0)
+
+	var wisps := CPUParticles2D.new()
+	wisps.name = "AntichristosAuraWisps"
+	wisps.amount = 26
+	wisps.lifetime = 1.8
+	wisps.preprocess = 2.0
+	wisps.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	wisps.emission_sphere_radius = 42.0
+	wisps.direction = Vector2.UP
+	wisps.spread = 40.0
+	wisps.gravity = Vector2(0.0, -40.0)
+	wisps.initial_velocity_min = 6.0
+	wisps.initial_velocity_max = 26.0
+	wisps.scale_amount_min = 0.12
+	wisps.scale_amount_max = 0.35
+	wisps.color = Color(0.5, 0.1, 0.75, 0.55)
+	wisps.texture = aura_texture
+	wisps.position = enemy_sprite.position
+	wisps.z_index = 1
+	var wisp_material := CanvasItemMaterial.new()
+	wisp_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	wisps.material = wisp_material
+	enemy_root.add_child(wisps)
+
+	var pulse := create_tween().set_loops()
+	pulse.tween_property(
+		aura, "scale", Vector2(2.7, 2.7), 1.25
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pulse.parallel().tween_property(aura, "modulate:a", 0.85, 1.25)
+	pulse.tween_property(
+		aura, "scale", Vector2(1.9, 1.9), 1.45
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pulse.parallel().tween_property(aura, "modulate:a", 0.32, 1.45)
+
+
+func _make_dark_aura_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.75, 0.3, 1.0, 0.85))
+	gradient.set_color(1, Color(0.05, 0.0, 0.1, 0.0))
+	gradient.add_point(0.45, Color(0.4, 0.08, 0.6, 0.5))
+	gradient.add_point(0.75, Color(0.15, 0.0, 0.25, 0.22))
+
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 128
+	texture.height = 128
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	return texture
+
+
+## ---------------------------------------------------------------------------
+## NICK BIELZABUB & HIS POKEMON GIRLFRIENDS
+## Casiphia brings him back once when he falls. Porcillion gets hotter every
+## other turn, which sharpens his attacks and fills the dodge with hearts.
+## ---------------------------------------------------------------------------
+func _setup_hellboss_support() -> void:
+	_hellboss_max_hp = enemy_hp
+	_casiphia_node = _add_girlfriend_sprite(
+		"Casiphia",
+		str(GIRLFRIEND_TEXTURES["casiphia"]),
+		Vector2(-260.0, 120.0),
+		Color(1.0, 0.72, 0.9)
+	)
+	_porcillion_node = _add_girlfriend_sprite(
+		"Porcillion",
+		str(GIRLFRIEND_TEXTURES["porcillion"]),
+		Vector2(-130.0, 190.0),
+		Color(1.0, 0.62, 0.52)
+	)
+	if is_instance_valid(_porcillion_node):
+		_porcillion_heat_label = (
+			_porcillion_node.get_node_or_null("HeatLabel") as Label
+		)
+	_update_porcillion_heat_label()
+	_update_casiphia_label()
+
+
+func _add_girlfriend_sprite(
+	display_name: String,
+	texture_path: String,
+	offset: Vector2,
+	tint: Color
+) -> Node2D:
+	var holder := Node2D.new()
+	holder.name = display_name
+	holder.position = enemy_sprite.position + offset
+
+	var texture := load(texture_path) as Texture2D
+	if texture != null:
+		var sprite := Sprite2D.new()
+		sprite.name = "Sprite"
+		sprite.texture = texture
+		sprite.modulate = tint
+		sprite.scale = Vector2(2.8, 2.8)
+		holder.add_child(sprite)
+
+	var name_label := Label.new()
+	name_label.name = "NameLabel"
+	name_label.text = display_name.to_upper()
+	name_label.position = Vector2(-64.0, -84.0)
+	name_label.size = Vector2(128.0, 20.0)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.add_theme_font_size_override("font_size", 13)
+	name_label.add_theme_color_override("font_color", tint)
+	name_label.add_theme_color_override(
+		"font_outline_color", Color(0.08, 0.0, 0.05)
+	)
+	name_label.add_theme_constant_override("outline_size", 5)
+	holder.add_child(name_label)
+
+	var heat_label := Label.new()
+	heat_label.name = "HeatLabel"
+	heat_label.text = ""
+	heat_label.position = Vector2(-64.0, -64.0)
+	heat_label.size = Vector2(128.0, 18.0)
+	heat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heat_label.add_theme_font_size_override("font_size", 11)
+	heat_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.6))
+	heat_label.add_theme_color_override(
+		"font_outline_color", Color(0.08, 0.0, 0.05)
+	)
+	heat_label.add_theme_constant_override("outline_size", 4)
+	holder.add_child(heat_label)
+
+	var enemy_root := enemy_sprite.get_parent() as Node2D
+	if enemy_root != null:
+		enemy_root.add_child(holder)
+	else:
+		add_child(holder)
+	return holder
+
+
+func _update_porcillion_heat_label() -> void:
+	if not is_instance_valid(_porcillion_heat_label):
+		return
+	if _porcillion_heat <= 0:
+		_porcillion_heat_label.text = ""
+		return
+	_porcillion_heat_label.text = "♥ IN HEAT %d" % _porcillion_heat
+
+
+func _update_casiphia_label() -> void:
+	if not is_instance_valid(_casiphia_node):
+		return
+	var label := _casiphia_node.get_node_or_null("NameLabel") as Label
+	if label == null:
+		return
+	label.text = (
+		"CASIPHIA  ·  RESURRECT READY"
+		if not _hellboss_revived
+		else "CASIPHIA  ·  RESURRECT SPENT"
+	)
+
+
+## Casiphia's one-time resurrection: Nick refuses to stay dead while his
+## girlfriend is watching.
+func _casiphia_resurrect() -> void:
+	_hellboss_revived = true
+	var restored := maxi(int(round(float(_hellboss_max_hp) * 0.5)), 1)
+	enemy_hp = restored
+	boss_hp_bar.max_value = maxf(boss_hp_bar.max_value, float(_hellboss_max_hp))
+	boss_hp_bar.value = enemy_hp
+	_update_casiphia_label()
+	_spawn_screen_flash(Color(1.0, 0.45, 0.8), 0.6, 0.6)
+	_spawn_floating_text(
+		"RESURRECTED",
+		enemy_sprite.global_position,
+		Color(1.0, 0.6, 0.85),
+		42,
+		90.0,
+		1.0
+	)
+	AudioManager.play_sfx(&"level_up", -4.0)
+	_show_boss_speech(_random_line(CASIPHIA_RESURRECT_LINES), 4.0)
+	await get_tree().create_timer(1.2).timeout
+
+
+## Beelzebub's one-time comeback: he returns at FULL health in a pillar of
+## fire, then the fight continues.
+func _beelzebub_revive() -> void:
+	_beelzebub_revived = true
+	enemy_hp = maxi(_beelzebub_max_hp, 1)
+	boss_hp_bar.max_value = maxf(boss_hp_bar.max_value, float(_beelzebub_max_hp))
+	boss_hp_bar.value = enemy_hp
+	_beelzebub_rage = 0
+	_update_beelzebub_rage_ui()
+	_spawn_screen_flash(Color(1.0, 0.35, 0.08), 0.75, 0.7)
+	_spawn_floating_text(
+		"REBORN IN FLAME",
+		enemy_sprite.global_position,
+		Color(1.0, 0.55, 0.2),
+		38,
+		90.0,
+		1.0
+	)
+	AudioManager.play_sfx(&"level_up", -4.0)
+	_show_boss_speech(_random_line(BEELZEBUB_REVIVE_LINES), 4.5)
+	await get_tree().create_timer(1.2).timeout
+
+
+## Called after every dodge. Porcillion heats up every other boss turn,
+## which raises Nick's damage and the heart density of her pattern.
+func _hellboss_after_dodge() -> void:
+	if _hellboss_turn % 2 != 0:
+		return
+	if _porcillion_heat < HELLBOSS_MAX_HEAT:
+		_porcillion_heat += 1
+	_update_porcillion_heat_label()
+	_show_boss_speech(_random_line(PORCILLION_HEAT_LINES), 3.0)
+	if is_instance_valid(_porcillion_node):
+		var tween := create_tween()
+		tween.tween_property(
+			_porcillion_node, "scale", Vector2(1.18, 1.18), 0.18
+		)
+		tween.tween_property(
+			_porcillion_node, "scale", Vector2.ONE, 0.25
+		)
+
+
+## ---------------------------------------------------------------------------
+## NICK BEELZEBUB SUPPORT
+## A burning aura, his rage gauge and a fiery speech bubble.
+## ---------------------------------------------------------------------------
+func _setup_beelzebub_support() -> void:
+	_beelzebub_max_hp = enemy_hp
+	_update_beelzebub_rage_ui()
+	_setup_beelzebub_battle_aura()
+	_style_beelzebub_speech()
+
+
+## Breathing fire shroud behind him, with embers drifting upward.
+func _setup_beelzebub_battle_aura() -> void:
+	if not is_instance_valid(enemy_sprite):
+		return
+	var enemy_root := enemy_sprite.get_parent() as Node2D
+	if enemy_root == null:
+		return
+
+	var aura_texture := _make_fire_aura_texture()
+
+	var aura := Sprite2D.new()
+	aura.name = "BeelzebubFireAura"
+	aura.texture = aura_texture
+	aura.position = enemy_sprite.position
+	aura.z_index = -1
+	aura.modulate = Color(1.0, 0.45, 0.12, 0.55)
+	aura.scale = Vector2(2.0, 2.0)
+	var aura_material := CanvasItemMaterial.new()
+	aura_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	aura.material = aura_material
+	enemy_root.add_child(aura)
+	enemy_root.move_child(aura, 0)
+
+	var embers := CPUParticles2D.new()
+	embers.name = "BeelzebubFireEmbers"
+	embers.amount = 30
+	embers.lifetime = 1.5
+	embers.preprocess = 2.0
+	embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+	embers.emission_sphere_radius = 46.0
+	embers.direction = Vector2.UP
+	embers.spread = 35.0
+	embers.gravity = Vector2(0.0, -55.0)
+	embers.initial_velocity_min = 8.0
+	embers.initial_velocity_max = 34.0
+	embers.scale_amount_min = 0.1
+	embers.scale_amount_max = 0.32
+	embers.color = Color(1.0, 0.5, 0.15, 0.7)
+	embers.texture = aura_texture
+	embers.position = enemy_sprite.position
+	embers.z_index = 1
+	var ember_material := CanvasItemMaterial.new()
+	ember_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	embers.material = ember_material
+	enemy_root.add_child(embers)
+
+	var pulse := create_tween().set_loops()
+	pulse.tween_property(
+		aura, "scale", Vector2(2.7, 2.7), 0.9
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pulse.parallel().tween_property(aura, "modulate:a", 0.9, 0.9)
+	pulse.tween_property(
+		aura, "scale", Vector2(1.8, 1.8), 1.1
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pulse.parallel().tween_property(aura, "modulate:a", 0.35, 1.1)
+
+
+func _make_fire_aura_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1.0, 0.92, 0.45, 0.95))
+	gradient.add_point(0.3, Color(1.0, 0.45, 0.1, 0.65))
+	gradient.add_point(0.65, Color(0.8, 0.12, 0.02, 0.28))
+	gradient.set_color(1, Color(0.15, 0.0, 0.0, 0.0))
+
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 128
+	texture.height = 128
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	return texture
+
+
+func _style_beelzebub_speech() -> void:
+	if not is_instance_valid(speech_bubble) or not is_instance_valid(speech_label):
+		return
+	var fire_box := StyleBoxFlat.new()
+	fire_box.bg_color = Color(0.12, 0.03, 0.02, 0.95)
+	fire_box.border_color = Color(1.0, 0.45, 0.12, 0.95)
+	fire_box.set_border_width_all(2)
+	fire_box.set_corner_radius_all(8)
+	fire_box.content_margin_left = 12.0
+	fire_box.content_margin_top = 8.0
+	fire_box.content_margin_right = 12.0
+	fire_box.content_margin_bottom = 8.0
+	speech_bubble.add_theme_stylebox_override("panel", fire_box)
+	speech_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.62))
+	speech_label.add_theme_color_override(
+		"font_outline_color", Color(0.25, 0.03, 0.0)
+	)
+	speech_label.add_theme_constant_override("outline_size", 4)
+	speech_label.add_theme_font_size_override("font_size", 15)
+
+
+## Each wound raises his rage. It burns for exactly one enemy turn, then
+## cools down to zero.
+func _beelzebub_gain_rage() -> void:
+	if _beelzebub_rage >= 10:
+		return
+	_beelzebub_rage = mini(_beelzebub_rage + 1, 10)
+	_update_beelzebub_rage_ui()
+	if _beelzebub_rage % 3 == 0:
+		_show_boss_speech(_random_line(BEELZEBUB_RAGE_LINES))
+
+
+func _beelzebub_end_rage_turn() -> void:
+	if _beelzebub_rage <= 0:
+		return
+	_beelzebub_rage = 0
+	_update_beelzebub_rage_ui()
+
+
+func _update_beelzebub_rage_ui() -> void:
+	var active := _beelzebub_rage > 0
+	if is_instance_valid(boss_rage_label):
+		boss_rage_label.visible = active
+		boss_rage_label.text = "RAGE x%d  (+%d%% DMG · 1 TURN)" % [
+			_beelzebub_rage,
+			int(round(float(_beelzebub_rage) * 12.0)),
+		]
+		boss_rage_label.add_theme_color_override(
+			"font_color", Color(1.0, 0.45, 0.15)
+		)
+	if is_instance_valid(boss_rage_bar):
+		boss_rage_bar.visible = active
+		boss_rage_bar.max_value = 10.0
+		boss_rage_bar.value = float(_beelzebub_rage)
 
 
 func _load_enemy_sprite_frames() -> bool:
@@ -236,35 +986,92 @@ func _input(event: InputEvent) -> void:
 		await damage_boss(enemy_hp)
 		return
 
+	# Show / hide the Priestess skills panel (P by default).
+	if event.is_action_pressed("toggle_priestess_panel") and not event.echo:
+		_toggle_priestess_ui()
+
 func update_turn_ui() -> void:
 	if battle_ended:
 		attack_button.disabled = true
 		heal_button.disabled = true
+		ultimate_button.disabled = true
 		run_button.disabled = true
 		return
 
 	if player_turn:
 		turn_label.text = "PLAYER TURN"
 		attack_button.disabled = false
-		heal_button.disabled = false
-		run_button.disabled = false
+		_apply_heal_cooldown_ui()
+		_apply_ultimate_cooldown_ui()
+		run_button.disabled = enemy_type == "boss"
 	else:
 		turn_label.text = "ENEMY TURN" if enemy_type != "boss" else "BOSS TURN"
 		attack_button.disabled = true
 		heal_button.disabled = true
+		ultimate_button.disabled = true
 		run_button.disabled = true
+
+
+func _apply_heal_cooldown_ui() -> void:
+	if heal_cooldown > 0:
+		heal_button.disabled = true
+		heal_button.text = "HEAL (%d)" % heal_cooldown
+		heal_button.tooltip_text = "Heal recharges in %d turn(s)." % heal_cooldown
+	else:
+		heal_button.disabled = false
+		heal_button.text = "HEAL"
+		heal_button.tooltip_text = "Pass the memory test to heal."
+
+
+func _apply_ultimate_cooldown_ui() -> void:
+	if ultimate_cooldown > 0:
+		ultimate_button.disabled = true
+		ultimate_button.text = "ULTIMATE (%d)" % ultimate_cooldown
+		ultimate_button.tooltip_text = (
+			"Ultimate recharges in %d turn(s)." % ultimate_cooldown
+		)
+	else:
+		ultimate_button.disabled = false
+		ultimate_button.text = "ULTIMATE"
+		ultimate_button.tooltip_text = (
+			"Unleash a massive level-scaled strike. Recharges every %d turns."
+			% ULTIMATE_COOLDOWN_TURNS
+		)
 
 
 func _on_run_button_pressed() -> void:
 	if not player_turn or battle_ended:
 		return
 
+	# Boss fights cannot be escaped.
+	if enemy_type == "boss":
+		turn_label.text = "CANNOT ESCAPE!"
+		return
+
+	attack_button.disabled = true
+	heal_button.disabled = true
+	ultimate_button.disabled = true
+	run_button.disabled = true
+
+	if randf() >= RUN_SUCCESS_CHANCE:
+		# Failed escape: the attempt costs the player's turn.
+		turn_label.text = "ESCAPE FAILED!"
+		AudioManager.play_sfx(&"ui_error", -4.0)
+		await get_tree().create_timer(0.9).timeout
+		if battle_ended or not is_inside_tree():
+			return
+
+		player_turn = false
+		update_turn_ui()
+		$BattleTimer.start()
+		await $BattleTimer.timeout
+		if not battle_ended:
+			boss_turn()
+		return
+
 	battle_ended = true
 	BattleData.enemy_defeated = false
 	turn_label.text = "YOU ESCAPED!"
-	attack_button.disabled = true
-	heal_button.disabled = true
-	run_button.disabled = true
 	actions.hide()
 
 	await get_tree().create_timer(1.0).timeout
@@ -277,14 +1084,18 @@ func _on_attack_button_pressed() -> void:
 	if not player_turn or battle_ended:
 		return
 
+	_hide_boss_speech()
 	print("Opening Memory Puzzle")
 	attack_button.disabled = true
 	heal_button.disabled = true
+	ultimate_button.disabled = true
+	run_button.disabled = true
 	boss_ui.visible = false
 	player_ui.visible = false
 	turn_label.visible = false
 	actions.visible = false
 	puzzle_turn += 1
+	_puzzle_speed_multiplier = 1.0
 	
 	current_puzzle = MEMORY_PUZZLE_SCENE.instantiate()
 	current_puzzle.turn_number = puzzle_turn
@@ -296,9 +1107,12 @@ func _on_heal_button_pressed() -> void:
 	if not player_turn or battle_ended:
 		return
 
+	_hide_boss_speech()
 	print("Opening chimp memory test for healing")
+	heal_cooldown = HEAL_COOLDOWN_TURNS
 	attack_button.disabled = true
 	heal_button.disabled = true
+	ultimate_button.disabled = true
 	run_button.disabled = true
 	boss_ui.visible = false
 	player_ui.visible = false
@@ -308,6 +1122,37 @@ func _on_heal_button_pressed() -> void:
 	current_chimp_test = CHIMP_MEMORY_TEST_SCENE.instantiate()
 	$CanvasLayer.add_child(current_chimp_test)
 	current_chimp_test.test_finished.connect(_on_chimp_test_finished)
+
+
+func _on_ultimate_button_pressed() -> void:
+	if not player_turn or battle_ended or ultimate_cooldown > 0:
+		return
+
+	print("ULTIMATE unleashed!")
+	ultimate_cooldown = ULTIMATE_COOLDOWN_TURNS
+	attack_button.disabled = true
+	heal_button.disabled = true
+	ultimate_button.disabled = true
+	run_button.disabled = true
+	turn_label.visible = true
+	turn_label.text = "ULTIMATE!"
+	_play_ultimate_windup()
+
+	await get_tree().create_timer(0.35).timeout
+	if battle_ended or not is_inside_tree():
+		return
+
+	await player_attack(true)
+	if battle_ended:
+		return
+
+	player_turn = false
+	update_turn_ui()
+
+	$BattleTimer.start()
+	await $BattleTimer.timeout
+	if not battle_ended:
+		boss_turn()
 
 
 func _on_chimp_test_finished(success: bool) -> void:
@@ -324,6 +1169,7 @@ func _on_chimp_test_finished(success: bool) -> void:
 	actions.visible = true
 	attack_button.disabled = true
 	heal_button.disabled = true
+	ultimate_button.disabled = true
 	run_button.disabled = true
 
 	if success:
@@ -332,6 +1178,8 @@ func _on_chimp_test_finished(success: bool) -> void:
 		player_hp = mini(player_hp + heal_amount, player_max_hp)
 		var healed := player_hp - previous_hp
 		turn_label.text = "HEALED +%d" % healed
+		if healed > 0:
+			_play_heal_effect(healed)
 		print("Chimp test passed! Healed ", healed, " HP.")
 	else:
 		turn_label.text = "MEMORY FAILED!"
@@ -350,6 +1198,534 @@ func _on_chimp_test_finished(success: bool) -> void:
 		boss_turn()
 
 
+func _calculate_player_damage() -> int:
+	var raw := maxi(PlayerData.saved_attack, 1)
+	# Slight variance keeps fights less flat while remaining predictable.
+	var damage := maxi(int(round(float(raw) * randf_range(0.95, 1.05))), 1)
+	# A fast puzzle clear grants a one-shot damage bonus.
+	if _puzzle_speed_multiplier > 1.0:
+		damage = maxi(
+			int(round(float(damage) * _puzzle_speed_multiplier)), damage + 1
+		)
+		_puzzle_speed_multiplier = 1.0
+	return _priestess_apply_attack_buff(damage)
+
+
+func _calculate_ultimate_damage() -> int:
+	# Finisher: mostly scales with the player's level, with attack as a bonus.
+	var level := maxi(Session.level, 1)
+	var attack := maxi(PlayerData.saved_attack, 0)
+	var raw := float(attack) * 1.8 + float(level) * 15.0
+	return _priestess_apply_attack_buff(maxi(int(round(raw)), 1))
+
+
+func _play_ultimate_windup() -> void:
+	if not is_inside_tree() or not is_instance_valid(player_sprite):
+		return
+
+	_spawn_screen_flash(Color(1.0, 0.72, 0.18), 0.38, 0.35)
+	_punch_label(turn_label, 1.5, 0.45)
+	_spawn_shockwave(player_sprite.global_position, 0.0, 24.0, 110.0, ULTIMATE_COLOR)
+	_spawn_shockwave(
+		player_sprite.global_position,
+		0.08,
+		24.0,
+		70.0,
+		Color(1.0, 0.55, 0.12)
+	)
+
+	if is_instance_valid(player_sprite):
+		player_sprite.modulate = Color(2.0, 1.75, 0.7)
+		var tween := create_tween()
+		tween.tween_property(player_sprite, "modulate", Color.WHITE, 0.45)
+
+
+func _play_ultimate_impact(amount: int) -> void:
+	if not is_inside_tree() or not is_instance_valid(enemy_sprite):
+		return
+
+	var impact_position := enemy_sprite.global_position
+	_spawn_screen_flash(Color(1.0, 0.92, 0.5), 0.9, 0.42)
+	_spawn_light_pillar(impact_position)
+	_spawn_impact_glow(impact_position)
+	_spawn_shockwave(impact_position, 0.0, 24.0, 200.0, ULTIMATE_COLOR)
+	_spawn_shockwave(
+		impact_position,
+		0.08,
+		24.0,
+		145.0,
+		Color(1.0, 0.55, 0.12)
+	)
+	_spawn_attack_sparks(
+		impact_position,
+		Color(1.0, 0.86, 0.42),
+		64,
+		0.7,
+		220.0,
+		620.0,
+		0.35,
+		1.1
+	)
+	_spawn_damage_popup(amount, impact_position)
+	_flash_and_shake_enemy()
+
+
+func _play_normal_impact(amount: int) -> void:
+	if not is_inside_tree() or not is_instance_valid(enemy_sprite):
+		return
+
+	var impact_position := enemy_sprite.global_position
+	_spawn_screen_flash(Color(1.0, 0.9, 0.55), 0.14, 0.16)
+	_spawn_impact_glow(
+		impact_position,
+		1.0,
+		4.0,
+		0.2,
+		Color(1.0, 0.95, 0.75),
+		0.7
+	)
+	_spawn_shockwave(
+		impact_position,
+		0.0,
+		14.0,
+		55.0,
+		Color(1.0, 0.82, 0.45),
+		4.0,
+		0.28
+	)
+	_spawn_attack_sparks(
+		impact_position,
+		Color(1.0, 0.85, 0.45),
+		14,
+		0.35,
+		120.0,
+		280.0,
+		0.2,
+		0.55
+	)
+	_spawn_damage_popup(
+		amount,
+		impact_position,
+		Color(1.0, 0.92, 0.62),
+		38,
+		70.0,
+		0.6
+	)
+
+
+func _play_enemy_impact(amount: int) -> void:
+	if not is_inside_tree() or not is_instance_valid(player_sprite):
+		return
+
+	var impact_position := player_sprite.global_position
+	_spawn_screen_flash(Color(0.95, 0.18, 0.12), 0.18, 0.2)
+	_spawn_impact_glow(
+		impact_position,
+		1.0,
+		4.5,
+		0.22,
+		Color(1.0, 0.3, 0.22),
+		0.7
+	)
+	_spawn_shockwave(
+		impact_position,
+		0.0,
+		12.0,
+		48.0,
+		Color(1.0, 0.3, 0.22),
+		3.5,
+		0.3
+	)
+	_spawn_attack_sparks(
+		impact_position,
+		Color(1.0, 0.35, 0.25),
+		12,
+		0.35,
+		100.0,
+		250.0,
+		0.2,
+		0.5
+	)
+	_spawn_damage_popup(
+		amount,
+		impact_position,
+		Color(1.0, 0.4, 0.32),
+		42,
+		80.0,
+		0.65
+	)
+
+
+func _play_heal_effect(amount: int) -> void:
+	if not is_inside_tree() or not is_instance_valid(player_sprite):
+		return
+
+	var center := player_sprite.global_position
+	AudioManager.play_sfx(&"heal")
+	_spawn_screen_flash(Color(0.35, 1.0, 0.45), 0.14, 0.3)
+	_spawn_impact_glow(
+		center,
+		1.5,
+		7.0,
+		0.5,
+		Color(0.55, 1.0, 0.55),
+		0.8
+	)
+	_spawn_shockwave(
+		center,
+		0.0,
+		20.0,
+		95.0,
+		Color(0.45, 1.0, 0.5),
+		5.0,
+		0.5
+	)
+	_spawn_shockwave(
+		center,
+		0.12,
+		14.0,
+		65.0,
+		Color(0.75, 1.0, 0.75),
+		3.0,
+		0.4
+	)
+	_spawn_heal_sparks(center)
+	_spawn_heal_popup(amount, center)
+
+	if is_instance_valid(player_sprite):
+		player_sprite.modulate = Color(0.65, 1.5, 0.75)
+		var tween := create_tween()
+		tween.tween_property(player_sprite, "modulate", Color.WHITE, 0.5)
+
+
+func _spawn_heal_sparks(center: Vector2) -> void:
+	var sparks := CPUParticles2D.new()
+	sparks.global_position = center
+	sparks.amount = 30
+	sparks.lifetime = 0.9
+	sparks.one_shot = true
+	sparks.explosiveness = 0.55
+	sparks.direction = Vector2.UP
+	sparks.spread = 55.0
+	sparks.gravity = Vector2(0.0, -80.0)
+	sparks.initial_velocity_min = 40.0
+	sparks.initial_velocity_max = 150.0
+	sparks.scale_amount_min = 0.2
+	sparks.scale_amount_max = 0.65
+	sparks.color = Color(0.6, 1.0, 0.65)
+	sparks.texture = _get_spark_texture()
+	sparks.z_index = 21
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	sparks.material = material
+	add_child(sparks)
+	sparks.emitting = true
+
+	await get_tree().create_timer(sparks.lifetime + 0.2).timeout
+	if is_instance_valid(sparks):
+		sparks.queue_free()
+
+
+func _spawn_screen_flash(color: Color, peak_alpha: float, fade_time: float) -> void:
+	var layer := get_node_or_null("CanvasLayer") as CanvasLayer
+	if layer == null:
+		return
+
+	var flash := ColorRect.new()
+	flash.color = Color(color.r, color.g, color.b, 0.0)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	flash.material = material
+	layer.add_child(flash)
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.move_child(flash, 0)
+
+	var tween := create_tween()
+	tween.tween_property(flash, "color:a", peak_alpha, 0.05)
+	tween.tween_property(flash, "color:a", 0.0, fade_time)
+	tween.finished.connect(flash.queue_free)
+
+
+func _punch_label(label: Label, target_scale: float, duration: float) -> void:
+	if not is_instance_valid(label):
+		return
+
+	label.pivot_offset = label.size * 0.5
+	label.modulate = ULTIMATE_COLOR
+	var tween := create_tween()
+	tween.tween_property(
+		label, "scale", Vector2.ONE * target_scale, duration * 0.25
+	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(
+		label, "scale", Vector2.ONE, duration * 0.75
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.parallel().tween_property(label, "modulate", Color.WHITE, duration)
+
+
+func _spawn_shockwave(
+	center: Vector2,
+	delay: float,
+	start_radius: float,
+	end_radius: float,
+	color: Color,
+	width := 10.0,
+	duration := 0.55
+) -> void:
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	if not is_inside_tree():
+		return
+
+	var ring := Line2D.new()
+	ring.width = width
+	ring.default_color = color
+	ring.closed = true
+	ring.points = _make_circle_points(start_radius, 40)
+	ring.global_position = center
+	ring.z_index = 20
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	ring.material = material
+	add_child(ring)
+
+	var scale_factor := end_radius / maxf(start_radius, 1.0)
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(
+		ring, "scale", Vector2.ONE * scale_factor, duration
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(ring, "modulate:a", 0.0, duration)
+	tween.finished.connect(ring.queue_free)
+
+
+func _make_circle_points(radius: float, count: int) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for index in range(count):
+		var angle := TAU * float(index) / float(count)
+		points.append(Vector2(cos(angle), sin(angle)) * radius)
+	return points
+
+
+func _spawn_light_pillar(center: Vector2) -> void:
+	var pillar := Line2D.new()
+	pillar.width = 34.0
+	pillar.points = PackedVector2Array([
+		Vector2(0.0, -700.0),
+		Vector2(0.0, 700.0)
+	])
+	pillar.global_position = center
+	pillar.z_index = 18
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1.0, 0.9, 0.45, 0.0))
+	gradient.set_color(1, Color(1.0, 0.9, 0.45, 0.0))
+	gradient.add_point(0.5, Color(1.0, 0.95, 0.7, 1.0))
+	pillar.gradient = gradient
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	pillar.material = material
+	add_child(pillar)
+
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(pillar, "width", 0.0, 0.35).set_trans(
+		Tween.TRANS_CUBIC
+	).set_ease(Tween.EASE_IN)
+	tween.tween_property(pillar, "modulate:a", 0.0, 0.35)
+	tween.finished.connect(pillar.queue_free)
+
+
+func _spawn_impact_glow(
+	center: Vector2,
+	start_scale := 3.0,
+	end_scale := 14.0,
+	duration := 0.32,
+	tint := Color.WHITE,
+	alpha := 0.95
+) -> void:
+	var glow := Sprite2D.new()
+	glow.texture = _get_spark_texture()
+	glow.global_position = center
+	glow.scale = Vector2.ONE * start_scale
+	glow.modulate = Color(tint.r, tint.g, tint.b, alpha)
+	glow.z_index = 22
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	glow.material = material
+	add_child(glow)
+
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(
+		glow, "scale", Vector2.ONE * end_scale, duration
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(glow, "modulate:a", 0.0, duration)
+	tween.finished.connect(glow.queue_free)
+
+
+func _spawn_attack_sparks(
+	center: Vector2,
+	color: Color,
+	count: int,
+	lifetime: float,
+	min_speed: float,
+	max_speed: float,
+	scale_min: float,
+	scale_max: float
+) -> void:
+	var sparks := CPUParticles2D.new()
+	sparks.global_position = center
+	sparks.amount = count
+	sparks.lifetime = lifetime
+	sparks.one_shot = true
+	sparks.explosiveness = 0.95
+	sparks.direction = Vector2.UP
+	sparks.spread = 180.0
+	sparks.gravity = Vector2(0.0, 650.0)
+	sparks.initial_velocity_min = min_speed
+	sparks.initial_velocity_max = max_speed
+	sparks.scale_amount_min = scale_min
+	sparks.scale_amount_max = scale_max
+	sparks.color = color
+	sparks.texture = _get_spark_texture()
+	sparks.z_index = 21
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	sparks.material = material
+	add_child(sparks)
+	sparks.emitting = true
+
+	await get_tree().create_timer(sparks.lifetime + 0.2).timeout
+	if is_instance_valid(sparks):
+		sparks.queue_free()
+
+
+func _spawn_damage_popup(
+	amount: int,
+	center: Vector2,
+	color := Color(1.0, 0.9, 0.35),
+	font_size := 54,
+	rise_distance := 110.0,
+	duration := 0.8
+) -> void:
+	_spawn_floating_text(
+		"-%d" % amount,
+		center,
+		color,
+		font_size,
+		rise_distance,
+		duration
+	)
+
+
+func _spawn_heal_popup(amount: int, center: Vector2) -> void:
+	_spawn_floating_text(
+		"+%d" % amount,
+		center,
+		Color(0.55, 1.0, 0.6),
+		42,
+		90.0,
+		0.9
+	)
+
+
+func _spawn_floating_text(
+	text: String,
+	center: Vector2,
+	color: Color,
+	font_size: int,
+	rise_distance: float,
+	duration: float
+) -> void:
+	var popup := Label.new()
+	popup.text = text
+	popup.add_theme_font_override("font", ULTIMATE_FONT)
+	popup.add_theme_font_size_override("font_size", font_size)
+	popup.add_theme_color_override("font_color", color)
+	popup.add_theme_color_override("font_outline_color", Color(0.25, 0.05, 0.02))
+	popup.add_theme_constant_override("outline_size", 10)
+	popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	popup.z_index = 30
+	add_child(popup)
+	popup.global_position = center + Vector2(-50.0, -110.0)
+
+	var start_position := popup.global_position
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(
+		popup, "global_position",
+		start_position + Vector2(0.0, -rise_distance),
+		duration
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(popup, "modulate:a", 0.0, duration).set_delay(0.25)
+	tween.tween_property(
+		popup, "scale", Vector2(1.25, 1.25), 0.12
+	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.finished.connect(popup.queue_free)
+
+
+func _flash_and_shake_enemy() -> void:
+	if not is_instance_valid(enemy_sprite):
+		return
+
+	var original_position := enemy_sprite.position
+	var original_scale := enemy_sprite.scale
+	enemy_sprite.modulate = Color(2.2, 1.9, 0.9)
+
+	var flash_tween := create_tween()
+	flash_tween.tween_property(enemy_sprite, "modulate", Color.WHITE, 0.35)
+
+	var punch_tween := create_tween()
+	punch_tween.tween_property(
+		enemy_sprite, "scale", original_scale * 1.12, 0.07
+	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	punch_tween.tween_property(
+		enemy_sprite, "scale", original_scale, 0.22
+	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	var shake_tween := create_tween()
+	for index in range(6):
+		var offset := Vector2(randf_range(-12.0, 12.0), randf_range(-7.0, 7.0))
+		shake_tween.tween_property(
+			enemy_sprite, "position", original_position + offset, 0.035
+		)
+	shake_tween.tween_property(enemy_sprite, "position", original_position, 0.06)
+
+
+func _get_spark_texture() -> GradientTexture2D:
+	if _spark_texture == null:
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
+		gradient.set_color(1, Color(1.0, 0.6, 0.1, 0.0))
+		gradient.add_point(0.35, Color(1.0, 0.9, 0.55, 0.9))
+		_spark_texture = GradientTexture2D.new()
+		_spark_texture.gradient = gradient
+		_spark_texture.width = 64
+		_spark_texture.height = 64
+		_spark_texture.fill = GradientTexture2D.FILL_RADIAL
+		_spark_texture.fill_from = Vector2(0.5, 0.5)
+		_spark_texture.fill_to = Vector2(1.0, 0.5)
+	return _spark_texture
+
+
+func _calculate_enemy_damage() -> int:
+	var base := maxi(enemy_damage, 1)
+	if _is_antichristos():
+		base = maxi(int(round(float(base) * (1.0 + 0.07 * boss_rage))), 1)
+	elif _is_hellboss():
+		# Porcillion's heat makes his horniness hit harder.
+		base = maxi(
+			int(round(float(base) * (1.0 + 0.08 * float(_porcillion_heat)))),
+			1
+		)
+	elif _is_beelzebub() and _beelzebub_rage > 0:
+		# Rage only lasts for one enemy turn, but it hits hard.
+		base = maxi(
+			int(round(float(base) * (1.0 + 0.12 * float(_beelzebub_rage)))),
+			1
+		)
+	var defense := maxi(PlayerData.saved_defense, 0)
+	var mitigation := clampf(float(defense) / float(defense + 80), 0.0, 0.45)
+	var reduced := int(round(float(base) * (1.0 - mitigation)))
+	return maxi(reduced, 1)
+
+
 func _calculate_heal_amount() -> int:
 	var maximum_hp := maxi(player_max_hp, 1)
 	var defense := maxi(PlayerData.saved_defense, 0)
@@ -362,11 +1738,40 @@ func _on_puzzle_finished(success: bool) -> void:
 		return
 
 	print("Puzzle finished. Success: ", success)
+	var elapsed := 0.0
+	var allowed := 15.0
 	if is_instance_valid(current_puzzle):
+		elapsed = float(current_puzzle.get("puzzle_elapsed_seconds"))
+		allowed = maxf(float(current_puzzle.get("puzzle_time")), 0.001)
 		current_puzzle.queue_free()
 		current_puzzle = null
 
 	if success:
+		# The faster the pattern was solved, the better the odds that the
+		# follow-up strike hits much harder.
+		var speed_ratio := clampf(1.0 - elapsed / allowed, 0.0, 1.0)
+		var bonus_chance := lerpf(
+			PUZZLE_SPEED_BONUS_MIN_CHANCE,
+			PUZZLE_SPEED_BONUS_MAX_CHANCE,
+			speed_ratio
+		)
+		if randf() < bonus_chance:
+			_puzzle_speed_multiplier = PUZZLE_SPEED_BONUS_MULTIPLIER
+			if is_instance_valid(player_sprite):
+				_spawn_floating_text(
+					"FAST CLEAR! +%d%% DMG"
+					% int(round((PUZZLE_SPEED_BONUS_MULTIPLIER - 1.0) * 100.0)),
+					player_sprite.global_position,
+					Color(1.0, 0.9, 0.45),
+					30,
+					70.0,
+					0.8
+				)
+		else:
+			print(
+				"Puzzle clear took %.2fs; no speed bonus this time." % elapsed
+			)
+
 		await get_tree().create_timer(1.0).timeout
 		if battle_ended:
 			return
@@ -393,24 +1798,102 @@ func _on_puzzle_finished(success: bool) -> void:
 		boss_turn()
 
 
-func damage_boss(amount: int) -> void:
+func damage_boss(amount: int, is_ultimate := false) -> void:
 	if battle_ended:
 		return
 
-	enemy_hp = maxi(enemy_hp - amount, 0)
+	var final_amount := maxi(amount, 1)
+	var previous_hp := enemy_hp
+	enemy_hp = maxi(enemy_hp - final_amount, 0)
+	boss_hp_bar.max_value = maxf(boss_hp_bar.max_value, float(maxi(enemy_hp, 1)))
 	boss_hp_bar.value = enemy_hp
-	print(enemy_type.capitalize(), " took ", amount, " damage")
-	print(enemy_type.capitalize(), " HP: ", enemy_hp)
+	if is_ultimate:
+		_play_ultimate_impact(final_amount)
+		AudioManager.play_sfx(&"hit", 2.0, 0.05)
+		AudioManager.play_sfx(&"hit_alt", -2.0, 0.05)
+	else:
+		_play_normal_impact(final_amount)
+		AudioManager.play_sfx(
+			&"hit" if randi() % 2 == 0 else &"hit_alt", -3.0, 0.08
+		)
+	print(
+		enemy_type.capitalize(),
+		" took ",
+		final_amount,
+		" damage (",
+		previous_hp,
+		" -> ",
+		enemy_hp,
+		"/",
+		int(boss_hp_bar.max_value),
+		")"
+	)
+	_priestess_on_player_damage_dealt(final_amount)
+
+	if _is_antichristos() and enemy_hp > 0 and randf() < 0.35:
+		_show_boss_speech(_random_line(ANTICHRISTOS_HURT_LINES))
+
+	if _is_hellboss() and enemy_hp > 0 and randf() < 0.3:
+		_show_boss_speech(_random_line(HELLBOSS_HURT_LINES))
+
+	if _is_beelzebub() and enemy_hp > 0:
+		if randf() < 0.35:
+			_show_boss_speech(_random_line(BEELZEBUB_HURT_LINES))
+		# Every wound stokes his rage for his next turn.
+		_beelzebub_gain_rage()
+
+	if (
+		_is_antichristos()
+		and enemy_hp > 0
+		and not _antichristos_phase2
+		and enemy_hp <= int(round(boss_hp_bar.max_value)) / 2
+	):
+		_enter_antichristos_phase2()
+
+	if (
+		_is_hellboss()
+		and enemy_hp > 0
+		and not _hellboss_phase2
+		and _hellboss_max_hp > 0
+		and enemy_hp <= int(round(float(_hellboss_max_hp) * 0.5))
+	):
+		_hellboss_phase2 = true
+		_porcillion_heat = maxi(_porcillion_heat, 2)
+		_update_porcillion_heat_label()
+		_show_boss_speech(_random_line(HELLBOSS_PHASE2_LINES), 3.4)
+
+	if (
+		_is_beelzebub()
+		and enemy_hp > 0
+		and not _beelzebub_phase2
+		and _beelzebub_max_hp > 0
+		and enemy_hp <= int(round(float(_beelzebub_max_hp) * 0.5))
+	):
+		_beelzebub_phase2 = true
+		_show_boss_speech(_random_line(BEELZEBUB_PHASE2_LINES), 3.4)
+
+	# Casiphia's love refuses to let him die the first time.
+	if _is_hellboss() and enemy_hp <= 0 and not _hellboss_revived:
+		await _casiphia_resurrect()
+
+	# Beelzebub is spat back out of Hell at full strength, once.
+	if _is_beelzebub() and enemy_hp <= 0 and not _beelzebub_revived:
+		await _beelzebub_revive()
 
 	if enemy_hp <= 0:
+		enemy_hp = 0
+		boss_hp_bar.value = 0
 		if enemy_type == "boss":
 			await boss_defeated()
 		else:
 			await enemy_defeated()
-	elif enemy_type == "boss":
-		boss_hit_effect()
-	else:
-		await boss_hit_effect()
+		return
+
+	if not is_ultimate:
+		if enemy_type == "boss":
+			boss_hit_effect()
+		else:
+			await boss_hit_effect()
 
 
 func boss_hit_effect() -> void:
@@ -430,6 +1913,14 @@ func boss_turn() -> void:
 		return
 
 	print(enemy_type.to_upper(), " TURN")
+	if _is_antichristos():
+		_show_boss_speech(_random_line(ANTICHRISTOS_TURN_LINES))
+	elif _is_hellboss():
+		_hellboss_turn += 1
+		_show_boss_speech(_random_line(HELLBOSS_TURN_LINES))
+	elif _is_beelzebub():
+		_beelzebub_turn += 1
+		_show_boss_speech(_random_line(BEELZEBUB_TURN_LINES))
 	start_dodge_phase()
 
 
@@ -443,7 +1934,17 @@ func start_dodge_phase() -> void:
 	boss_ui.visible = true
 	player_ui.visible = true
 	turn_label.visible = true
-	turn_label.text = "DODGE!"
+
+	# Beelzebub's magic cup replaces the dodge on its own cooldown.
+	if _is_beelzebub() and _beelzebub_turn >= _beelzebub_cup_available_turn:
+		_beelzebub_cup_available_turn = _beelzebub_turn + 3
+		turn_label.text = "MAGIC CUP!"
+		await _run_cup_puzzle()
+		if not battle_ended:
+			_finish_enemy_turn()
+		return
+
+	turn_label.text = "DODGE THE SIGIL!" if _is_antichristos() else "DODGE!"
 	dodge_popup.visible = true
 
 	match enemy_type:
@@ -452,17 +1953,90 @@ func start_dodge_phase() -> void:
 		"orc":
 			dodge_battle.start_orc_dodge()
 		_:
-			dodge_battle.start_boss_dodge()
+			if _is_antichristos():
+				dodge_battle.start_antichristos_dodge(boss_rage)
+			elif _is_hellboss():
+				dodge_battle.start_hellboss_dodge(_porcillion_heat)
+			elif _is_beelzebub():
+				# Two medium patterns rotate; the hardest one only returns
+				# after a two-turn cooldown.
+				var pattern := 0
+				if _beelzebub_turn >= _beelzebub_hard_available_turn:
+					pattern = 2
+					_beelzebub_hard_available_turn = _beelzebub_turn + 3
+					turn_label.text = "DODGE THE INFERNO!"
+				else:
+					pattern = 1 if _beelzebub_turn % 2 == 0 else 0
+				dodge_battle.start_beelzebub_dodge(pattern, _beelzebub_rage)
+			else:
+				dodge_battle.start_boss_dodge()
 
 	await dodge_battle.dodge_finished
 	if battle_ended:
 		return
 
+	if _is_hellboss():
+		_hellboss_after_dodge()
+
+	_finish_enemy_turn()
+
+
+## Shared tail of an enemy turn: hand control back to the player, tick
+## cooldowns and let Beelzebub's rage cool down.
+func _finish_enemy_turn() -> void:
 	dodge_popup.visible = false
 	turn_label.text = "PLAYER TURN"
 	actions.visible = true
+	if heal_cooldown > 0:
+		heal_cooldown -= 1
+	if ultimate_cooldown > 0:
+		ultimate_cooldown -= 1
 	player_turn = true
 	update_turn_ui()
+	_priestess_on_player_turn_started()
+	_beelzebub_end_rage_turn()
+
+
+## The magic cup attack: the player gets one guess. A correct guess wounds
+## Beelzebub, a wrong guess (or running out of time) wounds the player.
+func _run_cup_puzzle() -> void:
+	if battle_ended:
+		return
+
+	_show_boss_speech(_random_line(BEELZEBUB_CUP_LINES), 4.0)
+	await get_tree().create_timer(0.9).timeout
+	if battle_ended or not is_inside_tree():
+		return
+
+	var cup_puzzle = MAGIC_CUP_PUZZLE_SCENE.instantiate()
+	$CanvasLayer.add_child(cup_puzzle)
+	var guessed_correctly: bool = await cup_puzzle.cup_puzzle_finished
+	if is_instance_valid(cup_puzzle):
+		cup_puzzle.queue_free()
+	if battle_ended:
+		return
+
+	if guessed_correctly:
+		_show_boss_speech("Impossible... my cups never lie!", 3.0)
+		await get_tree().create_timer(0.5).timeout
+		if battle_ended:
+			return
+		var damage := maxi(
+			int(round(float(_beelzebub_max_hp) * 0.12)), 30
+		)
+		await damage_boss(damage)
+		return
+
+	_show_boss_speech("Wrong cup, hero. The bomb was always yours.", 3.0)
+	var incoming := _calculate_enemy_damage()
+	var unblocked := _priestess_absorb_damage(incoming)
+	player_hp = maxi(player_hp - unblocked, 0)
+	if unblocked > 0:
+		AudioManager.play_sfx(&"hurt", -2.0, 0.06)
+		_play_enemy_impact(unblocked)
+		player_hit_effect()
+	if player_hp <= 0:
+		player_defeated()
 
 
 func _on_dodge_player_hit() -> void:
@@ -484,14 +2058,27 @@ func _on_dodge_player_hit() -> void:
 		enemy_attacking = false
 		return
 
-	player_hp = maxi(player_hp - enemy_damage, 0)
-	print("Player HP: ", player_hp)
-	if enemy_type == "boss":
-		player_hit_effect()
-	else:
-		await player_hit_effect()
+	var incoming_damage := _calculate_enemy_damage()
+	var unblocked_damage := _priestess_absorb_damage(incoming_damage)
+	var blocked_damage := incoming_damage - unblocked_damage
+	incoming_damage = unblocked_damage
+	player_hp = maxi(player_hp - incoming_damage, 0)
+	print("Player HP: ", player_hp, " (-", incoming_damage, ")")
+	if incoming_damage > 0:
+		AudioManager.play_sfx(&"hurt", -2.0, 0.06)
+		_play_enemy_impact(incoming_damage)
+	elif blocked_damage > 0:
+		AudioManager.play_sfx(&"ui_confirm", -6.0, 0.05)
+	if incoming_damage > 0:
+		if enemy_type == "boss":
+			player_hit_effect()
+		else:
+			await player_hit_effect()
 
 	enemy_attacking = false
+
+	if _is_antichristos():
+		_absorb_hit_rage()
 
 	if player_hp <= 0:
 		player_defeated()
@@ -502,8 +2089,88 @@ func _on_dodge_player_hit() -> void:
 func _on_player_health_changed(current_hp: int, maximum_hp: int) -> void:
 	player_hp_bar.max_value = maximum_hp
 	player_hp_bar.value = current_hp
-	if is_instance_valid(player_hp_value_label):
-		player_hp_value_label.text = "%d / %d" % [current_hp, maximum_hp]
+
+
+func _absorb_hit_rage() -> void:
+	# Rage is deliberately capped so a long fight stays recoverable.
+	boss_rage = mini(boss_rage + 1, 10)
+	var maximum := maxi(int(round(boss_hp_bar.max_value)), 1)
+	var heal_amount := maxi(int(round(float(maximum) * 0.015)), 1)
+	var before := enemy_hp
+	enemy_hp = mini(enemy_hp + heal_amount, maximum)
+	boss_hp_bar.value = enemy_hp
+	var healed := enemy_hp - before
+	if healed > 0:
+		AudioManager.play_sfx(&"heal", -8.0)
+		_spawn_floating_text(
+			"+%d" % healed,
+			enemy_sprite.global_position,
+			Color(0.55, 1.0, 0.6),
+			34,
+			70.0,
+			0.8
+		)
+		_spawn_heal_sparks(enemy_sprite.global_position)
+	_update_rage_ui()
+	if is_instance_valid(dodge_battle):
+		dodge_battle.set("antichristos_rage", boss_rage)
+	_show_boss_speech(_random_line(ANTICHRISTOS_RAGE_LINES))
+
+
+func _enter_antichristos_phase2() -> void:
+	_antichristos_phase2 = true
+	boss_rage = mini(boss_rage + 2, 10)
+	_update_rage_ui()
+	if is_instance_valid(dodge_battle):
+		dodge_battle.set("antichristos_rage", boss_rage)
+	_spawn_screen_flash(Color(0.62, 0.2, 1.0), 0.55, 0.5)
+	_show_boss_speech(_random_line(ANTICHRISTOS_PHASE2_LINES), 3.4)
+
+
+func _update_rage_ui() -> void:
+	if not is_instance_valid(boss_rage_label):
+		return
+	boss_rage_label.visible = boss_rage > 0
+	boss_rage_label.text = "RAGE x%d  (+%d%% DMG)" % [
+		boss_rage,
+		int(round(float(boss_rage) * 7.0)),
+	]
+	if is_instance_valid(boss_rage_bar):
+		boss_rage_bar.visible = boss_rage > 0
+		boss_rage_bar.max_value = 10.0
+		boss_rage_bar.value = float(boss_rage)
+
+
+func _random_line(lines: Array) -> String:
+	if lines.is_empty():
+		return ""
+	return str(lines[randi() % lines.size()])
+
+
+func _show_boss_speech(text: String, duration := 2.8) -> void:
+	if not _boss_can_speak() or text.is_empty():
+		return
+	if not is_instance_valid(speech_bubble) or not is_instance_valid(speech_label):
+		return
+
+	speech_label.text = (
+		("✦ NICK BEELZEBUB: " + text) if _is_beelzebub() else text
+	)
+	speech_bubble.visible = true
+	speech_bubble.modulate.a = 1.0
+
+	if _speech_tween and _speech_tween.is_valid():
+		_speech_tween.kill()
+	_speech_tween = create_tween()
+	_speech_tween.tween_interval(duration)
+	_speech_tween.tween_property(speech_bubble, "modulate:a", 0.0, 0.35)
+	_speech_tween.tween_callback(_hide_boss_speech)
+
+
+func _hide_boss_speech() -> void:
+	if is_instance_valid(speech_bubble):
+		speech_bubble.visible = false
+		speech_bubble.modulate.a = 1.0
 
 
 func player_hit_effect() -> void:
@@ -518,6 +2185,18 @@ func player_hit_effect() -> void:
 	player_hit_effect_running = false
 
 
+## Randomly spawned room enemies carry this meta so they are counted in the
+## dungeon enemies database even if the battle flag was not set by their scene.
+func _counts_as_dungeon_enemy() -> bool:
+	if BattleData.enemy_is_dungeon:
+		return true
+	var engaged := BattleData.enemy as Node
+	return (
+		is_instance_valid(engaged)
+		and bool(engaged.get_meta("counts_as_dungeon_enemy", false))
+	)
+
+
 func enemy_defeated() -> void:
 	if battle_ended:
 		return
@@ -529,6 +2208,7 @@ func enemy_defeated() -> void:
 	turn_label.text = "ENEMY DEFEATED!"
 	attack_button.disabled = true
 	heal_button.disabled = true
+	ultimate_button.disabled = true
 	actions.visible = false
 	enemy_sprite.modulate = Color.WHITE
 
@@ -550,7 +2230,7 @@ func enemy_defeated() -> void:
 	if not BattleData.kill_counted:
 		BattleData.kill_counted = true
 		kill_recorded = true
-		if BattleData.enemy_is_dungeon:
+		if _counts_as_dungeon_enemy():
 			Session.record_dungeon_enemy_kill(
 				BattleData.enemy_exp_reward,
 				BattleData.enemy_gold_reward,
@@ -598,10 +2278,24 @@ func boss_defeated() -> void:
 	turn_label.text = "BOSS DEFEATED!"
 	attack_button.disabled = true
 	heal_button.disabled = true
+	ultimate_button.disabled = true
 	actions.visible = false
+	_hide_boss_speech()
 
 	if BattleData.boss_id == "minotaur":
 		PlayerData.saved_boss_completed = true
+	if BattleData.boss_id == "antichristos":
+		# Unlocks the door from the Gilded Vault to the final sanctum.
+		Session.record_cleared_spawn("f2_antichristos_defeated")
+	if BattleData.boss_id == "hellboss":
+		# The Hellboss Layer watches this flag and hands over to the ending.
+		Session.record_cleared_spawn("hellboss_defeated")
+	if BattleData.boss_id == "beelzebub":
+		# Room H's boss stays dead once beaten.
+		Session.record_cleared_spawn("beelzebub_defeated")
+	# Defeating the boss raises the dungeon level by one; it is persisted by
+	# the save below and never re-granted because the boss does not respawn.
+	Session.add_dungeon_level(1)
 	PlayerData.saved_hp = player_hp
 	PlayerData.saved_current_scene = BattleData.return_scene
 	PlayerData.saved_position = BattleData.return_position
@@ -620,6 +2314,12 @@ func boss_defeated() -> void:
 	await get_tree().create_timer(1.0).timeout
 	if not is_instance_valid(self):
 		return
+
+	# Let the boss have last words before the death animation plays out.
+	await _show_boss_defeat_dialogue()
+	if not is_instance_valid(self):
+		return
+
 	if is_instance_valid(enemy_sprite):
 		if enemy_sprite.sprite_frames.has_animation("hurt"):
 			enemy_sprite.play("hurt")
@@ -634,6 +2334,38 @@ func boss_defeated() -> void:
 	_end_battle("win")
 
 
+func _show_boss_defeat_dialogue() -> void:
+	var lines: Array = []
+	var speaker := BattleData.enemy_name.strip_edges()
+	if speaker.is_empty():
+		speaker = "Boss"
+
+	var defeat_lines: PackedStringArray = BattleData.enemy_defeat_lines
+	if (
+		defeat_lines.is_empty()
+		and is_instance_valid(BattleData.enemy)
+		and BattleData.enemy.has_method("get_defeat_lines")
+	):
+		defeat_lines = BattleData.enemy.call("get_defeat_lines")
+
+	for line in defeat_lines:
+		lines.append({"speaker": speaker, "text": line})
+
+	if lines.is_empty():
+		return
+
+	var box := DIALOGUE_BOX_SCENE.instantiate()
+	$CanvasLayer.add_child(box)
+	if not box.has_method("start") or not box.has_signal("dialogue_finished"):
+		box.queue_free()
+		return
+
+	box.call("start", lines)
+	await Signal(box, "dialogue_finished")
+	if is_instance_valid(box):
+		box.queue_free()
+
+
 func player_defeated() -> void:
 	if battle_ended:
 		return
@@ -643,12 +2375,14 @@ func player_defeated() -> void:
 	turn_label.text = "YOU WERE DEFEATED!"
 	attack_button.disabled = true
 	heal_button.disabled = true
+	ultimate_button.disabled = true
 	actions.visible = false
 	_end_battle("lose")
 	Session.begin_player_death()
 
 
 func _end_battle(result: String) -> void:
+	_hide_boss_speech()
 	var bm := get_node_or_null("/root/BattleManager")
 	if BattleData.battle_overlay_active and bm != null and bm.has_method("end_battle"):
 		bm.call("end_battle", result)
@@ -690,14 +2424,14 @@ func load_selected_character() -> void:
 			)
 
 
-func player_attack() -> void:
+func player_attack(is_ultimate := false) -> void:
 	if PlayerData.selected_character in MELEE_CHARACTERS:
-		await _melee_attack()
+		await _melee_attack(is_ultimate)
 	else:
-		await _ranged_attack()
+		await _ranged_attack(is_ultimate)
 
 
-func _melee_attack() -> void:
+func _melee_attack(is_ultimate := false) -> void:
 	var start_pos := player_node.global_position
 
 	var enemy_left_edge := (
@@ -723,14 +2457,20 @@ func _melee_attack() -> void:
 		return
 
 	# Strike
-	player_sprite.play("attack_right")
-	await player_sprite.animation_finished
+	if player_sprite.sprite_frames and player_sprite.sprite_frames.has_animation("attack_right"):
+		player_sprite.play("attack_right")
+		await player_sprite.animation_finished
+	else:
+		await get_tree().create_timer(0.2).timeout
 	if not is_inside_tree() or battle_ended:
 		return
 
 	# Not awaited, so the return dash isn't delayed. Lethal hits set
 	# battle_ended synchronously, which the caller checks afterwards.
-	damage_boss(30)
+	damage_boss(
+		_calculate_ultimate_damage() if is_ultimate else _calculate_player_damage(),
+		is_ultimate
+	)
 
 	# Dash back (no walk_left, so flip walk_right)
 	player_sprite.flip_h = true
@@ -745,7 +2485,7 @@ func _melee_attack() -> void:
 	player_sprite.play("idle_right")
 
 
-func _ranged_attack() -> void:
+func _ranged_attack(is_ultimate := false) -> void:
 	var char_id: int = PlayerData.selected_character
 	var frames := player_sprite.sprite_frames
 	var release_frame: int = mini(
@@ -753,12 +2493,17 @@ func _ranged_attack() -> void:
 		frames.get_frame_count("attack_right") - 1
 	)
 
-	player_sprite.play("attack_right")
-	while (
-		player_sprite.animation == "attack_right"
-		and player_sprite.frame < release_frame
-	):
-		await player_sprite.frame_changed
+	if player_sprite.sprite_frames and player_sprite.sprite_frames.has_animation("attack_right"):
+		player_sprite.play("attack_right")
+		while (
+			player_sprite.animation == &"attack_right"
+			and player_sprite.frame < release_frame
+		):
+			await player_sprite.frame_changed
+			if not is_inside_tree() or battle_ended:
+				return
+	else:
+		await get_tree().create_timer(0.2).timeout
 
 	var projectile = PROJECTILE_SCENES.get(
 		char_id, PROJECTILE_SCENES[2]
@@ -771,22 +2516,74 @@ func _ranged_attack() -> void:
 	)
 
 	await player_sprite.animation_finished
-	if is_inside_tree():
+	if is_inside_tree() and not battle_ended:
 		player_sprite.play("idle_right")
 
-	if is_instance_valid(projectile) and not projectile.has_hit:
-		await projectile.hit
+	# Avoid hanging the battle if a projectile never reports a hit.
+	var wait_frames := 120
+	while (
+		is_instance_valid(projectile)
+		and not projectile.get("has_hit")
+		and wait_frames > 0
+		and is_inside_tree()
+		and not battle_ended
+	):
+		await get_tree().process_frame
+		wait_frames -= 1
 
 	if not is_inside_tree() or battle_ended:
 		return
-	damage_boss(30)
+	damage_boss(
+		_calculate_ultimate_damage() if is_ultimate else _calculate_player_damage(),
+		is_ultimate
+	)
 
 
 func enemy_attack() -> void:
+	if _is_antichristos():
+		await _antichristos_counterattack()
+		return
 	if ENEMY_IS_MELEE.get(enemy_type, false):
 		await _enemy_melee_attack()
 	else:
 		await _enemy_ranged_attack()
+
+
+func _antichristos_counterattack() -> void:
+	var attack: Dictionary = ANTICHRISTOS_ATTACKS[
+		_antichristos_attack_index % ANTICHRISTOS_ATTACKS.size()
+	]
+	_antichristos_attack_index += 1
+	turn_label.text = str(attack.get("name", "DARK SERMON"))
+	_show_boss_speech(str(attack.get("line", "")), 2.2)
+
+	var extra_lances := int(attack.get("lances", 0))
+	if _antichristos_phase2:
+		extra_lances += 1
+	for index in range(extra_lances):
+		_spawn_antichristos_lance(index, extra_lances)
+
+	await _enemy_ranged_attack()
+
+
+func _spawn_antichristos_lance(index: int, total: int) -> void:
+	if not is_instance_valid(enemy_sprite) or not is_instance_valid(player_sprite):
+		return
+
+	var spread := (float(index) - float(total - 1) * 0.5) * 46.0
+	var projectile = ENEMY_PROJECTILE_SCENE.instantiate()
+	add_child(projectile)
+	projectile.z_index = 10
+	projectile.modulate = Color(0.78, 0.42, 1.0, 0.72)
+	projectile.global_position = (
+		enemy_sprite.global_position
+		+ enemy_projectile_origin * _enemy_scale_ratio()
+		+ Vector2(0.0, spread)
+	)
+	projectile.launch(
+		player_sprite.global_position
+		+ Vector2(enemy_projectile_hit_offset, spread * 0.6)
+	)
 
 
 func _play_enemy_anim(anim: StringName) -> bool:
@@ -844,10 +2641,18 @@ func _enemy_ranged_attack() -> void:
 		var release_frame: int = frames.get_frame_count("attack") / 2
 		while enemy_sprite.animation == "attack" and enemy_sprite.frame < release_frame:
 			await enemy_sprite.frame_changed
+			if not is_inside_tree() or battle_ended:
+				return
 
 	var projectile = ENEMY_PROJECTILE_SCENE.instantiate()
 	add_child(projectile)
 	projectile.z_index = 10
+	if _is_antichristos():
+		projectile.modulate = Color(0.82, 0.55, 1.0)
+	elif _is_beelzebub():
+		# His counter-throw burns like the rest of his kit.
+		projectile.modulate = Color(1.0, 0.55, 0.2)
+		projectile.scale = Vector2(1.4, 1.4)
 	projectile.global_position = (
 		enemy_sprite.global_position
 		+ enemy_projectile_origin * _enemy_scale_ratio()
@@ -861,8 +2666,17 @@ func _enemy_ranged_attack() -> void:
 	if is_inside_tree() and not battle_ended:
 		_play_enemy_idle()
 
-	if is_instance_valid(projectile) and not projectile.has_hit:
-		await projectile.hit
+	# Avoid hanging the battle if a projectile never reports a hit.
+	var wait_frames := 120
+	while (
+		is_instance_valid(projectile)
+		and not projectile.get("has_hit")
+		and wait_frames > 0
+		and is_inside_tree()
+		and not battle_ended
+	):
+		await get_tree().process_frame
+		wait_frames -= 1
 
 
 func _sprite_half_width(sprite: AnimatedSprite2D) -> float:
@@ -877,3 +2691,510 @@ func _sprite_half_width(sprite: AnimatedSprite2D) -> float:
 
 func _enemy_scale_ratio() -> Vector2:
 	return enemy_sprite.scale / _base_enemy_scale
+
+
+# ---------------------------------------------------------------------------
+# PRIESTESS BATTLE SUPPORT
+# ---------------------------------------------------------------------------
+func _setup_priestess_assist() -> void:
+	# The Priestess aids every battle, even when she is not following the
+	# player in the current scene (for example after a direct scene swap).
+	var companion := get_tree().get_first_node_in_group("priestess_companion")
+	_priestess_active = true
+	if is_instance_valid(companion) and companion.has_method("get_level"):
+		_priestess_level = maxi(int(companion.call("get_level")), 1)
+	else:
+		_priestess_level = (
+			maxi(Session.level, 1) * PRIESTESS_LEVELS_PER_PLAYER_LEVEL
+			+ PRIESTESS_LEVEL_HEAD_START
+		)
+
+	# The panel stays hidden until the player asks for it with P, so the
+	# battle screen stays clean while she keeps helping in the background.
+	_priestess_ui_hidden = true
+	if is_instance_valid(priestess_ui):
+		priestess_ui.visible = false
+	if is_instance_valid(_priestess_sprite):
+		_priestess_sprite.visible = _priestess_active
+	_update_priestess_hint()
+	if is_instance_valid(_priestess_hint_label):
+		_priestess_hint_label.visible = _priestess_active
+	if not _priestess_active:
+		return
+
+	if is_instance_valid(_priestess_name_label):
+		_priestess_name_label.text = "PRIESTESS  ·  LV. %d" % _priestess_level
+	_update_priestess_abilities()
+	_update_priestess_status()
+	call_deferred("_priestess_on_player_turn_started")
+
+
+## Shows / hides the Priestess skills panel during battle. Bound to the
+## `toggle_priestess_panel` action (P by default).
+func _toggle_priestess_ui() -> void:
+	if not _priestess_active or not is_instance_valid(priestess_ui):
+		return
+
+	_priestess_ui_hidden = not _priestess_ui_hidden
+	priestess_ui.visible = not _priestess_ui_hidden
+	if _priestess_ui_hidden:
+		AudioManager.play_sfx(&"pause_close", -8.0, 0.03)
+	else:
+		AudioManager.play_sfx(&"pause_open", -8.0, 0.03)
+
+
+## Keeps the hint under the player panel in sync with the actual key binding.
+func _update_priestess_hint() -> void:
+	if not is_instance_valid(_priestess_hint_label):
+		return
+
+	var key_name := "P"
+	for input_event in InputMap.action_get_events(&"toggle_priestess_panel"):
+		if input_event is InputEventKey:
+			var key := input_event as InputEventKey
+			var code := key.physical_keycode
+			if code == 0:
+				code = key.keycode
+			key_name = OS.get_keycode_string(code)
+			break
+
+	_priestess_hint_label.text = (
+		"Press %s to show / hide Priestess skills" % key_name
+	)
+	_priestess_hint_label.tooltip_text = _priestess_hint_label.text
+
+
+func _priestess_cooldown(skill: String) -> int:
+	return maxi(int(_priestess_cooldowns.get(skill, 0)), 0)
+
+
+func _priestess_start_cooldown(skill: String) -> void:
+	_priestess_cooldowns[skill] = PRIESTESS_SKILL_COOLDOWN
+	_update_priestess_abilities()
+
+
+func _priestess_tick_cooldowns() -> void:
+	for skill in _priestess_cooldowns:
+		_priestess_cooldowns[skill] = maxi(
+			int(_priestess_cooldowns[skill]) - 1,
+			0
+		)
+
+
+func _priestess_on_player_turn_started() -> void:
+	if not _priestess_active or battle_ended:
+		return
+
+	_priestess_turn_count += 1
+	if _priestess_buff_turns > 0:
+		_priestess_buff_turns -= 1
+		if _priestess_buff_turns <= 0:
+			_priestess_buff_bonus = 0.0
+	_priestess_tick_cooldowns()
+	_update_priestess_status()
+	_priestess_cast_for_need()
+	_update_priestess_abilities()
+
+
+func _priestess_heal_power() -> int:
+	return PRIESTESS_HEAL_BASE + PRIESTESS_HEAL_PER_LEVEL * _priestess_level
+
+
+func _priestess_shield_power() -> int:
+	return PRIESTESS_SHIELD_BASE + PRIESTESS_SHIELD_PER_LEVEL * _priestess_level
+
+
+func _priestess_blessing_power() -> float:
+	return PRIESTESS_BUFF_BASE + PRIESTESS_BUFF_PER_LEVEL * float(_priestess_level)
+
+
+## Reads the battle and chooses the skill the hero needs most instead of
+## cycling blindly: healing when he is hurt, wards and blessings when safe.
+func _priestess_cast_for_need() -> void:
+	var maximum := maxi(player_max_hp, 1)
+	var ratio := float(player_hp) / float(maximum)
+	var mend_ready := _priestess_cooldown("mend") <= 0
+	var siphon_ready := _priestess_cooldown("siphon") <= 0
+	var aegis_ready := _priestess_cooldown("aegis") <= 0
+	var blessing_ready := _priestess_cooldown("blessing") <= 0
+
+	# Critical: heal first, drain second if healing is still recharging.
+	if ratio <= PRIESTESS_LOW_HP_RATIO:
+		if mend_ready and _priestess_cast_heal() > 0:
+			return
+		if siphon_ready:
+			_priestess_cast_siphon()
+			return
+
+	# Wounded: top up with siphon, fall back to a direct heal.
+	if ratio <= PRIESTESS_WOUNDED_HP_RATIO:
+		if siphon_ready:
+			_priestess_cast_siphon()
+			return
+		if mend_ready and _priestess_cast_heal() > 0:
+			return
+
+	# Healthy: keep both wards fresh, filling whichever is missing first,
+	# and do not waste skills once both are already up.
+	if ratio >= 0.99:
+		if _priestess_shield <= 0 and aegis_ready:
+			_priestess_cast_shield()
+		elif _priestess_buff_turns <= 1 and blessing_ready:
+			_priestess_cast_buff()
+		return
+
+	# Mid health with the heal skills recharging: fall back to the wards.
+	if mend_ready and _priestess_cast_heal() > 0:
+		return
+	if aegis_ready:
+		_priestess_cast_shield()
+	elif blessing_ready:
+		_priestess_cast_buff()
+
+
+func _priestess_cast_heal() -> int:
+	var healed := _priestess_apply_heal(_priestess_heal_power())
+	if healed <= 0:
+		return 0
+	_priestess_start_cooldown("mend")
+	_play_priestess_cast_animation()
+	_show_priestess_speech(
+		_priestess_line("heal", PRIESTESS_HEAL_LINES),
+		2.6
+	)
+	return healed
+
+
+## Active Siphon: drains a little of Nick's energy (never the killing blow)
+## and turns it into healing for the hero.
+func _priestess_cast_siphon() -> void:
+	var missing := maxi(player_max_hp - player_hp, 0)
+	if missing <= 0:
+		return
+
+	var heal_amount := maxi(
+		int(round(float(missing) * PRIESTESS_SIPHON_MISSING_HP_RATIO))
+		+ _priestess_level * 2,
+		1
+	)
+	var healed := _priestess_apply_heal(heal_amount)
+
+	if is_instance_valid(enemy_sprite) and enemy_hp > 1:
+		var drain_damage := mini(
+			maxi(_priestess_level * PRIESTESS_SIPHON_DAMAGE_PER_LEVEL, 1),
+			enemy_hp - 1
+		)
+		enemy_hp -= drain_damage
+		boss_hp_bar.value = enemy_hp
+		_spawn_damage_popup(
+			drain_damage,
+			enemy_sprite.global_position,
+			Color(0.78, 0.5, 1.0),
+			34,
+			70.0,
+			0.7
+		)
+
+	_priestess_start_cooldown("siphon")
+	_play_priestess_cast_animation()
+	if healed > 0:
+		_show_priestess_speech(
+			_priestess_line("lifesteal", PRIESTESS_LIFESTEAL_LINES),
+			2.6
+		)
+
+
+func _priestess_apply_heal(amount: int) -> int:
+	if amount <= 0 or battle_ended:
+		return 0
+
+	var before := player_hp
+	player_hp = mini(player_hp + amount, player_max_hp)
+	var healed := player_hp - before
+	if healed <= 0:
+		return 0
+
+	if is_instance_valid(player_sprite):
+		var center := player_sprite.global_position
+		_spawn_impact_glow(center, 1.0, 4.0, 0.35, Color(0.55, 1.0, 0.6), 0.6)
+		_spawn_heal_sparks(center)
+		_spawn_heal_popup(healed, center)
+	return healed
+
+
+func _priestess_on_player_damage_dealt(amount: int) -> void:
+	if not _priestess_active or amount <= 0 or battle_ended:
+		return
+
+	_priestess_lifesteal_accum += float(amount) * PRIESTESS_LIFESTEAL_RATIO
+	var whole := floori(_priestess_lifesteal_accum)
+	if whole <= 0 or _priestess_cooldown("siphon") > 0:
+		return
+
+	_priestess_lifesteal_accum -= float(whole)
+	var healed := _priestess_apply_heal(whole)
+	if healed > 0:
+		_priestess_start_cooldown("siphon")
+		_show_priestess_speech(
+			_priestess_line("lifesteal", PRIESTESS_LIFESTEAL_LINES),
+			1.8
+		)
+
+
+func _priestess_cast_shield() -> void:
+	var shield_amount := _priestess_shield_power()
+	_priestess_shield = mini(_priestess_shield + shield_amount, 99999)
+	_update_priestess_status()
+	_priestess_start_cooldown("aegis")
+	_play_priestess_cast_animation()
+	AudioManager.play_sfx(&"heal", -6.0, 0.04)
+
+	if is_instance_valid(player_sprite):
+		var center := player_sprite.global_position
+		_spawn_shockwave(
+			center,
+			0.0,
+			18.0,
+			80.0,
+			Color(0.55, 0.8, 1.0),
+			4.0,
+			0.45
+		)
+		_spawn_impact_glow(center, 1.0, 5.0, 0.4, Color(0.5, 0.8, 1.0), 0.7)
+		_spawn_floating_text(
+			"SHIELD +%d" % shield_amount,
+			center,
+			Color(0.6, 0.85, 1.0),
+			32,
+			70.0,
+			0.8
+		)
+	_show_priestess_speech(
+		_priestess_line("shield", PRIESTESS_SHIELD_LINES),
+		3.0
+	)
+
+
+func _priestess_cast_buff() -> void:
+	# Always refreshes to the full duration instead of stacking oddly.
+	_priestess_buff_bonus = _priestess_blessing_power()
+	_priestess_buff_turns = PRIESTESS_BUFF_TURNS
+	_update_priestess_status()
+	_priestess_start_cooldown("blessing")
+	_play_priestess_cast_animation()
+	AudioManager.play_sfx(&"ui_confirm", -4.0, 0.03)
+
+	if is_instance_valid(player_sprite):
+		var center := player_sprite.global_position
+		_spawn_shockwave(center, 0.0, 18.0, 85.0, ULTIMATE_COLOR, 4.0, 0.45)
+		_spawn_attack_sparks(
+			center,
+			Color(1.0, 0.9, 0.5),
+			18,
+			0.4,
+			90.0,
+			240.0,
+			0.2,
+			0.6
+		)
+		_spawn_floating_text(
+			"ATK +%d%%" % int(round(_priestess_buff_bonus * 100.0)),
+			center,
+			Color(1.0, 0.9, 0.5),
+			32,
+			70.0,
+			0.8
+		)
+	_show_priestess_speech(
+		_priestess_line("buff", PRIESTESS_BUFF_LINES),
+		3.0
+	)
+
+
+func _priestess_absorb_damage(incoming: int) -> int:
+	if not _priestess_active or _priestess_shield <= 0 or incoming <= 0:
+		return incoming
+
+	var absorbed := mini(_priestess_shield, incoming)
+	_priestess_shield -= absorbed
+	_update_priestess_status()
+
+	if absorbed > 0 and is_instance_valid(player_sprite):
+		var center := player_sprite.global_position
+		_spawn_shockwave(
+			center,
+			0.0,
+			14.0,
+			60.0,
+			Color(0.55, 0.8, 1.0),
+			3.5,
+			0.35
+		)
+		_spawn_floating_text(
+			"BLOCK %d" % absorbed,
+			center,
+			Color(0.6, 0.85, 1.0),
+			30,
+			60.0,
+			0.7
+		)
+	return incoming - absorbed
+
+
+func _priestess_apply_attack_buff(amount: int) -> int:
+	if not _priestess_active or _priestess_buff_turns <= 0:
+		return amount
+	return maxi(
+		int(round(float(amount) * (1.0 + _priestess_buff_bonus))),
+		amount + 1
+	)
+
+
+func _update_priestess_abilities() -> void:
+	var blessing_percent := int(round(_priestess_blessing_power() * 100.0))
+
+	_set_priestess_ability(
+		_priestess_heal_ability_label,
+		"mend",
+		"✚ Mend  +%d HP" % _priestess_heal_power(),
+		"Restores HP when you need it most. Scales with her level."
+	)
+	_set_priestess_ability(
+		_priestess_shield_ability_label,
+		"aegis",
+		"◈ Aegis  %d shield" % _priestess_shield_power(),
+		"Grants a damage-absorbing shield. Scales with her level."
+	)
+	_set_priestess_ability(
+		_priestess_blessing_ability_label,
+		"blessing",
+		"✦ Blessing  +%d%%" % blessing_percent,
+		"Raises your attack for %d turns. Scales with her level."
+		% PRIESTESS_BUFF_TURNS
+	)
+	_set_priestess_ability(
+		_priestess_lifesteal_ability_label,
+		"siphon",
+		"❖ Siphon  %d%% missing HP"
+		% int(round(PRIESTESS_SIPHON_MISSING_HP_RATIO * 100.0)),
+		"Drains the enemy to heal you when you are wounded."
+	)
+
+
+## Writes a skill's effect and remaining cooldown into its label, dimming it
+## while the skill is recharging.
+func _set_priestess_ability(
+	label: Label,
+	skill: String,
+	base_text: String,
+	tooltip: String
+) -> void:
+	if not is_instance_valid(label):
+		return
+
+	var remaining := _priestess_cooldown(skill)
+	label.text = (
+		base_text
+		if remaining <= 0
+		else "%s  ·  CD %dT" % [base_text, remaining]
+	)
+	label.modulate = (
+		Color.WHITE if remaining <= 0 else Color(1.0, 1.0, 1.0, 0.45)
+	)
+	label.tooltip_text = tooltip
+
+
+func _update_priestess_status() -> void:
+	if not is_instance_valid(_priestess_status_label):
+		return
+
+	var parts: PackedStringArray = []
+	if _priestess_shield > 0:
+		parts.append("◈ Shield %d" % _priestess_shield)
+	if _priestess_buff_turns > 0:
+		parts.append(
+			"✦ Blessing +%d%% (%dT)"
+			% [int(round(_priestess_buff_bonus * 100.0)), _priestess_buff_turns]
+		)
+
+	var has_shield := _priestess_shield > 0
+	var has_blessing := _priestess_buff_turns > 0
+	if has_shield and has_blessing:
+		_priestess_status_label.text = "  ·  ".join(parts)
+		_priestess_status_label.add_theme_color_override(
+			"font_color", Color(0.82, 0.88, 1.0)
+		)
+	elif has_shield:
+		_priestess_status_label.text = parts[0]
+		_priestess_status_label.add_theme_color_override(
+			"font_color", Color(0.6, 0.85, 1.0)
+		)
+	elif has_blessing:
+		_priestess_status_label.text = parts[0]
+		_priestess_status_label.add_theme_color_override(
+			"font_color", Color(0.98, 0.85, 0.5)
+		)
+	else:
+		_priestess_status_label.text = "✦ Ready to aid"
+		_priestess_status_label.add_theme_color_override(
+			"font_color", Color(0.62, 0.6, 0.72)
+		)
+
+
+func _play_priestess_cast_animation() -> void:
+	if not is_instance_valid(_priestess_sprite):
+		return
+	if _priestess_sprite.sprite_frames != null and (
+		_priestess_sprite.sprite_frames.has_animation("heal_right")
+	):
+		_priestess_sprite.play("heal_right")
+	else:
+		return
+	await get_tree().create_timer(0.7).timeout
+	if is_instance_valid(_priestess_sprite) and not battle_ended:
+		_priestess_sprite.play("idle_right")
+
+
+func _priestess_line(category: String, lines: Array) -> String:
+	if lines.is_empty():
+		return ""
+
+	var bag: Array = _priestess_line_bags.get(category, [])
+	if bag.is_empty():
+		bag = lines.duplicate()
+		bag.shuffle()
+		var previous := str(_priestess_last_lines.get(category, ""))
+		if bag.size() > 1 and str(bag.back()) == previous:
+			var first = bag[0]
+			bag[0] = bag[bag.size() - 1]
+			bag[bag.size() - 1] = first
+		_priestess_line_bags[category] = bag
+
+	var line := str(bag.pop_back())
+	_priestess_last_lines[category] = line
+	return line
+
+
+func _show_priestess_speech(text: String, duration := 2.8) -> void:
+	if not _priestess_active or text.is_empty():
+		return
+	if not is_instance_valid(priestess_ui) or not is_instance_valid(
+		_priestess_speech_label
+	):
+		return
+
+	_priestess_speech_label.text = text
+	_priestess_speech_label.modulate.a = 1.0
+	if not _priestess_ui_hidden:
+		priestess_ui.visible = true
+
+	if _priestess_bubble_tween and _priestess_bubble_tween.is_valid():
+		_priestess_bubble_tween.kill()
+	_priestess_bubble_tween = create_tween()
+	_priestess_bubble_tween.tween_interval(duration)
+	_priestess_bubble_tween.tween_property(
+		_priestess_speech_label,
+		"modulate:a",
+		0.0,
+		0.4
+	)

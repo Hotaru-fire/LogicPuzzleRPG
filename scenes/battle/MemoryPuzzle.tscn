@@ -2,6 +2,44 @@
 
 [ext_resource type="Script" uid="uid://b7igse3a6y67o" path="res://scripts/puzzles/memory_puzzle.gd" id="1_p527o"]
 [ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="2_i2qmc"]
+[ext_resource type="Script" path="res://scripts/ui/player_panel_decor.gd" id="3_decor"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_backdrop"]
+bg_color = Color(0.039215688, 0.019607844, 0.03137255, 0.72)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+bg_color = Color(0.101960786, 0.050980393, 0.078431375, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8392157, 0.6039216, 0.4627451, 0.9)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sequence"]
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+bg_color = Color(0.05882353, 0.02745098, 0.043137256, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.56078434, 0.34901962, 0.24705882, 0.9)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ehpii"]
 bg_color = Color(0.6, 0.6, 0.6, 0)
@@ -13,10 +51,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.6509804, 0.41960785, 0.34117648, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xn8k6"]
 bg_color = Color(0.14901961, 0.050980393, 0.09803922, 1)
@@ -25,10 +63,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.5019608, 0.3137255, 0.24705882, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sl4nh"]
 bg_color = Color(0.34901962, 0.1254902, 0.2, 1)
@@ -37,10 +75,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.8392157, 0.6039216, 0.4627451, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iyjv2"]
 bg_color = Color(0.20784314, 0.14509805, 0.16862746, 1)
@@ -49,10 +87,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.34901962, 0.2627451, 0.2901961, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lcuhl"]
 bg_color = Color(0.23137255, 0.078431375, 0.14117648, 1)
@@ -61,10 +99,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.6509804, 0.41960785, 0.34117648, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k2ddk"]
 bg_color = Color(0.14901961, 0.050980393, 0.09803922, 1)
@@ -73,10 +111,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.5019608, 0.3137255, 0.24705882, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_05d6n"]
 bg_color = Color(0.34901962, 0.1254902, 0.2, 1)
@@ -85,10 +123,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.8392157, 0.6039216, 0.4627451, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6gwjn"]
 bg_color = Color(0.20784314, 0.14509805, 0.16862746, 1)
@@ -97,10 +135,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.34901962, 0.2627451, 0.2901961, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gwlrm"]
 bg_color = Color(0.23137255, 0.078431375, 0.14117648, 1)
@@ -109,10 +147,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.6509804, 0.41960785, 0.34117648, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tak44"]
 bg_color = Color(0.14901961, 0.050980393, 0.09803922, 1)
@@ -121,10 +159,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.5019608, 0.3137255, 0.24705882, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dasd5"]
 bg_color = Color(0.34901962, 0.1254902, 0.2, 1)
@@ -133,10 +171,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.8392157, 0.6039216, 0.4627451, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f8gse"]
 bg_color = Color(0.20784314, 0.14509805, 0.16862746, 1)
@@ -145,10 +183,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.34901962, 0.2627451, 0.2901961, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_woyp5"]
 bg_color = Color(0.23137255, 0.078431375, 0.14117648, 1)
@@ -157,10 +195,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.6509804, 0.41960785, 0.34117648, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c1aut"]
 bg_color = Color(0.14901961, 0.050980393, 0.09803922, 1)
@@ -169,10 +207,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.5019608, 0.3137255, 0.24705882, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cm0jc"]
 bg_color = Color(0.34901962, 0.1254902, 0.2, 1)
@@ -181,10 +219,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.8392157, 0.6039216, 0.4627451, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lnwag"]
 bg_color = Color(0.20784314, 0.14509805, 0.16862746, 1)
@@ -193,10 +231,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.34901962, 0.2627451, 0.2901961, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vdr03"]
 bg_color = Color(0.23137255, 0.078431375, 0.14117648, 1)
@@ -205,10 +243,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.6509804, 0.41960785, 0.34117648, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x5lu0"]
 bg_color = Color(0.14901961, 0.050980393, 0.09803922, 1)
@@ -217,10 +255,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.5019608, 0.3137255, 0.24705882, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_54lvs"]
 bg_color = Color(0.34901962, 0.1254902, 0.2, 1)
@@ -229,10 +267,10 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.8392157, 0.6039216, 0.4627451, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fre0k"]
 bg_color = Color(0.20784314, 0.14509805, 0.16862746, 1)
@@ -241,21 +279,82 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.34901962, 0.2627451, 0.2901961, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4v7s"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nn2lb"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.101960786, 0.050980393, 0.078431375, 0.92)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.8392157, 0.6039216, 0.4627451, 1)
+border_color = Color(0.8392157, 0.6039216, 0.4627451, 0.75)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_timer_bg"]
+bg_color = Color(0.16862746, 0.09411765, 0.1254902, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5019608, 0.3137255, 0.24705882, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_timer_fill"]
+bg_color = Color(0.8392157, 0.6039216, 0.4627451, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nn2lb"]
+content_margin_top = 3.0
+bg_color = Color(0.07058824, 0.03529412, 0.05490196, 1)
+border_width_top = 3
+border_color = Color(0.8392157, 0.6039216, 0.4627451, 0.95)
+
+[sub_resource type="Gradient" id="Gradient_player_platform"]
+offsets = PackedFloat32Array(0, 0.04, 0.11, 0.55, 1)
+colors = PackedColorArray(0.30980393, 0.17254902, 0.23137255, 1, 0.24313726, 0.12941177, 0.18039216, 1, 0.09803922, 0.047058824, 0.07058824, 1, 0.13725491, 0.07058824, 0.101960786, 1, 0.043137256, 0.019607844, 0.03137255, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_player_platform"]
+gradient = SubResource("Gradient_player_platform")
+width = 64
+height = 256
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_player_vignette"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0.06, 0, 0, 0, 0.48)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_player_vignette"]
+gradient = SubResource("Gradient_player_vignette")
+width = 512
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.32)
+fill_to = Vector2(1, 0.32)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_inset"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8392157, 0.6039216, 0.4627451, 0.16)
 
 [node name="MemoryPuzzle" type="Control" unique_id=663025662]
 layout_mode = 3
@@ -266,6 +365,16 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_p527o")
 
+[node name="Backdrop" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_backdrop")
+
 [node name="PuzzleUI" type="Control" parent="." unique_id=1847548320]
 layout_mode = 1
 anchors_preset = 15
@@ -274,45 +383,68 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="TitleLabel" type="Label" parent="PuzzleUI" unique_id=1990040414]
-layout_mode = 0
-offset_left = 530.0
-offset_top = 12.0
-offset_right = 698.0
-offset_bottom = 35.0
-theme_override_fonts/font = ExtResource("2_i2qmc")
-text = "MEMORY CHALLENGE"
-
-[node name="InstructionLabel" type="Label" parent="PuzzleUI" unique_id=1671871431]
-layout_mode = 0
-offset_left = 510.0
-offset_top = 450.0
-offset_right = 700.0
-offset_bottom = 473.0
-theme_override_fonts/font = ExtResource("2_i2qmc")
-text = "Memorize the sequence!"
-
-[node name="SequenceDisplay" type="HBoxContainer" parent="PuzzleUI" unique_id=125958122]
+[node name="MainCard" type="PanelContainer" parent="PuzzleUI"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -162.00003
-offset_top = -151.0
-offset_right = -43.0
-offset_bottom = -111.0
+offset_left = -340.0
+offset_top = -235.0
+offset_right = 340.0
+offset_bottom = 95.0
 grow_horizontal = 2
 grow_vertical = 2
-scale = Vector2(2.9476626, 2.4955091)
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
-[node name="SymbolLabels" type="Label" parent="PuzzleUI/SequenceDisplay" unique_id=2009962587]
+[node name="VBox" type="VBoxContainer" parent="PuzzleUI/MainCard"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_i2qmc")
-theme_override_font_sizes/font_size = 24
-text = "SYMBOLS"
+theme_override_constants/separation = 14
 
+[node name="TitleLabel" type="Label" parent="PuzzleUI/MainCard/VBox" unique_id=1990040414]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9490196, 0.85882354, 0.78431374, 1)
+theme_override_fonts/font = ExtResource("2_i2qmc")
+theme_override_font_sizes/font_size = 28
+text = "MEMORY CHALLENGE"
+horizontal_alignment = 1
+
+[node name="InstructionLabel" type="Label" parent="PuzzleUI/MainCard/VBox" unique_id=1671871431]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8392157, 0.72156864, 0.6509804, 1)
+theme_override_fonts/font = ExtResource("2_i2qmc")
+theme_override_font_sizes/font_size = 16
+text = "Memorize the sequence, then repeat it."
+horizontal_alignment = 1
+
+[node name="SequencePanel" type="PanelContainer" parent="PuzzleUI/MainCard/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_sequence")
+
+[node name="Center" type="CenterContainer" parent="PuzzleUI/MainCard/VBox/SequencePanel"]
+layout_mode = 2
+
+[node name="SequenceDisplay" type="HBoxContainer" parent="PuzzleUI/MainCard/VBox/SequencePanel/Center" unique_id=125958122]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="SymbolLabels" type="Label" parent="PuzzleUI/MainCard/VBox/SequencePanel/Center/SequenceDisplay" unique_id=2009962587]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9490196, 0.85882354, 0.78431374, 1)
+theme_override_fonts/font = ExtResource("2_i2qmc")
+theme_override_font_sizes/font_size = 52
+text = "YOUR PICKS: -"
+horizontal_alignment = 1
+[node name="AnswerLabel" type="Label" parent="PuzzleUI/MainCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72156864, 0.6117647, 0.6039216, 1)
+theme_override_fonts/font = ExtResource("2_i2qmc")
+theme_override_font_sizes/font_size = 13
+text = "WATCH THE SEQUENCE"
+horizontal_alignment = 1
 [node name="AnswerCard" type="PanelContainer" parent="PuzzleUI" unique_id=290229449]
 layout_mode = 1
 anchors_preset = 8
@@ -320,101 +452,111 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -64.5
-offset_top = 203.0
-offset_right = 64.5
-offset_bottom = 243.0
+offset_left = -280.0
+offset_top = 118.0
+offset_right = 280.0
+offset_bottom = 228.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ehpii")
 
 [node name="AnswerArea" type="HBoxContainer" parent="PuzzleUI/AnswerCard" unique_id=953031890]
 layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
 
 [node name="Button1" type="Button" parent="PuzzleUI/AnswerCard/AnswerArea" unique_id=108488706]
-custom_minimum_size = Vector2(50, 0)
+custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9411765, 0.84313726, 0.77254903, 1)
 theme_override_colors/font_pressed_color = Color(0.8352941, 0.64705884, 0.5529412, 1)
 theme_override_colors/font_hover_color = Color(1, 0.8862745, 0.77254903, 1)
 theme_override_colors/font_disabled_color = Color(0.5686275, 0.5019608, 0.5294118, 1)
 theme_override_fonts/font = ExtResource("2_i2qmc")
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_i2qmc")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_xn8k6")
 theme_override_styles/hover = SubResource("StyleBoxFlat_sl4nh")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_iyjv2")
-text = "S1"
-
+text = "★"
 [node name="Button2" type="Button" parent="PuzzleUI/AnswerCard/AnswerArea" unique_id=1207058575]
-custom_minimum_size = Vector2(50, 0)
+custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9411765, 0.84313726, 0.77254903, 1)
 theme_override_colors/font_pressed_color = Color(0.8352941, 0.64705884, 0.5529412, 1)
 theme_override_colors/font_hover_color = Color(1, 0.8862745, 0.77254903, 1)
 theme_override_colors/font_disabled_color = Color(0.5686275, 0.5019608, 0.5294118, 1)
 theme_override_fonts/font = ExtResource("2_i2qmc")
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_lcuhl")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_k2ddk")
 theme_override_styles/hover = SubResource("StyleBoxFlat_05d6n")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_6gwjn")
-text = "s2"
-
+text = "◆"
 [node name="Button3" type="Button" parent="PuzzleUI/AnswerCard/AnswerArea" unique_id=1014809249]
-custom_minimum_size = Vector2(50, 0)
+custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9411765, 0.84313726, 0.77254903, 1)
 theme_override_colors/font_pressed_color = Color(0.8352941, 0.64705884, 0.5529412, 1)
 theme_override_colors/font_hover_color = Color(1, 0.8862745, 0.77254903, 1)
 theme_override_colors/font_disabled_color = Color(0.5686275, 0.5019608, 0.5294118, 1)
 theme_override_fonts/font = ExtResource("2_i2qmc")
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_gwlrm")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_tak44")
 theme_override_styles/hover = SubResource("StyleBoxFlat_dasd5")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_f8gse")
-text = "s3"
-
+text = "●"
 [node name="Button4" type="Button" parent="PuzzleUI/AnswerCard/AnswerArea" unique_id=1131711948]
-custom_minimum_size = Vector2(50, 0)
+custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9411765, 0.84313726, 0.77254903, 1)
 theme_override_colors/font_pressed_color = Color(0.8352941, 0.64705884, 0.5529412, 1)
 theme_override_colors/font_hover_color = Color(1, 0.8862745, 0.77254903, 1)
 theme_override_colors/font_disabled_color = Color(0.5686275, 0.5019608, 0.5294118, 1)
 theme_override_fonts/font = ExtResource("2_i2qmc")
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_woyp5")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_c1aut")
 theme_override_styles/hover = SubResource("StyleBoxFlat_cm0jc")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_lnwag")
-text = "s4"
-
+text = "▲"
 [node name="Button5" type="Button" parent="PuzzleUI/AnswerCard/AnswerArea" unique_id=1635634626]
-custom_minimum_size = Vector2(50, 0)
+custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9411765, 0.84313726, 0.77254903, 1)
 theme_override_colors/font_pressed_color = Color(0.8352941, 0.64705884, 0.5529412, 1)
 theme_override_colors/font_hover_color = Color(1, 0.8862745, 0.77254903, 1)
 theme_override_colors/font_disabled_color = Color(0.5686275, 0.5019608, 0.5294118, 1)
 theme_override_fonts/font = ExtResource("2_i2qmc")
+theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_vdr03")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_x5lu0")
 theme_override_styles/hover = SubResource("StyleBoxFlat_54lvs")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_fre0k")
-text = "s5"
-
+text = "■"
 [node name="ResultLabel" type="Label" parent="PuzzleUI" unique_id=2087219779]
-layout_mode = 0
-offset_left = 555.0
-offset_top = 40.0
-offset_right = 631.0
-offset_bottom = 63.0
-scale = Vector2(1.3839802, 1.5588433)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -120.0
+offset_top = 18.0
+offset_right = 120.0
+offset_bottom = 54.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.9490196, 0.85882354, 0.78431374, 1)
 theme_override_fonts/font = ExtResource("2_i2qmc")
+theme_override_font_sizes/font_size = 26
 text = "CORRECT!"
+horizontal_alignment = 1
 
 [node name="PanelContainer" type="PanelContainer" parent="PuzzleUI" unique_id=2134575817]
 layout_mode = 1
-offset_right = 70.0
-offset_bottom = 54.0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 250.0
+offset_bottom = 98.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_g4v7s")
 
 [node name="MarginContainer" type="MarginContainer" parent="PuzzleUI/PanelContainer" unique_id=319336139]
@@ -426,15 +568,21 @@ theme_override_constants/margin_bottom = 10
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PuzzleUI/PanelContainer/MarginContainer" unique_id=2029766030]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="TimeLabel" type="Label" parent="PuzzleUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1764818264]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.9490196, 0.85882354, 0.78431374, 1)
 theme_override_fonts/font = ExtResource("2_i2qmc")
+theme_override_font_sizes/font_size = 16
 text = "Time: 4.2"
 
 [node name="TimerBar" type="ProgressBar" parent="PuzzleUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=617010598]
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_timer_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_timer_fill")
+show_percentage = false
 
 [node name="PuzzleTimer" type="Timer" parent="." unique_id=29257182]
 wait_time = 0.1
@@ -449,9 +597,65 @@ anchor_bottom = 1.0
 offset_top = -250.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_nn2lb")
 
-[node name="ColorRect" type="ColorRect" parent="PlayerPanel" unique_id=121677796]
+[node name="Platform" type="Control" parent="PlayerPanel" unique_id=121677796]
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
-color = Color(0.14901961, 0.050980393, 0.09803922, 1)
+mouse_filter = 2
+
+[node name="PlatformGradient" type="TextureRect" parent="PlayerPanel/Platform"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_player_platform")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Vignette" type="TextureRect" parent="PlayerPanel/Platform"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_player_vignette")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Inset" type="Panel" parent="PlayerPanel/Platform"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_player_inset")
+
+[node name="Decor" type="Control" parent="PlayerPanel/Platform"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_decor")
+
+[node name="ColorRect" type="ColorRect" parent="PlayerPanel" unique_id=121677797]
+visible = false
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.14901961, 0.050980393, 0.09803922, 0)

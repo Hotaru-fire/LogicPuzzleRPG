@@ -72,6 +72,7 @@ var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_next := 0
 var _stream_cache := {}
 var _last_scene_path := ""
+var _last_puzzle_correct_msec := -1000000
 
 
 func _ready() -> void:
@@ -134,9 +135,24 @@ func current_music() -> StringName:
 
 
 # ----------------------------------------------------------------- sfx
+## Two puzzles can complete on the same frame (e.g. an NPC trial plays its
+## own completion chime and then signals the host NPC, which plays one too).
+## Collapse those into a single sound instead of a double chime.
+const PUZZLE_COMPLETE_DEDUPE_MSEC := 300
+
+
+func play_puzzle_complete() -> void:
+	play_sfx(&"puzzle_correct")
+
+
 func play_sfx(id: StringName, volume_db := 0.0, pitch_jitter := 0.0) -> void:
 	if not SFX.has(id):
 		return
+	if id == &"puzzle_correct":
+		var now_msec := Time.get_ticks_msec()
+		if now_msec - _last_puzzle_correct_msec < PUZZLE_COMPLETE_DEDUPE_MSEC:
+			return
+		_last_puzzle_correct_msec = now_msec
 	var stream := _load_stream(SFX[id])
 	if stream == null:
 		return

@@ -27,6 +27,14 @@ var _following_player := false
 var _persistent_dialogue_layer: CanvasLayer
 var _scene_change_generation := 0
 var _follow_moving := false
+var _depth_in_front := true
+
+## Draw order baseline. The player sits at PLAYER_DEPTH_Z so the companion can
+## be placed one step behind or in front of him without ever dropping to the
+## world's z 0 (where walls and enemies would cover her).
+const PLAYER_DEPTH_Z := 4
+const DEPTH_TIE_BAND := 8.0
+const DEPTH_HYSTERESIS := 3.0
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 
@@ -97,6 +105,7 @@ func _physics_process(_delta: float) -> void:
 		player_nearby = global_position.distance_to(player.global_position) <= (
 			interaction_distance
 		)
+		_update_depth_order()
 		var follow_direction := player.global_position - global_position
 		if follow_direction.length() > follow_distance:
 			global_position = player.global_position + Vector2(-32.0, 0.0)
@@ -211,13 +220,49 @@ func sync_with_player(follower: Node2D) -> void:
 		return
 
 	player = follower
-	z_index = player.z_index + 1
 	velocity = Vector2.ZERO
 	dialogue_open = false
 	global_position = player.global_position + Vector2(-32.0, 0.0)
+	_update_depth_order()
 	_update_scene_visibility()
 	_following_player = true
 	face_toward(player.global_position)
+
+
+## Keeps the companion in the correct draw order relative to the player:
+## she renders behind him when she is clearly above him on screen and in
+## front of him otherwise. Both sit above the world (z >= 1), so the
+## companion can never disappear behind walls or enemies that share the
+## world's z 0. A hysteresis band prevents flicker when their feet lines
+## cross.
+func _update_depth_order() -> void:
+	if not is_companion or not is_instance_valid(player):
+		return
+	if not player.is_inside_tree():
+		return
+	if player.z_index < PLAYER_DEPTH_Z:
+		player.z_index = PLAYER_DEPTH_Z
+	var player_depth := player.z_index
+	var behind_threshold := player.global_position.y - DEPTH_TIE_BAND
+	if _depth_in_front:
+		if global_position.y < behind_threshold - DEPTH_HYSTERESIS:
+			_depth_in_front = false
+	else:
+		if global_position.y >= behind_threshold + DEPTH_HYSTERESIS:
+			_depth_in_front = true
+	z_index = player_depth + (1 if _depth_in_front else -1)
+
+
+## The Priestess levels faster than the hero so her support kit keeps up
+## with the dungeon's steep enemy scaling. Two Priestess levels per player
+## level, with a small head start.
+const LEVELS_PER_PLAYER_LEVEL := 2
+const LEVEL_HEAD_START := 1
+
+
+func get_level() -> int:
+	## The Priestess grows faster than the hero: two levels per player level.
+	return maxi(Session.level, 1) * LEVELS_PER_PLAYER_LEVEL + LEVEL_HEAD_START
 
 
 func _make_dialogue_persistent() -> void:
@@ -381,7 +426,9 @@ func open_dialogue() -> void:
 	var current_hp: int = PlayerData.current_hp
 	var maximum_hp: int = PlayerData.current_max_hp
 	if current_hp < maximum_hp:
-		var restored_hp: int = mini(heal_amount, maximum_hp - current_hp)
+		# Her blessing grows with her (fast-rising) level.
+		var scaled_heal := heal_amount + maxi(get_level() - 1, 0) * 5
+		var restored_hp: int = mini(scaled_heal, maximum_hp - current_hp)
 		if player.has_method("heal"):
 			player.call("heal", restored_hp)
 		else:

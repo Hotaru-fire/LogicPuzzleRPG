@@ -14,6 +14,9 @@
 [ext_resource type="PackedScene" uid="uid://bvp008q7k1e4" path="res://scenes/puzzles/poison_vial_puzzle.tscn" id="12_poison"]
 [ext_resource type="Script" uid="uid://d3wufxka8kesh" path="res://scripts/puzzles/puzzle_door.gd" id="13_door_script"]
 [ext_resource type="Texture2D" uid="uid://dy5enm8actueb" path="res://assets/main/sprites/dungeon_entrance.png" id="14_door_tex"]
+[ext_resource type="Script" path="res://scripts/dungeon/random_enemy_spawner.gd" id="15_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_test_dummy.tscn" id="16_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/orc.tscn" id="17_orc"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_r2eic")
@@ -1320,6 +1323,8 @@ position = Vector2(1071, 335)
 collision_layer = 0
 script = ExtResource("6_m5sv3")
 target_room_path = "res://scenes/maps/levels/Floor 2/rooms/room_f.tscn"
+required_puzzle_id = "f2_room_e_puzzle"
+locked_prompt = "Solve the Venom Cellar puzzle first."
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomFEntrance" unique_id=257851792]
 shape = SubResource("RectangleShape2D_vkhud")
@@ -1333,6 +1338,7 @@ offset_left = -70.0
 offset_top = -56.0
 offset_right = 70.0
 offset_bottom = -33.0
+theme_override_font_sizes/font_size = 12
 text = "Press F: Ember Forge"
 
 [node name="PoisonVialPuzzle" parent="." unique_id=284417829 instance=ExtResource("12_poison")]
@@ -1351,9 +1357,37 @@ visible = false
 shape = SubResource("RectangleShape2D_PuzzleDoor")
 
 [node name="DoorVisual" type="Sprite2D" parent="PuzzleDoor" unique_id=1325449291]
-position = Vector2(-22.993214, 0.5460443)
+position = Vector2(-4.9926357, -3.012461)
 rotation = -1.5734559
 scale = Vector2(1.0048527, 1)
-texture = ExtResource("14_door_tex")
+texture = ExtResource("2_r2eic")
 region_enabled = true
-region_rect = Rect2(494.10672, 29.719765, 98.44028, 84.86016)
+region_rect = Rect2(773.8363, 32.518814, 98.44028, 84.86016)
+region_filter_clip_enabled = true
+
+[node name="RandomEnemySpawner" type="Node2D" parent="."]
+script = ExtResource("15_spawner")
+enemy_scenes = Array[PackedScene]([ExtResource("16_dummy"), ExtResource("17_orc")])
+max_alive = 3
+total_to_spawn = 5
+spawn_interval = 6.0
+initial_delay = 4.0
+spawn_area_rect = Rect2(120, 160, 760, 440)
+puzzle_id = "f2_room_e_puzzle"
+
+[node name="SpawnPoints" type="Node2D" parent="RandomEnemySpawner"]
+
+[node name="SpawnPoint1" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+position = Vector2(648, 568)
+
+[node name="SpawnPoint2" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+position = Vector2(776, 312)
+
+[node name="SpawnPoint3" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+position = Vector2(312, 568)
+
+[node name="SpawnPoint4" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+position = Vector2(136, 264)
+
+[node name="SpawnPoint5" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+position = Vector2(408, 216)

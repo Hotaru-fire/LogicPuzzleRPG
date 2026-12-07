@@ -1,0 +1,64 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/idle/right/1.png" id="1_idle1"]
+[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/idle/right/2.png" id="2_idle2"]
+[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/1.png" id="3_cast1"]
+[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/2.png" id="4_cast2"]
+[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/3.png" id="5_cast3"]
+[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/4.png" id="6_cast4"]
+[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/5.png" id="7_cast5"]
+[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/6.png" id="8_cast6"]
+[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/7.png" id="9_cast7"]
+[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/hurt/up/1.png" id="10_hurt1"]
+[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/hurt/up/2.png" id="11_hurt2"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_idle1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_idle2")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_cast1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_cast2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_cast3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_cast4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_cast5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_cast6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_cast7")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_hurt1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_hurt2")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 6.0
+}]

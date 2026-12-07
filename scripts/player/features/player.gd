@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+const HEAL_FONT = preload("res://assets/fonts/Nunito/static/Nunito-Black.ttf")
+
 @export var speed := 200.0
 
 @onready var knight = $Knight
@@ -47,6 +49,8 @@ var honor := 0
 var max_honor := 6
 var honor_cooldown := 0.0
 var honor_max_timer := 0.0
+
+var _heal_spark_texture: GradientTexture2D = null
 
 # SKILL COOLDOWNS
 var skill_1_cooldown := 0.0
@@ -256,7 +260,7 @@ func heal(amount: int) -> void:
 	hp = mini(hp, max_hp)
 
 	flash_green()
-	AudioManager.play_sfx(&"heal")
+	_play_heal_effect(amount)
 	print("Player HP: ", hp, "/", max_hp)
 	_persist_health()
 
@@ -272,6 +276,138 @@ func flash_green() -> void:
 
 	if is_instance_valid(knight):
 		knight.modulate = Color.WHITE
+
+
+func _play_heal_effect(amount: int) -> void:
+	if not is_inside_tree():
+		return
+
+	var center: Vector2 = (
+		knight.global_position if is_instance_valid(knight) else global_position
+	)
+	AudioManager.play_sfx(&"heal")
+	var glow := Sprite2D.new()
+	glow.texture = _get_heal_spark_texture()
+	glow.process_mode = Node.PROCESS_MODE_ALWAYS
+	glow.z_index = 30
+	glow.modulate = Color(0.55, 1.0, 0.62, 0.85)
+	var glow_material := CanvasItemMaterial.new()
+	glow_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	glow.material = glow_material
+	add_child(glow)
+	glow.global_position = center
+	glow.scale = Vector2(1.5, 1.5)
+	var glow_tween := glow.create_tween().set_parallel(true)
+	glow_tween.tween_property(
+		glow, "scale", Vector2(7.0, 7.0), 0.5
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	glow_tween.tween_property(glow, "modulate:a", 0.0, 0.5)
+	glow_tween.finished.connect(glow.queue_free)
+
+	var ring := Line2D.new()
+	ring.width = 4.0
+	ring.default_color = Color(0.55, 1.0, 0.6)
+	ring.closed = true
+	ring.points = _make_heal_ring_points(20.0, 40)
+	ring.process_mode = Node.PROCESS_MODE_ALWAYS
+	ring.z_index = 29
+	var ring_material := CanvasItemMaterial.new()
+	ring_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	ring.material = ring_material
+	add_child(ring)
+	ring.global_position = center
+	var ring_tween := ring.create_tween().set_parallel(true)
+	ring_tween.tween_property(
+		ring, "scale", Vector2(4.5, 4.5), 0.55
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	ring_tween.tween_property(ring, "modulate:a", 0.0, 0.55)
+	ring_tween.finished.connect(ring.queue_free)
+
+	_spawn_heal_sparks(center)
+	_spawn_heal_popup(amount, center)
+
+
+func _spawn_heal_sparks(center: Vector2) -> void:
+	var sparks := CPUParticles2D.new()
+	sparks.amount = 30
+	sparks.lifetime = 0.9
+	sparks.one_shot = true
+	sparks.explosiveness = 0.55
+	sparks.direction = Vector2.UP
+	sparks.spread = 55.0
+	sparks.gravity = Vector2(0.0, -80.0)
+	sparks.initial_velocity_min = 40.0
+	sparks.initial_velocity_max = 150.0
+	sparks.scale_amount_min = 0.2
+	sparks.scale_amount_max = 0.65
+	sparks.color = Color(0.6, 1.0, 0.65)
+	sparks.texture = _get_heal_spark_texture()
+	sparks.process_mode = Node.PROCESS_MODE_ALWAYS
+	sparks.z_index = 30
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	sparks.material = material
+	add_child(sparks)
+	sparks.global_position = center
+	sparks.emitting = true
+
+	await get_tree().create_timer(sparks.lifetime + 0.2).timeout
+	if is_instance_valid(sparks):
+		sparks.queue_free()
+
+
+func _spawn_heal_popup(amount: int, center: Vector2) -> void:
+	var popup := Label.new()
+	popup.text = "+%d" % amount
+	popup.add_theme_font_override("font", HEAL_FONT)
+	# Outside of combat the heal number is kept small so it does not cover
+	# the dungeon around the player.
+	popup.add_theme_font_size_override("font_size", 20)
+	popup.add_theme_color_override("font_color", Color(0.65, 1.0, 0.7))
+	popup.add_theme_color_override("font_outline_color", Color(0.03, 0.18, 0.08))
+	popup.add_theme_constant_override("outline_size", 4)
+	popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	popup.process_mode = Node.PROCESS_MODE_ALWAYS
+	popup.z_index = 31
+	add_child(popup)
+	popup.global_position = center + Vector2(-30.0, -90.0)
+
+	var start_position := popup.global_position
+	var tween := popup.create_tween().set_parallel(true)
+	tween.tween_property(
+		popup, "global_position",
+		start_position + Vector2(0.0, -90.0),
+		0.9
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(popup, "modulate:a", 0.0, 0.9).set_delay(0.3)
+	tween.tween_property(
+		popup, "scale", Vector2(1.25, 1.25), 0.12
+	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.finished.connect(popup.queue_free)
+
+
+func _make_heal_ring_points(radius: float, count: int) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for index in range(count):
+		var angle := TAU * float(index) / float(count)
+		points.append(Vector2(cos(angle), sin(angle)) * radius)
+	return points
+
+
+func _get_heal_spark_texture() -> GradientTexture2D:
+	if _heal_spark_texture == null:
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
+		gradient.set_color(1, Color(0.25, 0.9, 0.4, 0.0))
+		gradient.add_point(0.35, Color(0.7, 1.0, 0.75, 0.9))
+		_heal_spark_texture = GradientTexture2D.new()
+		_heal_spark_texture.gradient = gradient
+		_heal_spark_texture.width = 64
+		_heal_spark_texture.height = 64
+		_heal_spark_texture.fill = GradientTexture2D.FILL_RADIAL
+		_heal_spark_texture.fill_from = Vector2(0.5, 0.5)
+		_heal_spark_texture.fill_to = Vector2(1.0, 0.5)
+	return _heal_spark_texture
 
 
 func gain_honor() -> void:

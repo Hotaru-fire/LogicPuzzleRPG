@@ -1,31 +1,51 @@
 extends Node
 
 signal stats_changed
+## Emitted whenever the dungeon difficulty level changes (room cleared).
+signal dungeon_level_changed(new_level: int)
 
-const EXP_BASE_REQUIREMENT := 100
-const EXP_REQUIREMENT_PER_LEVEL := 50
+## Level-up curve: deliberately slow so the player stays well below the
+## level of dungeon enemies, which grow 2 levels per dungeon level.
+## Level N costs EXP_BASE_REQUIREMENT + EXP_REQUIREMENT_PER_LEVEL * (N - 1)
+## + EXP_REQUIREMENT_QUADRATIC * (N - 1)^2.
+const EXP_BASE_REQUIREMENT := 150
+const EXP_REQUIREMENT_PER_LEVEL := 100
+const EXP_REQUIREMENT_QUADRATIC := 20
 const MAX_SAVED_INT := 9223372036854775807
 const MAX_COUNTER := 4294967295
 const MAX_SIGNED_COUNTER := 2147483647
-const MAX_DUNGEON_LEVEL := 20
+const MAX_DUNGEON_LEVEL := 10
+## Every dungeon-level increase adds two levels to enemies/bosses.
+const ENEMY_LEVELS_PER_DUNGEON_LEVEL := 2
+const MAX_ENEMY_LEVEL := (
+	1 + (MAX_DUNGEON_LEVEL - 1) * ENEMY_LEVELS_PER_DUNGEON_LEVEL
+)
 const DUNGEON_STAT_INCREASE_PER_LEVEL := 0.1
+## cleared_spawns key prefixes for room/floor clear tracking.
+const ROOM_CLEARED_PREFIX := "room_cleared:"
+const FLOOR_CLEARED_PREFIX := "floor_cleared:"
 const PLAYER_MAX_HP_PER_LEVEL := 20
 const PLAYER_ATTACK_PER_LEVEL := 5
 const PLAYER_DEFENSE_PER_LEVEL := 2
 
-# Balance rewards here; level N requires 100 + 50 * (N - 1) EXP.
-const NORMAL_MOB_EXP := 25
-const NORMAL_MOB_GOLD := 8
+# Balance rewards here; level N requires 150 + 100 * (N - 1) + 20 * (N - 1)^2 EXP.
+const NORMAL_MOB_EXP := 20
+const NORMAL_MOB_GOLD := 6
 const NORMAL_MOB_SCORE := 10
-const DUNGEON_ENEMY_EXP := 40
-const DUNGEON_ENEMY_GOLD := 12
-const DUNGEON_ENEMY_SCORE := 20
-const BOSS_EXP := 250
-const BOSS_GOLD := 100
-const BOSS_SCORE := 100
+const DUNGEON_ENEMY_EXP := 35
+const DUNGEON_ENEMY_GOLD := 10
+const DUNGEON_ENEMY_SCORE := 15
+const BOSS_EXP := 150
+## Bosses are worth twice the normal boss EXP.
+const BOSS_EXP_MULTIPLIER := 2
+const BOSS_GOLD := 80
+const BOSS_SCORE := 120
 const PUZZLE_CLEAR_SCORE := 50
 const PUZZLE_SCORE_REFERENCE_SECONDS := 10.0
 const PUZZLE_SCORE_PER_SECOND := 5.0
+# Puzzle state entries live in cleared_spawns so they persist through the
+# existing save/load payload without needing a new database column.
+const PUZZLE_STATE_PREFIX := "puzzle_state:"
 # Puzzle score is 50 + 5 * max(10 - clear_seconds, 0), rounded down.
 const DEATH_SCREEN_SCENE := preload("res://scenes/main/death_screen.tscn")
 
@@ -436,9 +456,14 @@ func _add_unsaved_playtime(elapsed_msec: int) -> void:
 
 func exp_required_for_next_level(current_level: int = -1) -> int:
 	var checked_level := level if current_level < 1 else current_level
-	return EXP_BASE_REQUIREMENT + (
-		mini(checked_level - 1, MAX_COUNTER) * EXP_REQUIREMENT_PER_LEVEL
+	# Cap the step so the squared term can never overflow a 64-bit int.
+	var step := clampi(checked_level - 1, 0, 1000000)
+	var requirement := (
+		EXP_BASE_REQUIREMENT
+		+ step * EXP_REQUIREMENT_PER_LEVEL
+		+ step * step * EXP_REQUIREMENT_QUADRATIC
 	)
+	return mini(requirement, MAX_SAVED_INT)
 
 
 func award_exp(amount: int) -> int:
@@ -463,7 +488,15 @@ func award_exp(amount: int) -> int:
 		print("LEVEL UP! Current level: ", level)
 
 	if levels_gained > 0 and is_logged_in():
-		if not GameAPI.save_progress():
+		var battle_active := BattleData.battle_overlay_active
+		var battle_manager := get_node_or_null("/root/BattleManager")
+		if battle_manager != null and bool(battle_manager.get("is_battle_active")):
+			battle_active = true
+		var current_scene := get_tree().current_scene
+		if current_scene != null and str(current_scene.scene_file_path).contains("/battle/"):
+			battle_active = true
+		# During battle, map state is restored/saved by the battle flow.
+		if not battle_active and not GameAPI.save_progress():
 			push_error("Could not start saving player stats after leveling up.")
 
 	stats_changed.emit()
@@ -538,10 +571,123 @@ func record_cleared_spawn(spawn_id: String) -> bool:
 	return true
 
 
+## Stores lightweight puzzle state (for example crate positions) inside the
+## existing cleared_spawns list so it is saved and loaded with the player data.
+func set_puzzle_state(puzzle_id: String, state: Dictionary) -> void:
+	if puzzle_id.is_empty():
+		return
+
+	var prefix := PUZZLE_STATE_PREFIX + puzzle_id + ":"
+	for index in range(cleared_spawns.size() - 1, -1, -1):
+		if cleared_spawns[index].begins_with(prefix):
+			cleared_spawns.remove_at(index)
+
+	if state.is_empty():
+		return
+
+	var entry := prefix + JSON.stringify(state)
+	if entry.length() > 255:
+		push_error("Puzzle state for '%s' is too large to save." % puzzle_id)
+		return
+	cleared_spawns.append(entry)
+
+
+func get_puzzle_state(puzzle_id: String) -> Dictionary:
+	if puzzle_id.is_empty():
+		return {}
+
+	var prefix := PUZZLE_STATE_PREFIX + puzzle_id + ":"
+	for entry in cleared_spawns:
+		if not entry.begins_with(prefix):
+			continue
+		var parsed: Variant = JSON.parse_string(entry.substr(prefix.length()))
+		if parsed is Dictionary:
+			return parsed
+		push_error("Puzzle state for '%s' could not be parsed." % puzzle_id)
+	return {}
+
+
 func scale_dungeon_stat(base_value: int, target_level: int, minimum: int = 0) -> int:
 	var safe_level := clampi(target_level, 1, MAX_DUNGEON_LEVEL)
 	var multiplier := 1.0 + DUNGEON_STAT_INCREASE_PER_LEVEL * float(safe_level - 1)
 	return maxi(ceili(float(base_value) * multiplier), minimum)
+
+
+## Enemies gain ENEMY_LEVELS_PER_DUNGEON_LEVEL levels for every dungeon
+## level: dungeon level 1 -> enemy level 1, 2 -> 3, 3 -> 5, 4 -> 7, ...
+## Pass a dungeon level, or omit it to use the current shared level.
+func get_enemy_level(for_dungeon_level: int = -1) -> int:
+	var source_level := dungeon_level if for_dungeon_level < 0 else for_dungeon_level
+	var safe_level := clampi(source_level, 1, MAX_DUNGEON_LEVEL)
+	return clampi(
+		1 + (safe_level - 1) * ENEMY_LEVELS_PER_DUNGEON_LEVEL,
+		1,
+		MAX_ENEMY_LEVEL
+	)
+
+
+## Scales an enemy/boss stat from its base value using the enemy level
+## derived from [param target_dungeon_level] (the shared level when omitted).
+func scale_enemy_stat(
+	base_value: int,
+	target_dungeon_level: int = -1,
+	minimum: int = 0
+) -> int:
+	var enemy_level := get_enemy_level(target_dungeon_level)
+	var multiplier := 1.0 + DUNGEON_STAT_INCREASE_PER_LEVEL * float(enemy_level - 1)
+	return maxi(roundi(float(base_value) * multiplier), minimum)
+
+
+## Raises (or lowers) the shared dungeon difficulty level by [amount]. The
+## level is global: it starts at 1 on floor 1 and CONTINUES across
+## floors/rooms; it is never reset when changing floors. Clamped to
+## [1, MAX_DUNGEON_LEVEL]. Returns the new level. Emits
+## dungeon_level_changed only when the value actually changes.
+func add_dungeon_level(amount: int = 1) -> int:
+	return set_dungeon_level(dungeon_level + amount)
+
+
+## Sets the shared dungeon difficulty level directly, clamped to
+## [1, MAX_DUNGEON_LEVEL]. Same continuation rule as add_dungeon_level():
+## the level carries across floors and is never reset by a floor change.
+## Returns the new level. Emits dungeon_level_changed only on a real change.
+func set_dungeon_level(new_level: int) -> int:
+	var clamped := clampi(new_level, 1, MAX_DUNGEON_LEVEL)
+	if clamped == dungeon_level:
+		return dungeon_level
+	dungeon_level = clamped
+	dungeon_level_changed.emit(dungeon_level)
+	stats_changed.emit()
+	print("Dungeon level now ", dungeon_level, " / ", MAX_DUNGEON_LEVEL)
+	return dungeon_level
+
+
+## Records a room as cleared exactly once. Returns true on first clear.
+func record_cleared_room(room_id: String) -> bool:
+	if room_id.is_empty():
+		push_error("Cannot record a cleared room with an empty room_id.")
+		return false
+	return record_cleared_spawn(ROOM_CLEARED_PREFIX + room_id)
+
+
+func is_room_cleared(room_id: String) -> bool:
+	return not room_id.is_empty() and cleared_spawns.has(
+		ROOM_CLEARED_PREFIX + room_id
+	)
+
+
+## Records a floor as fully cleared exactly once. Returns true on first clear.
+func record_cleared_floor(floor_id: String) -> bool:
+	if floor_id.is_empty():
+		push_error("Cannot record a cleared floor with an empty floor_id.")
+		return false
+	return record_cleared_spawn(FLOOR_CLEARED_PREFIX + floor_id)
+
+
+func is_floor_cleared(floor_id: String) -> bool:
+	return not floor_id.is_empty() and cleared_spawns.has(
+		FLOOR_CLEARED_PREFIX + floor_id
+	)
 
 
 func record_dungeon_enemy_kill(
@@ -566,11 +712,18 @@ func record_boss_kill(
 	score_reward: int = BOSS_SCORE
 ) -> void:
 	bosses_killed = mini(bosses_killed + 1, MAX_SIGNED_COUNTER)
-	award_exp(exp_reward)
+	award_exp(exp_reward * BOSS_EXP_MULTIPLIER)
 	award_gold(gold_reward)
 	award_score(score_reward)
 	stats_changed.emit()
-	print("Bosses defeated: ", bosses_killed, " | score: ", score)
+	print(
+		"Bosses defeated: ",
+		bosses_killed,
+		" | boss EXP x",
+		BOSS_EXP_MULTIPLIER,
+		" | score: ",
+		score
+	)
 
 
 func record_puzzle_clear(elapsed_seconds: float) -> bool:
@@ -660,6 +813,19 @@ func load_analytics(data: Dictionary) -> void:
 				if not cleared_spawns.has(value):
 					cleared_spawns.append(value)
 
+	# One-time migration: an earlier build granted +1 dungeon level for
+	# clearing a floor itself (floor_1 on trial completion, floor_2 on the
+	# boss kill) on top of the last room's +1. That pushed the end of
+	# Floor 1 to level 5. Floor 1's last level is 4 and Floor 2 continues
+	# from 4, so undo each such spurious bonus exactly once and drop its
+	# marker (the marker is gone from the next save, so this never applies
+	# twice). Saves from before that build have no markers and are untouched.
+	for floor_id in ["floor_1", "floor_2"]:
+		var spurious_bonus: String = FLOOR_CLEARED_PREFIX + floor_id
+		if cleared_spawns.has(spurious_bonus):
+			cleared_spawns.erase(spurious_bonus)
+			dungeon_level = clampi(dungeon_level - 1, 1, MAX_DUNGEON_LEVEL)
+
 	for trial_id in [&"room_a", &"room_b", &"room_c"]:
 		if cleared_spawns.has("floor1_trial_" + str(trial_id)):
 			floor1_trials_completed.append(trial_id)
@@ -711,4 +877,20 @@ func reset_game_progress() -> void:
 	checkpoint_data.clear()
 	checkpoint_user_id = -1
 	_last_displayed_playtime_seconds = -1
+	_reset_runtime_state_for_new_game()
 	stats_changed.emit()
+
+
+func _reset_runtime_state_for_new_game() -> void:
+	if is_instance_valid(BattleData):
+		BattleData.reset_runtime_state()
+
+	var enemy_spawn_script := load("res://scripts/combat/Enemy_spawn.gd")
+	if enemy_spawn_script != null:
+		enemy_spawn_script.defeated_spawns.clear()
+		enemy_spawn_script.defeated_spawns_user_id = -1
+
+	var tutorial_manager_script := load("res://scripts/NPC/Priestess/tutorial_manager.gd")
+	if tutorial_manager_script != null:
+		tutorial_manager_script.tutorial_completed = false
+		tutorial_manager_script._completed_user_id = -1

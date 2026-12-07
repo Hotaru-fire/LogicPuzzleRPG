@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://cua1t2cc48yrm" path="res://assets/map tileset/dungeon/candleA_03.png" id="9_nn4un"]
 [ext_resource type="Texture2D" uid="uid://cm1nsp1tei873" path="res://assets/map tileset/dungeon/candleA_04.png" id="10_hap4f"]
 [ext_resource type="Script" uid="uid://di75xhsdwt82i" path="res://scripts/dungeon/room_zone.gd" id="11_hme6k"]
+[ext_resource type="PackedScene" uid="uid://bq7m3yav2n8k5" path="res://scenes/enemies/antichristos.tscn" id="12_anti"]
+[ext_resource type="Script" uid="uid://cqmbpmsuvpr2w" path="res://scripts/dungeon/room_door.gd" id="13_door"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_xixar")
@@ -1217,6 +1219,9 @@ animations = [{
 "speed": 8.0
 }]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_room_h_door"]
+size = Vector2(60, 80)
+
 [node name="RoomG" type="Node2D" unique_id=330286651]
 y_sort_enabled = true
 
@@ -1243,14 +1248,8 @@ position = Vector2(552, 552)
 
 [node name="EnemySpawnPoints" type="Node2D" parent="." unique_id=1062257283]
 
-[node name="EnemySpawnPoint1" type="Marker2D" parent="EnemySpawnPoints" unique_id=601883841]
-position = Vector2(328, 296)
-
 [node name="EnemySpawnPoint2" type="Marker2D" parent="EnemySpawnPoints" unique_id=941559078]
 position = Vector2(536, 136)
-
-[node name="EnemySpawnPoint3" type="Marker2D" parent="EnemySpawnPoints" unique_id=468008359]
-position = Vector2(1032, 424)
 
 [node name="EnemySpawnPoint4" type="Marker2D" parent="EnemySpawnPoints" unique_id=1029914822]
 position = Vector2(248, 568)
@@ -1261,7 +1260,7 @@ position = Vector2(824, 376)
 [node name="BossSpawnPoints" type="Node2D" parent="." unique_id=1888998865]
 
 [node name="BossSpawnPoint" type="Marker2D" parent="BossSpawnPoints" unique_id=774630860]
-position = Vector2(328, 296)
+position = Vector2(928, 423)
 
 [node name="Candle1" type="AnimatedSprite2D" parent="." unique_id=179175105]
 position = Vector2(248, 488)
@@ -1304,3 +1303,33 @@ map_title = "Gilded Vault"
 map_subtitle = "Wealth draws guardians. Take it if you dare."
 music_id = &"vault"
 accent_color = Color(1, 0.85, 0.4, 1)
+
+[node name="Antichristos" parent="." unique_id=1716522857 instance=ExtResource("12_anti")]
+position = Vector2(928, 420)
+
+[node name="RoomHEntrance" type="Area2D" parent="." unique_id=1695983182]
+position = Vector2(1032, 424)
+collision_layer = 0
+script = ExtResource("13_door")
+target_room_path = "res://scenes/maps/levels/Floor 2/rooms/room_h.tscn"
+required_puzzle_id = "f2_antichristos_defeated"
+locked_prompt = "The guardian bars the way. Defeat Antichristos first."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomHEntrance" unique_id=975698125]
+shape = SubResource("RectangleShape2D_room_h_door")
+
+[node name="DoorMarker" type="Polygon2D" parent="RoomHEntrance" unique_id=1194201058]
+color = Color(0.75, 0.45, 1, 0.35)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="RoomHEntrance" unique_id=2103873841]
+offset_left = -120.0
+offset_top = -56.0
+offset_right = 120.0
+offset_bottom = -33.0
+theme_override_font_sizes/font_size = 12
+text = "Press F: Sanctum of the Stolen Princess"
+horizontal_alignment = 1
+
+[node name="SanctumReturn" type="Marker2D" parent="." unique_id=1297341818]
+position = Vector2(1032, 448)

@@ -292,12 +292,24 @@ func _spawn_enemy_at(pos: Vector2) -> void:
 	# Mark as random spawn; must NOT be recorded in cleared_spawns.
 	enemy.set_meta("random_spawn", true)
 	enemy.set_meta("spawn_id", "")
+	# Random spawns inside dungeon rooms must count toward the player's
+	# dungeon enemies defeated save data.
+	if get_tree().get_first_node_in_group("dungeon_manager") != null:
+		enemy.set_meta("counts_as_dungeon_enemy", true)
 	if _room != null:
 		enemy.position = _room.to_local(pos)
 		_room.add_child(enemy)
 	else:
 		enemy.global_position = pos
 		add_child(enemy)
+
+	# Scale randomly spawned enemies to the current dungeon level.
+	# Level is shared and CONTINUES from floor 1; never resets per floor/room.
+	var manager := get_tree().get_first_node_in_group("dungeon_manager")
+	if manager != null and manager.has_method("apply_dungeon_level_to"):
+		manager.call("apply_dungeon_level_to", enemy)
+	elif enemy.has_method("set_dungeon_level"):
+		enemy.call("set_dungeon_level", Session.dungeon_level)
 
 	_spawned_total += 1
 	_alive.append(enemy)

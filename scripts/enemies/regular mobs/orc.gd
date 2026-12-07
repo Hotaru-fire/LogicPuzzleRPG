@@ -1,13 +1,13 @@
 extends CharacterBody2D
 
-@export var hp := 20
+@export var hp := 90
 
 @export var speed := 50.0
 @export var return_speed := 70.0
-@export var damage := 10
-@export var exp_reward := 25
-@export var gold_reward := 8
-@export var score_reward := 10
+@export var damage := 18
+@export var exp_reward := 35
+@export var gold_reward := 10
+@export var score_reward := 15
 @export var attack_cooldown := 1.0
 @export var attack_range := 45.0
 
@@ -42,8 +42,8 @@ func set_dungeon_level(level: int) -> void:
 		_base_hp = hp
 	if _base_damage < 0:
 		_base_damage = damage
-	hp = Session.scale_dungeon_stat(_base_hp, level, 1)
-	damage = Session.scale_dungeon_stat(_base_damage, level)
+	hp = Session.scale_enemy_stat(_base_hp, level, 1)
+	damage = Session.scale_enemy_stat(_base_damage, level)
 
 
 func _ready():
@@ -197,6 +197,7 @@ func start_battle():
 	BattleData.boss_battle_position = Vector2.ZERO
 	BattleData.enemy_is_dungeon = (
 		get_tree().get_first_node_in_group("dungeon_manager") != null
+		or bool(get_meta("counts_as_dungeon_enemy", false))
 	)
 	BattleData.returning_from_battle = BattleData.enemy_is_dungeon
 	if BattleData.enemy_is_dungeon:
@@ -211,7 +212,7 @@ func start_battle():
 	BattleData.enemy = self
 	BattleData.set_meta("enemy_spawn_id", get_meta("spawn_id", ""))
 	BattleData.enemy_name = name
-	BattleData.enemy_level = dungeon_level
+	BattleData.enemy_level = Session.get_enemy_level(dungeon_level)
 	BattleData.enemy_hp = hp
 	BattleData.enemy_damage = damage
 	BattleData.enemy_exp_reward = exp_reward

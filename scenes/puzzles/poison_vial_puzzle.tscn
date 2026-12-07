@@ -1,63 +1,84 @@
 [gd_scene format=3 uid="uid://bvp008q7k1e4"]
 
-[ext_resource type="Script" path="res://scripts/puzzles/poison_vial_puzzle.gd" id="1_poison"]
+[ext_resource type="Script" uid="uid://biquyh6q7icqa" path="res://scripts/puzzles/poison_vial_puzzle.gd" id="1_poison"]
 [ext_resource type="FontFile" uid="uid://cyxjm36ca8e7y" path="res://assets/fonts/Nunito/Nunito-VariableFont_wght.ttf" id="2_nunito"]
+[ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="3_nunito_black"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vial"]
 size = Vector2(44, 44)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_clue"]
-content_margin_left = 16.0
-content_margin_top = 10.0
-content_margin_right = 16.0
-content_margin_bottom = 10.0
-bg_color = Color(0.04, 0.09, 0.07, 0.9)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.025, 0.05, 0.04, 0.97)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.35, 0.9, 0.5, 0.9)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.65)
+shadow_size = 18
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.12, 0.2, 0.16, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.95, 0.6, 0.7)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_hover"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.75, 0.25, 0.25, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.7, 0.7, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_clue"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(0.03, 0.08, 0.06, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.9, 0.5, 0.55)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 4
+
 [node name="PoisonVialPuzzle" type="Node2D" unique_id=1957012345]
 script = ExtResource("1_poison")
 puzzle_id = "f2_room_e_puzzle"
-
-[node name="ClueBoard" type="PanelContainer" parent="." unique_id=1044578123]
-offset_left = -250.0
-offset_top = -210.0
-offset_right = 250.0
-offset_bottom = -40.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_clue")
-
-[node name="ClueLabel" type="Label" parent="ClueBoard" unique_id=1842991104]
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2_nunito")
-theme_override_font_sizes/font_size = 16
-text = "VENOM VIAL LOGIC
-- Green is not last.
-- Green is somewhere before Blue.
-- Blue is somewhere before Red.
-- Blue is not next to Yellow.
-- Yellow is immediately before Red."
-horizontal_alignment = 1
-
-[node name="FeedbackLabel" type="Label" parent="." unique_id=1377844609]
-offset_left = -250.0
-offset_top = 150.0
-offset_right = 250.0
-offset_bottom = 190.0
-theme_override_colors/font_color = Color(0.86, 1, 0.86, 1)
-theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.04, 1)
-theme_override_constants/outline_size = 5
-theme_override_fonts/font = ExtResource("2_nunito")
-theme_override_font_sizes/font_size = 17
-text = "Read the clues, then pull the vials in the safe order."
-horizontal_alignment = 1
-z_index = 10
 
 [node name="Vials" type="Node2D" parent="." unique_id=1210965478]
 
@@ -71,19 +92,6 @@ shape = SubResource("RectangleShape2D_vial")
 color = Color(0.25, 0.9, 0.4, 1)
 polygon = PackedVector2Array(0, -22, 14, -8, 14, 18, -14, 18, -14, -8)
 
-[node name="Label" type="Label" parent="Vials/Green" unique_id=1435507821]
-offset_left = -70.0
-offset_top = 28.0
-offset_right = 70.0
-offset_bottom = 52.0
-theme_override_fonts/font = ExtResource("2_nunito")
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.04, 1)
-theme_override_constants/outline_size = 4
-visible = false
-text = "Press F: Green"
-horizontal_alignment = 1
-
 [node name="Blue" type="Area2D" parent="Vials" unique_id=1829873124]
 position = Vector2(150, 90)
 
@@ -93,19 +101,6 @@ shape = SubResource("RectangleShape2D_vial")
 [node name="Visual" type="Polygon2D" parent="Vials/Blue" unique_id=1180192491]
 color = Color(0.25, 0.55, 1, 1)
 polygon = PackedVector2Array(0, -22, 14, -8, 14, 18, -14, 18, -14, -8)
-
-[node name="Label" type="Label" parent="Vials/Blue" unique_id=1807658122]
-offset_left = -70.0
-offset_top = 28.0
-offset_right = 70.0
-offset_bottom = 52.0
-theme_override_fonts/font = ExtResource("2_nunito")
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.04, 1)
-theme_override_constants/outline_size = 4
-visible = false
-text = "Press F: Blue"
-horizontal_alignment = 1
 
 [node name="Purple" type="Area2D" parent="Vials" unique_id=1245592813]
 position = Vector2(300, 90)
@@ -117,19 +112,6 @@ shape = SubResource("RectangleShape2D_vial")
 color = Color(0.65, 0.35, 0.95, 1)
 polygon = PackedVector2Array(0, -22, 14, -8, 14, 18, -14, 18, -14, -8)
 
-[node name="Label" type="Label" parent="Vials/Purple" unique_id=1039504226]
-offset_left = -70.0
-offset_top = 28.0
-offset_right = 70.0
-offset_bottom = 52.0
-theme_override_fonts/font = ExtResource("2_nunito")
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.04, 1)
-theme_override_constants/outline_size = 4
-visible = false
-text = "Press F: Purple"
-horizontal_alignment = 1
-
 [node name="Red" type="Area2D" parent="Vials" unique_id=1635724404]
 position = Vector2(-300, 90)
 
@@ -139,19 +121,6 @@ shape = SubResource("RectangleShape2D_vial")
 [node name="Visual" type="Polygon2D" parent="Vials/Red" unique_id=1988150242]
 color = Color(1, 0.3, 0.3, 1)
 polygon = PackedVector2Array(0, -22, 14, -8, 14, 18, -14, 18, -14, -8)
-
-[node name="Label" type="Label" parent="Vials/Red" unique_id=1907523480]
-offset_left = -70.0
-offset_top = 28.0
-offset_right = 70.0
-offset_bottom = 52.0
-theme_override_fonts/font = ExtResource("2_nunito")
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.04, 1)
-theme_override_constants/outline_size = 4
-visible = false
-text = "Press F: Red"
-horizontal_alignment = 1
 
 [node name="Yellow" type="Area2D" parent="Vials" unique_id=2048572391]
 position = Vector2(0, 90)
@@ -163,15 +132,118 @@ shape = SubResource("RectangleShape2D_vial")
 color = Color(0.95, 0.82, 0.2, 1)
 polygon = PackedVector2Array(0, -22, 14, -8, 14, 18, -14, 18, -14, -8)
 
-[node name="Label" type="Label" parent="Vials/Yellow" unique_id=1538462019]
-offset_left = -70.0
-offset_top = 28.0
-offset_right = 70.0
-offset_bottom = 52.0
-theme_override_fonts/font = ExtResource("2_nunito")
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.04, 1)
-theme_override_constants/outline_size = 4
+[node name="PuzzleLayer" type="CanvasLayer" parent="." unique_id=1310710042]
+layer = 50
 visible = false
-text = "Press F: Yellow"
+
+[node name="Backdrop" type="ColorRect" parent="PuzzleLayer" unique_id=1310710043]
+color = Color(0, 0, 0, 0.65)
+
+[node name="PuzzlePanel" type="Panel" parent="PuzzleLayer/Backdrop" unique_id=1310710045]
+layout_mode = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="PanelContent" type="VBoxContainer" parent="PuzzleLayer/Backdrop/PuzzlePanel" unique_id=1310710046]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 20.0
+offset_right = -22.0
+offset_bottom = -20.0
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="PuzzleLayer/Backdrop/PuzzlePanel/PanelContent" unique_id=1310710048]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="AccentBar" type="ColorRect" parent="PuzzleLayer/Backdrop/PuzzlePanel/PanelContent/Header" unique_id=1310710049]
+custom_minimum_size = Vector2(5, 34)
+layout_mode = 2
+size_flags_vertical = 3
+color = Color(0.4, 0.95, 0.55, 1)
+
+[node name="TitleLabel" type="Label" parent="PuzzleLayer/Backdrop/PuzzlePanel/PanelContent/Header" unique_id=1310710050]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.62, 1, 0.72, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.05, 0.03, 1)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_nunito_black")
+theme_override_font_sizes/font_size = 30
+text = "VENOM VIAL LOGIC"
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="PuzzleLayer/Backdrop/PuzzlePanel/PanelContent/Header" unique_id=1310710051]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+tooltip_text = "Close panel (Tab / K / X)"
+theme_override_colors/font_color = Color(0.9, 1, 0.92, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.8, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_nunito_black")
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_close")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_close_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_close_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_close")
+text = "X"
+
+[node name="SubtitleLabel" type="Label" parent="PuzzleLayer/Backdrop/PuzzlePanel/PanelContent" unique_id=1310710052]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.75, 0.88, 0.78, 1)
+theme_override_fonts/font = ExtResource("2_nunito")
+theme_override_font_sizes/font_size = 17
+text = "Deduce the safe order from the clues, then pull the vials. A wrong vial poisons you!"
 horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ClueBoard" type="PanelContainer" parent="PuzzleLayer/Backdrop/PuzzlePanel/PanelContent" unique_id=1044578123]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_clue")
+
+[node name="ClueLabel" type="Label" parent="PuzzleLayer/Backdrop/PuzzlePanel/PanelContent/ClueBoard" unique_id=1842991104]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.98, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_nunito")
+theme_override_font_sizes/font_size = 19
+text = "- Green is not last.
+- Green is somewhere before Blue.
+- Blue is somewhere before Red.
+- Blue is not next to Yellow.
+- Yellow is immediately before Red."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="FeedbackLabel" type="Label" parent="PuzzleLayer/Backdrop/PuzzlePanel/PanelContent" unique_id=1377844609]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 1, 0.92, 1)
+theme_override_colors/font_outline_color = Color(0.03, 0.06, 0.04, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("3_nunito_black")
+theme_override_font_sizes/font_size = 19
+text = "Read the clues, then pull the vials in the safe order."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="VialsRow" type="HBoxContainer" parent="PuzzleLayer/Backdrop/PuzzlePanel/PanelContent" unique_id=1310710047]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="FooterHint" type="Label" parent="PuzzleLayer/Backdrop/PuzzlePanel/PanelContent" unique_id=1310710053]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.78, 0.66, 1)
+theme_override_fonts/font = ExtResource("2_nunito")
+theme_override_font_sizes/font_size = 15
+text = "Click a vial, or press F beside it. Tab or K to toggle, X to close. Progress resets on a wrong vial."
+horizontal_alignment = 1
+autowrap_mode = 3

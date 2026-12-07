@@ -14,6 +14,9 @@
 [ext_resource type="PackedScene" path="res://scenes/puzzles/ember_mirror_puzzle.tscn" id="12_ember"]
 [ext_resource type="Script" uid="uid://d3wufxka8kesh" path="res://scripts/puzzles/puzzle_door.gd" id="13_door_script"]
 [ext_resource type="Texture2D" uid="uid://dy5enm8actueb" path="res://assets/main/sprites/dungeon_entrance.png" id="14_door_tex"]
+[ext_resource type="Script" uid="uid://bomggarxaocbt" path="res://scripts/dungeon/random_enemy_spawner.gd" id="15_spawner"]
+[ext_resource type="PackedScene" uid="uid://cpefs0p1mujsv" path="res://scenes/enemies/enemy_test_dummy.tscn" id="16_dummy"]
+[ext_resource type="PackedScene" uid="uid://b0ls7bwhooc4y" path="res://scenes/enemies/orc.tscn" id="17_orc"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_ufuyv")
@@ -1320,6 +1323,8 @@ position = Vector2(1083, 358)
 collision_layer = 0
 script = ExtResource("6_eilx2")
 target_room_path = "res://scenes/maps/levels/Floor 2/rooms/room_g.tscn"
+required_puzzle_id = "f2_room_f_puzzle"
+locked_prompt = "Solve the Ember Forge puzzle first."
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RoomGEntrance" unique_id=2105030612]
 shape = SubResource("RectangleShape2D_j2b8b")
@@ -1333,6 +1338,7 @@ offset_left = -70.0
 offset_top = -56.0
 offset_right = 70.0
 offset_bottom = -33.0
+theme_override_font_sizes/font_size = 12
 text = "Press F: Gilded Vault"
 
 [node name="EmberMirrorPuzzle" parent="." unique_id=284417831 instance=ExtResource("12_ember")]
@@ -1350,9 +1356,37 @@ visible = false
 shape = SubResource("RectangleShape2D_PuzzleDoor")
 
 [node name="DoorVisual" type="Sprite2D" parent="PuzzleDoor" unique_id=1325449292]
-position = Vector2(-22.993214, 0.5460443)
+position = Vector2(-5.960737, -16.014635)
 rotation = -1.5734559
 scale = Vector2(1.0048527, 1)
-texture = ExtResource("14_door_tex")
+texture = ExtResource("2_ufuyv")
 region_enabled = true
-region_rect = Rect2(494.10672, 29.719765, 98.44028, 84.86016)
+region_rect = Rect2(774.47766, 32.0523, 98.44028, 84.86016)
+region_filter_clip_enabled = true
+
+[node name="RandomEnemySpawner" type="Node2D" parent="." unique_id=292177916]
+script = ExtResource("15_spawner")
+enemy_scenes = Array[PackedScene]([ExtResource("16_dummy"), ExtResource("17_orc")])
+max_alive = 3
+total_to_spawn = 5
+spawn_interval = 6.0
+initial_delay = 4.0
+spawn_area_rect = Rect2(60, 120, 1080, 480)
+puzzle_id = "f2_room_f_puzzle"
+
+[node name="SpawnPoints" type="Node2D" parent="RandomEnemySpawner" unique_id=57687661]
+
+[node name="SpawnPoint1" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=1852329507]
+position = Vector2(600, 184)
+
+[node name="SpawnPoint2" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=189583177]
+position = Vector2(72, 552)
+
+[node name="SpawnPoint3" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=963139149]
+position = Vector2(776, 392)
+
+[node name="SpawnPoint4" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=797549230]
+position = Vector2(1080, 488)
+
+[node name="SpawnPoint5" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=2144133390]
+position = Vector2(376, 168)

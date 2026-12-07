@@ -1,11 +1,11 @@
 extends CharacterBody2D
 
-@export var hp := 20
+@export var hp := 60
 
 @export var speed := 50.0
-@export var damage := 10
-@export var exp_reward := 25
-@export var gold_reward := 8
+@export var damage := 12
+@export var exp_reward := 20
+@export var gold_reward := 6
 @export var score_reward := 10
 @export var attack_cooldown := 1.0
 @export var attack_range := 45.0
@@ -38,8 +38,8 @@ func set_dungeon_level(level: int) -> void:
 		_base_hp = hp
 	if _base_damage < 0:
 		_base_damage = damage
-	hp = Session.scale_dungeon_stat(_base_hp, level, 1)
-	damage = Session.scale_dungeon_stat(_base_damage, level)
+	hp = Session.scale_enemy_stat(_base_hp, level, 1)
+	damage = Session.scale_enemy_stat(_base_damage, level)
 
 
 func _physics_process(delta):
@@ -259,6 +259,7 @@ func start_battle():
 	BattleData.boss_battle_position = Vector2.ZERO
 	BattleData.enemy_is_dungeon = (
 		get_tree().get_first_node_in_group("dungeon_manager") != null
+		or bool(get_meta("counts_as_dungeon_enemy", false))
 	)
 	BattleData.returning_from_battle = BattleData.enemy_is_dungeon
 	if BattleData.enemy_is_dungeon:
@@ -272,7 +273,7 @@ func start_battle():
 	# Save this Goblin's information
 	BattleData.enemy = self
 	BattleData.enemy_name = name
-	BattleData.enemy_level = dungeon_level
+	BattleData.enemy_level = Session.get_enemy_level(dungeon_level)
 	BattleData.enemy_hp = hp
 	BattleData.enemy_damage = damage
 	BattleData.enemy_exp_reward = exp_reward

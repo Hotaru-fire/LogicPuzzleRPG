@@ -8,6 +8,17 @@ const PLAYER_SPAWN_GUARD = preload("res://scripts/dungeon/player_spawn_guard.gd"
 const DIALOGUE_BOX_SCENE = preload("res://scenes/dialogue/DialogueBox.tscn")
 const FIRST_FLOOR := "res://scenes/maps/levels/Floor 1/dungeon_1_floor.tscn"
 const BOSS_FLOOR := "res://scenes/maps/levels/Floor 2/dungeon_2_floor.tscn"
+const FLOOR2_DIR := "res://scenes/maps/levels/Floor 2/"
+## Dungeon level progression is ONE continuous level across floors:
+## it starts at 1 on Floor 1 and is never reset by a floor change.
+## Floor 1 has 3 trial rooms (A/B/C): 1 start, A -> 2, B -> 3, C -> 4
+## (FLOOR1_LAST_LEVEL). Entering Floor 2 grants the floor step (+1 -> 5),
+## defeating the Minotaur grants +1 (-> 6), then each Floor 2 room clear
+## grants +1: D -> 7, E -> 8, F -> 9, G -> 10. The shared level cap is
+## Session.MAX_DUNGEON_LEVEL (10).
+## Enemies and bosses gain 2 levels per dungeon level.
+const FLOOR1_LAST_LEVEL := 4
+const FLOOR2_FIRST_LEVEL := FLOOR1_LAST_LEVEL + 1
 const INTRO_WALK_SPEED := 80.0
 const PRIESTESS_APPROACH_SPEED := 40.0
 
@@ -33,7 +44,9 @@ var _loading_floor := false
 var _boss_intro_running := false
 
 @onready var floor_holder: Node2D = $"../CurrentFloor"
-@onready var dungeon_level_label: Label = $"../MinotaurTrialsLayer/DungeonLevelLabel"
+@onready var dungeon_level_label: Label = (
+	$"../MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer/DungeonLevelLabel"
+)
 @onready var trial_objective_panel: PanelContainer = get_parent().get_node_or_null(
 	"MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel"
 )
@@ -42,6 +55,8 @@ var _boss_intro_running := false
 func _ready() -> void:
 	print("DungeonManager is ready!")
 	add_to_group("dungeon_manager")
+	if not Session.dungeon_level_changed.is_connected(_on_dungeon_level_changed):
+		Session.dungeon_level_changed.connect(_on_dungeon_level_changed)
 	_update_dungeon_level_label()
 
 	var returning_from_battle := BattleData.returning_from_battle
@@ -85,8 +100,8 @@ func _ready() -> void:
 		print("Saved return position: ", BattleData.return_position)
 
 		# On a database load, player.gd restores PlayerData.saved_position.
-		# Only use BattleData.return_position when a battle supplied it.
-		if BattleData.return_position != Vector2.ZERO:
+		# Only use BattleData.return_position when actually returning from a battle.
+		if returning_from_battle and BattleData.return_position != Vector2.ZERO:
 			player.global_position = BattleData.return_position
 
 			print("Restored battle return position: ", player.global_position)
@@ -94,7 +109,8 @@ func _ready() -> void:
 		_sync_priestess_companion(player)
 		BattleData.return_scene = ""
 		BattleData.return_position = Vector2.ZERO
-		call_deferred("_save_dungeon_entry_checkpoint")
+		if returning_from_battle:
+			call_deferred("_autosave_area_entry")
 	else:
 		push_error("DungeonManager could not find the player!")
 
@@ -110,6 +126,30 @@ func _ready() -> void:
 		_spawn_room_encounters()
 
 
+func _ensure_floor_starting_level(path: String) -> void:
+	# Floor 2 starts one level above Floor 1's final level, and a completed
+	# Minotaur adds its own level on top. This is idempotent (it only raises
+	# the shared level), so it also upgrades old Floor 2 saves that still
+	# start at the carried Floor 1 level, without stacking on later loads.
+	if not path.begins_with(FLOOR2_DIR):
+		return
+	var minimum_level := FLOOR2_FIRST_LEVEL
+	if PlayerData.saved_boss_completed:
+		minimum_level += 1
+	if Session.dungeon_level >= minimum_level:
+		return
+	Session.set_dungeon_level(minimum_level)
+	_update_dungeon_level_label()
+	print(
+		"Floor 2 starts at dungeon level %d (+1 over Floor 1's %d%s)."
+		% [
+			minimum_level,
+			FLOOR1_LAST_LEVEL,
+			", +1 for the Minotaur" if PlayerData.saved_boss_completed else ""
+		]
+	)
+
+
 func load_floor(
 	path: String,
 	move_player := true,
@@ -119,6 +159,7 @@ func load_floor(
 		return
 
 	_loading_floor = true
+	_ensure_floor_starting_level(path)
 	var floor_scene := load(path) as PackedScene
 	if floor_scene == null:
 		push_error("Could not load dungeon room scene: " + path)
@@ -144,6 +185,7 @@ func load_floor(
 	boss_spawn_point = current_floor.get_node_or_null("BossSpawnPoints/BossSpawnPoint")
 	enemy_spawn_points = current_floor.get_node_or_null("EnemySpawnPoints")
 	_register_trial_npcs()
+	_register_room_puzzles()
 	_refresh_floor_gate()
 	_update_trial_objective()
 
@@ -189,6 +231,9 @@ func load_floor(
 		_spawn_room_encounters()
 		if _is_boss_floor() and minotaur_spawned:
 			_play_boss_intro()
+		# Autosave on every dungeon/room entry, not only on the first load.
+		if not BattleData.returning_from_battle:
+			call_deferred("_autosave_area_entry")
 
 
 func _sync_priestess_companion(player: Node2D) -> void:
@@ -261,24 +306,23 @@ func _spawn_room_encounters() -> void:
 			spawn_enemy(spawn_point)
 
 
-func _save_dungeon_entry_checkpoint() -> void:
+## Autosaves when the player enters a dungeon or a new room: writes the full
+## progress save and refreshes the respawn checkpoint used by the death screen.
+func _autosave_area_entry() -> void:
+	if not is_inside_tree():
+		return
+
+	if Session.is_logged_in():
+		if not GameAPI.save_progress():
+			push_error("Could not start the area-entry autosave.")
+
 	if not GameAPI.save_checkpoint():
 		if Session.is_logged_in():
-			push_error("Could not start saving the dungeon checkpoint.")
+			push_error("Could not start the area-entry checkpoint save.")
 		return
 
 	if not Session.is_logged_in():
-		print("Dungeon checkpoint cached for this offline session.")
-		return
-
-	var response: Array
-	while true:
-		response = await GameAPI.response_received
-		if str(response[2].get("action", "")) == "save_checkpoint":
-			break
-
-	if not bool(response[0]):
-		push_error("Dungeon checkpoint save failed: " + str(response[1]))
+		print("Area-entry checkpoint cached for this offline session.")
 
 
 func spawn_minotaur() -> void:
@@ -337,11 +381,23 @@ func _apply_dungeon_level(enemy: Node) -> void:
 		enemy.call("set_dungeon_level", Session.dungeon_level)
 
 
+## Applies the current (continuous, floor-1-carried) dungeon level to an enemy.
+func apply_dungeon_level_to(enemy: Node) -> void:
+	_apply_dungeon_level(enemy)
+
+
 func _update_dungeon_level_label() -> void:
 	dungeon_level_label.text = "Dungeon Level: %d / %d" % [
 		Session.dungeon_level,
 		Session.MAX_DUNGEON_LEVEL
 	]
+
+
+## Keeps the HUD footer current when the level changes outside this scene
+## (e.g. a boss battle raises it while the dungeon scene is in an overlay).
+func _on_dungeon_level_changed(_new_level: int) -> void:
+	if is_instance_valid(dungeon_level_label):
+		_update_dungeon_level_label()
 
 
 func _rescale_current_floor_enemies() -> void:
@@ -414,6 +470,8 @@ func _restore_room_enemies_from_battle() -> void:
 	BattleData.room_enemy_snapshot.clear()
 	BattleData.enemy_instance_id = 0
 	BattleData.enemy = null
+	# A room with no objective that ends up empty counts as cleared.
+	call_deferred("_evaluate_room_clear")
 
 
 func enemy_defeated(
@@ -440,10 +498,15 @@ func enemy_defeated(
 	if Session.is_logged_in() and not BattleData.battle_overlay_active:
 		GameAPI.save_progress()
 
+	# A room with no objective that ends up empty counts as cleared.
+	call_deferred("_evaluate_room_clear")
+
 
 func mark_enemy_removed_for_battle_win() -> void:
 	# Kill/rewards are handled by the battle scene; this only syncs room bookkeeping.
 	active_enemies = max(active_enemies - 1, 0)
+	# A room with no objective that ends up empty counts as cleared.
+	call_deferred("_evaluate_room_clear")
 
 
 func _register_trial_npcs() -> void:
@@ -477,13 +540,9 @@ func _on_trial_completed(trial_id: StringName) -> void:
 		return
 
 	Session.floor1_trials_completed.append(trial_id)
-	Session.dungeon_level = mini(
-		Session.dungeon_level + 1,
-		Session.MAX_DUNGEON_LEVEL
-	)
-	_update_dungeon_level_label()
-	_rescale_current_floor_enemies()
 	Session.record_cleared_spawn("floor1_trial_" + str(trial_id))
+	# Clearing a room raises boss + enemy levels; scaling CONTINUES.
+	_record_room_cleared(_room_key())
 	Session.award_gold(TRIAL_GOLD_REWARD)
 	print(
 		"Minotaur trials completed: ",
@@ -499,6 +558,18 @@ func _on_trial_completed(trial_id: StringName) -> void:
 	_update_trial_objective()
 	_refresh_floor_gate()
 	if _all_trials_completed():
+		# Floor 1's last dungeon level is 4: clearing the 3rd trial room
+		# above already granted it (1 start + 3 rooms). Pin it exactly so
+		# Floor 2 can start one level higher (5), and already-corrected/
+		# healed saves stay at 4 here.
+		Session.set_dungeon_level(FLOOR1_LAST_LEVEL)
+		_update_dungeon_level_label()
+		_rescale_current_floor_enemies()
+		print(
+			"Floor 1 complete: last dungeon level is %d; "
+			% FLOOR1_LAST_LEVEL
+			+ "Floor 2 will start at level %d." % FLOOR2_FIRST_LEVEL
+		)
 		spawn_minotaur()
 
 
@@ -507,6 +578,108 @@ func _all_trials_completed() -> bool:
 		if not Session.floor1_trials_completed.has(trial_id):
 			return false
 	return true
+
+
+## ============================================================
+## Dungeon level scaling: +1 level every time a room is cleared.
+## The shared Session.dungeon_level STARTS at 1 on floor 1 and
+## CONTINUES across floors/rooms; it is never reset when changing
+## floors. Floor 1's last level is 4 (see FLOOR1_LAST_LEVEL). Floor 2
+## starts at 5 (+1 on entry), defeating the Minotaur adds +1 (-> 6),
+## then each room clear adds +1: D -> 7, E -> 8, F -> 9, G -> 10.
+## The shared cap is Session.MAX_DUNGEON_LEVEL (10). Enemies and bosses
+## gain 2 levels for each dungeon level (Session.scale_enemy_stat /
+## Session.get_enemy_level).
+## ============================================================
+
+
+func _room_key() -> String:
+	if not is_instance_valid(current_floor):
+		return ""
+	return current_floor.scene_file_path
+
+
+func _increase_dungeon_level(reason: String) -> void:
+	var before := Session.dungeon_level
+	Session.add_dungeon_level(1)
+	_update_dungeon_level_label()
+	_rescale_current_floor_enemies()
+	print(
+		"Dungeon level %d -> %d (%s); boss + enemies re-scaled."
+		% [before, Session.dungeon_level, reason]
+	)
+	if Session.is_logged_in() and not GameAPI.save_progress():
+		push_error("Could not start saving progress after dungeon level increase.")
+
+
+## A room was newly cleared: raise level once, re-scale current room.
+func _record_room_cleared(room_key: String) -> bool:
+	if room_key.is_empty():
+		return false
+	if not Session.record_cleared_room(room_key):
+		return false
+	_increase_dungeon_level("room cleared: " + room_key)
+	return true
+
+
+## Floor-1 + Floor-2 room puzzles (PuzzleBase) count as clearing the room.
+func _register_room_puzzles() -> void:
+	if not is_instance_valid(current_floor):
+		return
+	for node in current_floor.find_children("*", "", true, false):
+		if not (node is PuzzleBase):
+			continue
+		if not node.has_signal("puzzle_solved"):
+			continue
+		var callback := Callable(self, "_on_room_puzzle_solved")
+		if not node.is_connected("puzzle_solved", callback):
+			# Deferred: let PuzzleBase finish recording its own solved state first.
+			node.connect("puzzle_solved", callback, CONNECT_DEFERRED)
+
+
+func _on_room_puzzle_solved(_puzzle_id: String, _clear_time: float) -> void:
+	_record_room_cleared(_room_key())
+
+
+## Rooms WITHOUT their own objective (no puzzle, no trial): clearing the
+## room = every enemy in it defeated. Used for e.g. Floor 2 room G.
+func _evaluate_room_clear() -> void:
+	if not is_instance_valid(current_floor):
+		return
+	var room_key := _room_key()
+	if room_key.is_empty():
+		return
+	# Only rooms (not floor hubs) can be "cleared" this way.
+	if not room_key.contains("/rooms/"):
+		return
+	if Session.is_room_cleared(room_key):
+		return
+	if _room_has_objective_node(current_floor):
+		return  # counted via its own trial/puzzle signal
+	if _room_has_live_enemies(current_floor):
+		return
+	_record_room_cleared(room_key)
+
+
+func _room_has_objective_node(room: Node) -> bool:
+	for node in room.find_children("*", "", true, false):
+		if node is PuzzleBase:
+			return true
+		if node.is_in_group("minotaur_trial"):
+			return true
+	return false
+
+
+func _room_has_live_enemies(room: Node) -> bool:
+	for node in room.find_children("*", "", true, false):
+		if not node.is_in_group("enemies"):
+			continue
+		if not is_instance_valid(node) or not node.is_inside_tree():
+			continue
+		if node.is_queued_for_deletion():
+			continue
+		return true
+	return false
 
 
 func _update_trial_objective() -> void:
@@ -713,4 +886,13 @@ func go_to_boss_floor() -> void:
 	if not ResourceLoader.exists(BOSS_FLOOR):
 		push_error("Boss floor scene not found: " + BOSS_FLOOR)
 		return
+	# Floor 2 continues the level Floor 1 ended on, plus one step for the
+	# new floor (4 -> 5). The Minotaur spawns at that level.
+	_ensure_floor_starting_level(BOSS_FLOOR)
+	print(
+		"Entering Floor 2 at dungeon level %d "
+		% Session.dungeon_level
+		+ "(Floor 1 ended at %d; Floor 2 starts one level higher)."
+		% FLOOR1_LAST_LEVEL
+	)
 	load_floor(BOSS_FLOOR)

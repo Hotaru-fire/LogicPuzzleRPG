@@ -21,7 +21,7 @@ func _ready() -> void:
 	await get_tree().create_timer(1.5).timeout
 	var mgr := get_tree().get_first_node_in_group("dungeon_manager")
 	print("manager: ", mgr != null)
-	for rid in ["room_d", "room_e", "room_f", "room_g"]:
+	for rid in ["room_d", "room_e", "room_f", "room_g", "room_h"]:
 		await mgr.load_floor("res://scenes/maps/levels/Floor 2/rooms/%s.tscn" % rid, true, ^"DungeonSpawn")
 		await get_tree().create_timer(0.8).timeout
 		var enemies := get_tree().get_nodes_in_group("enemies").size()

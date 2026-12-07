@@ -29,7 +29,7 @@ var puzzle_clear_recorded: bool = false
 
 var buttons: Array[Button] = []
 
-@onready var symbol_labels = $PuzzleUI/SequenceDisplay/SymbolLabels
+@onready var symbol_labels = $PuzzleUI/MainCard/VBox/SequencePanel/Center/SequenceDisplay/SymbolLabels
 
 @onready var button1 = $PuzzleUI/AnswerCard/AnswerArea/Button1
 @onready var button2 = $PuzzleUI/AnswerCard/AnswerArea/Button2
@@ -39,6 +39,7 @@ var buttons: Array[Button] = []
 
 @onready var answer_area = $PuzzleUI/AnswerCard/AnswerArea
 @onready var result_label = $PuzzleUI/ResultLabel
+@onready var answer_label: Label = $PuzzleUI/MainCard/VBox/AnswerLabel
 
 @onready var timer_bar = $PuzzleUI/PanelContainer/MarginContainer/VBoxContainer/TimerBar
 @onready var time_label = $PuzzleUI/PanelContainer/MarginContainer/VBoxContainer/TimeLabel
@@ -49,7 +50,9 @@ func _ready():
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$PuzzleUI.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$PlayerPanel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	$PlayerPanel/ColorRect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var panel_rect := $PlayerPanel.get_node_or_null("ColorRect")
+	if panel_rect:
+		panel_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	buttons = [button1, button2, button3, button4, button5]
 	setup_buttons()
@@ -79,12 +82,13 @@ func start_puzzle():
 	puzzle_elapsed_seconds = 0.0
 	puzzle_clear_recorded = false
 
-	# The old "memorize the symbols" display is no longer used.
-	symbol_labels.text = ""
-	symbol_labels.visible = false
+	# Show the player's chosen symbols in the sequence display area.
+	symbol_labels.text = "YOUR PICKS: -"
+	symbol_labels.visible = true
 
 	# Buttons are visible the whole time, but ignore input while lighting up.
 	answer_area.visible = true
+	answer_label.text = "WATCH THE SEQUENCE"
 	time_label.text = "Time: " + str(int(puzzle_time))
 	timer_bar.max_value = puzzle_time
 	timer_bar.value = puzzle_time
@@ -96,6 +100,7 @@ func start_puzzle():
 		return
 
 	result_label.text = "Your turn!"
+	_update_answer_label()
 	accepting_input = true
 	start_countdown()
 
@@ -124,6 +129,8 @@ func create_random_sequence():
 
 func play_sequence():
 	result_label.text = "Turn %d: Watch..." % turn_number
+	answer_label.text = "WATCH THE SEQUENCE"
+	symbol_labels.text = "WATCH..."
 
 	await get_tree().create_timer(START_DELAY).timeout
 
@@ -157,6 +164,20 @@ func setup_buttons():
 			buttons[i].pressed.connect(_on_button_pressed.bind(i))
 
 
+func _update_answer_label() -> void:
+	if player_answer.is_empty():
+		answer_label.text = "YOUR PICKS: -"
+		symbol_labels.text = "YOUR PICKS: -"
+		return
+
+	var picked_symbols: Array[String] = []
+	for index in player_answer:
+		picked_symbols.append(symbols[index])
+	var picks_text := "YOUR PICKS: " + " ".join(picked_symbols)
+	answer_label.text = picks_text
+	symbol_labels.text = picks_text
+
+
 func _on_button_pressed(index: int):
 	if not puzzle_active or not accepting_input:
 		return
@@ -166,6 +187,7 @@ func _on_button_pressed(index: int):
 
 	player_answer.append(index)
 	print("Player selected: ", symbols[index])
+	_update_answer_label()
 
 	# Quick flash so the player sees their click register.
 	light_button(index, 0.2)
@@ -197,6 +219,7 @@ func puzzle_solved():
 	print("PUZZLE ANSWER TIME: ", puzzle_elapsed_seconds, " seconds")
 
 	result_label.text = "SUCCESS!"
+	AudioManager.play_puzzle_complete()
 	disable_buttons()
 
 	# Record analytics only once per successful puzzle.

@@ -1230,7 +1230,7 @@ offset_bottom = 108.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.78, 0.81, 0.85, 1)
 theme_override_font_sizes/font_size = 18
-text = "Your journey begins with a single choice."
+text = "Rescue the Princess from the demon Nick Bielzabub."
 horizontal_alignment = 1
 vertical_alignment = 1
 

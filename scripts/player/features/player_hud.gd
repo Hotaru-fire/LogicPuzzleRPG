@@ -1,9 +1,9 @@
-extends Control
+﻿extends Control
 
 @export var player_path: NodePath
 
-@onready var hp_label: Label = $MarginContainer/VBoxContainer/HPLabel
-@onready var hp_bar: ProgressBar = $MarginContainer/VBoxContainer/HPBar
+@onready var hp_label: Label = $MarginContainer/HUDPanel/VBoxContainer/TitleRow/HPLabel
+@onready var hp_bar: ProgressBar = $MarginContainer/HUDPanel/VBoxContainer/HPBar
 
 
 func _ready() -> void:
@@ -28,7 +28,7 @@ func update_hp() -> void:
 	# Warn the player when health is low.
 	var low := PlayerData.current_hp <= PlayerData.current_max_hp * 0.25
 	hp_bar.modulate = Color(1.0, 0.55, 0.55) if low else Color.WHITE
-	hp_label.text = "HP: %d / %d" % [
+	hp_label.text = "%d / %d" % [
 		PlayerData.current_hp,
 		PlayerData.current_max_hp
 	]

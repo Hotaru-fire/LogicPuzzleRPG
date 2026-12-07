@@ -194,6 +194,8 @@ func _finish_test(success: bool, message: String) -> void:
 	_result_label.text = message
 	_result_label.modulate = COLOR_SUCCESS if success else COLOR_FAILURE
 	_instruction_label.text = "Healing..." if success else "No healing this time."
+	if success:
+		AudioManager.play_puzzle_complete()
 
 	await get_tree().create_timer(RESULT_DELAY).timeout
 

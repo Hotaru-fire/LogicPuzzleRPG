@@ -44,6 +44,7 @@ func complete_puzzle() -> void:
 	if solved:
 		return
 	solved = true
+	AudioManager.play_puzzle_complete()
 
 	var clear_time: float = maxf(
 		(Time.get_ticks_msec() - _start_msec) / 1000.0,

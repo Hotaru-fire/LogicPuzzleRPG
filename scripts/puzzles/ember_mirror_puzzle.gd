@@ -196,7 +196,6 @@ func _calculate_beam() -> void:
 	_set_beam_lit(lit)
 
 	if lit and not solved:
-		AudioManager.play_sfx(&"puzzle_correct")
 		_update_status("The crystal is lit! The forge gate opens.", STATUS_LIT)
 		complete_puzzle()
 	elif not solved:
