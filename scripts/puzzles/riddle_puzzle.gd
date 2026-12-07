@@ -141,7 +141,7 @@ func _show_symbols(symbols: Array) -> void:
 			letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			letter.add_theme_font_override(
 				"font",
-				preload("res://assets/fonts/Nunito/static/Nunito-Black.ttf")
+				preload("res://assets/fonts/upheaval/upheavtt.ttf")
 			)
 			letter.add_theme_font_size_override("font_size", 34)
 			letter.add_theme_color_override("font_color", Color(0.12, 0.12, 0.12))

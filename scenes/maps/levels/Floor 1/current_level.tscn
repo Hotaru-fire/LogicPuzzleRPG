@@ -4,9 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://cpefs0p1mujsv" path="res://scenes/enemies/enemy_test_dummy.tscn" id="2_y172s"]
 [ext_resource type="PackedScene" uid="uid://btk4gwjs1k35f" path="res://scenes/player/player.tscn" id="3_6mdau"]
 [ext_resource type="PackedScene" uid="uid://bxvtryatcs7nw" path="res://scenes/player/canvas_layer.tscn" id="4_wsu5j"]
-[ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="5_e1p1w"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="5_e1p1w"]
 [ext_resource type="PackedScene" uid="uid://dl585sv2hink7" path="res://scenes/NPC/Priestess.tscn" id="5_t04vq"]
-[ext_resource type="FontFile" uid="uid://cyxjm36ca8e7y" path="res://assets/fonts/Nunito/Nunito-VariableFont_wght.ttf" id="6_r6lkc"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="6_r6lkc"]
 [ext_resource type="PackedScene" uid="uid://d2vqebc8wg7vg" path="res://scenes/dialogue/DialogueBox.tscn" id="8_r6lkc"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4v7s"]

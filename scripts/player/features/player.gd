@@ -1,6 +1,8 @@
 extends CharacterBody2D
 
-const HEAL_FONT = preload("res://assets/fonts/Nunito/static/Nunito-Black.ttf")
+const HEAL_FONT = preload("res://assets/fonts/upheaval/upheavtt.ttf")
+const GRASS_FOOTSTEP = preload("res://assets/SFx/grass walking.mp3")
+const DUNGEON_FOOTSTEP = preload("res://assets/SFx/dungeon walking v2.mp3")
 
 @export var speed := 200.0
 
@@ -11,11 +13,13 @@ var last_direction := Vector2.DOWN
 var is_attacking := false
 var restoring_battle_position := false
 var can_move := true
+var _camera_bounds_key := ""
 
 # FOOTSTEPS
 @onready var footstep_sound = $FootstepSound
 
 var footstep_timer := 0.0
+var _footstep_zone := ""
 @export var footstep_interval := 0.35
 
 # CHARACTER STATS
@@ -113,11 +117,14 @@ func _ready() -> void:
 		mana = max_mana
 
 	update_attack_area()
+	_update_footstep_stream()
 
 
 func _physics_process(delta: float) -> void:
 	if death_processed:
 		return
+
+	_sync_camera_limits()
 
 	if not can_move:
 		velocity = Vector2.ZERO
@@ -141,6 +148,7 @@ func _physics_process(delta: float) -> void:
 		footstep_timer -= delta
 
 		if footstep_timer <= 0:
+			_update_footstep_stream()
 			footstep_sound.play()
 			footstep_timer = footstep_interval
 	else:
@@ -229,6 +237,88 @@ func take_damage(amount: int) -> void:
 		die()
 	else:
 		_persist_health()
+
+
+func _update_footstep_stream() -> void:
+	var zone := "dungeon" if _is_in_dungeon() else "grass"
+	if zone == _footstep_zone:
+		return
+	_footstep_zone = zone
+	footstep_sound.stream = (
+		DUNGEON_FOOTSTEP if zone == "dungeon" else GRASS_FOOTSTEP
+	)
+
+
+## Dungeon = any floor scene or room under scenes/maps/levels. The overworld
+## (world.tscn) and everything else count as outside.
+func _is_in_dungeon() -> bool:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return false
+	return str(scene.scene_file_path).begins_with("res://scenes/maps/levels/")
+
+
+## Keeps the camera inside the current level's tile bounds so the empty
+## space around the map is never visible. Recomputes only when the scene
+## or the loaded dungeon floor changes.
+func _sync_camera_limits() -> void:
+	var camera := get_node_or_null("Camera2D") as Camera2D
+	if camera == null:
+		return
+
+	var scene := get_tree().current_scene
+	var floor_node: Node = null
+	var manager := get_tree().get_first_node_in_group("dungeon_manager")
+	if manager != null:
+		floor_node = manager.get("current_floor") as Node
+	var key := "%s|%s" % [
+		str(scene.get_instance_id()) if scene != null else "0",
+		str(floor_node.get_instance_id()) if floor_node != null else "0",
+	]
+	if key == _camera_bounds_key:
+		return
+
+	var bounds := _get_level_bounds()
+	if bounds.size.x <= 0.0 or bounds.size.y <= 0.0:
+		return  # Tilemaps not ready yet; try again next frame.
+
+	_camera_bounds_key = key
+	camera.limit_left = int(floor(bounds.position.x))
+	camera.limit_top = int(floor(bounds.position.y))
+	camera.limit_right = int(ceil(bounds.end.x))
+	camera.limit_bottom = int(ceil(bounds.end.y))
+
+
+## Union of every used TileMapLayer cell in the current level, in world
+## coordinates.
+func _get_level_bounds() -> Rect2:
+	var bounds := Rect2()
+	var found := false
+	var stack: Array[Node] = []
+	var scene := get_tree().current_scene
+	if scene != null:
+		stack.append(scene)
+
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is TileMapLayer:
+			var layer := node as TileMapLayer
+			var used := layer.get_used_rect()
+			if used.size.x > 0 and used.size.y > 0 and layer.tile_set != null:
+				var tile_size := Vector2(layer.tile_set.tile_size)
+				var local_rect := Rect2(
+					Vector2(used.position) * tile_size,
+					Vector2(used.size) * tile_size
+				)
+				var world_rect := Rect2(
+					layer.to_global(local_rect.position), Vector2.ZERO
+				).expand(layer.to_global(local_rect.end))
+				bounds = world_rect if not found else bounds.merge(world_rect)
+				found = true
+		for child in node.get_children():
+			stack.append(child)
+
+	return bounds if found else Rect2()
 
 
 func _shake_camera(strength: float, duration: float) -> void:

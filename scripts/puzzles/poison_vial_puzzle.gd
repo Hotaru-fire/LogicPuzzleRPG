@@ -485,7 +485,7 @@ func _build_screen_vials() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_override(
-			"font", preload("res://assets/fonts/Nunito/static/Nunito-Black.ttf")
+			"font", preload("res://assets/fonts/upheaval/upheavtt.ttf")
 		)
 		button.add_theme_font_size_override("font_size", 20)
 		button.pressed.connect(_on_screen_vial_pressed.bind(vial_name))

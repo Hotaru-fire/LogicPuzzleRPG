@@ -2,7 +2,7 @@ extends RefCounted
 ## Shows a short "location name" banner when the player enters a map.
 ## Built entirely in code so any scene can call MapBanner.show_banner(...).
 
-const BANNER_FONT := preload("res://assets/fonts/Nunito/static/Nunito-Black.ttf")
+const BANNER_FONT := preload("res://assets/fonts/upheaval/upheavtt.ttf")
 
 
 static func show_banner(owner_node: Node, title: String, subtitle := "", accent := Color(0.91, 0.78, 0.45)) -> void:

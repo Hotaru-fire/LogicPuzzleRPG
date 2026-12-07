@@ -50,7 +50,7 @@ const PUZZLE_SPEED_BONUS_MULTIPLIER := 1.75
 
 # Visual identity for the Ultimate: gold energy, screen flashes, and sparks.
 const ULTIMATE_COLOR := Color(1.0, 0.82, 0.28)
-const ULTIMATE_FONT = preload("res://assets/fonts/Nunito/static/Nunito-Black.ttf")
+const ULTIMATE_FONT = preload("res://assets/fonts/upheaval/upheavtt.ttf")
 
 # true = enemy dashes to the player, false = enemy fires a projectile
 const ENEMY_IS_MELEE := {
@@ -315,7 +315,11 @@ var _priestess_lifesteal_accum := 0.0
 var _priestess_line_bags: Dictionary = {}
 var _priestess_last_lines: Dictionary = {}
 var _priestess_bubble_tween: Tween
+var _tutorial_subtitle_tween: Tween
 var _priestess_ui_hidden := false
+var _tutorial_battle := false
+var _tutorial_dodge_taught := false
+var _tutorial_attack_pulse: Tween
 var _priestess_cooldowns: Dictionary = {
 	"mend": 0,
 	"aegis": 0,
@@ -382,6 +386,7 @@ var _spark_texture: GradientTexture2D = null
 @onready var speech_bubble: Control = $CanvasLayer/SpeechBubble
 @onready var speech_label: Label = $CanvasLayer/SpeechBubble/SpeechLabel
 @onready var priestess_ui: Control = $CanvasLayer/PriestessUI
+@onready var _tutorial_subtitle: Label = $CanvasLayer/TutorialSubtitle
 @onready var _priestess_name_label: Label = \
 	$CanvasLayer/PriestessUI/VBox/HeaderRow/HeaderInfo/PriestessNameLabel
 @onready var _priestess_speech_label: Label = \
@@ -492,6 +497,7 @@ func _ready() -> void:
 	)
 	update_turn_ui()
 	_setup_priestess_assist()
+	_setup_battle_tutorial()
 
 	if _is_antichristos():
 		_setup_antichristos_battle_aura()
@@ -1101,6 +1107,12 @@ func _on_attack_button_pressed() -> void:
 	current_puzzle.turn_number = puzzle_turn
 	$CanvasLayer.add_child(current_puzzle)
 	current_puzzle.puzzle_finished.connect(_on_puzzle_finished)
+	if _tutorial_battle:
+		_stop_attack_pulse()
+		_show_tutorial_subtitle(
+			"Watch the tiles light up, then repeat the pattern in the same order.",
+			8.0
+		)
 
 
 func _on_heal_button_pressed() -> void:
@@ -1792,6 +1804,18 @@ func _on_puzzle_finished(success: bool) -> void:
 	player_turn = false
 	update_turn_ui()
 
+	if _tutorial_battle:
+		if success:
+			_show_tutorial_subtitle(
+				"Well struck! Now the enemy attacks - dodge with W, A, S, D.",
+				5.0
+			)
+		else:
+			_show_tutorial_subtitle(
+				"The pattern slipped away, but no harm done. Try again next turn.",
+				4.0
+			)
+
 	$BattleTimer.start()
 	await $BattleTimer.timeout
 	if not battle_ended:
@@ -1947,6 +1971,12 @@ func start_dodge_phase() -> void:
 	turn_label.text = "DODGE THE SIGIL!" if _is_antichristos() else "DODGE!"
 	dodge_popup.visible = true
 
+	if _tutorial_battle and not _tutorial_dodge_taught:
+		_tutorial_dodge_taught = true
+		_show_tutorial_subtitle(
+			"Here it comes! Move with W, A, S, D to dodge the attack.", 5.0
+		)
+
 	match enemy_type:
 		"goblin":
 			dodge_battle.start_goblin_dodge()
@@ -1995,6 +2025,12 @@ func _finish_enemy_turn() -> void:
 	update_turn_ui()
 	_priestess_on_player_turn_started()
 	_beelzebub_end_rage_turn()
+
+	if _tutorial_battle:
+		_show_tutorial_subtitle(
+			"Your turn again. Press ATTACK and repeat the pattern.", 6.0
+		)
+		_pulse_attack_button()
 
 
 ## The magic cup attack: the player gets one guess. A correct guess wounds
@@ -2727,6 +2763,76 @@ func _setup_priestess_assist() -> void:
 	_update_priestess_abilities()
 	_update_priestess_status()
 	call_deferred("_priestess_on_player_turn_started")
+
+
+## The first battle (the tutorial orc) is a guided lesson: the Priestess
+## walks the player through attacking, solving the pattern and dodging.
+func _setup_battle_tutorial() -> void:
+	_tutorial_battle = (
+		BattleData.has_meta("enemy_spawn_id")
+		and str(BattleData.get_meta("enemy_spawn_id")) == "tutorial_orc"
+	)
+	if not _tutorial_battle:
+		return
+
+	# Her skills panel stays hidden during the lesson; guidance is shown
+	# as a floating subtitle instead.
+	if is_instance_valid(_priestess_hint_label):
+		_priestess_hint_label.visible = false
+	if is_instance_valid(dodge_battle):
+		dodge_battle.tutorial_mode = true
+
+	call_deferred(
+		"_show_tutorial_subtitle",
+		"Your first battle, hero. It is your turn - press ATTACK to strike.",
+		8.0
+	)
+	_pulse_attack_button()
+
+
+## Floating subtitle used for tutorial guidance (instead of the Priestess
+## skills panel). Fades out after [param duration] seconds.
+func _show_tutorial_subtitle(text: String, duration := 4.0) -> void:
+	if not is_instance_valid(_tutorial_subtitle) or text.is_empty():
+		return
+
+	_tutorial_subtitle.text = text
+	_tutorial_subtitle.visible = true
+	_tutorial_subtitle.modulate.a = 1.0
+
+	if _tutorial_subtitle_tween and _tutorial_subtitle_tween.is_valid():
+		_tutorial_subtitle_tween.kill()
+	_tutorial_subtitle_tween = create_tween()
+	_tutorial_subtitle_tween.tween_interval(duration)
+	_tutorial_subtitle_tween.tween_property(
+		_tutorial_subtitle, "modulate:a", 0.0, 0.4
+	)
+	_tutorial_subtitle_tween.tween_callback(
+		func() -> void: _tutorial_subtitle.visible = false
+	)
+
+
+## Pulses the ATTACK button so the player's eye is drawn to it.
+func _pulse_attack_button() -> void:
+	if not is_instance_valid(attack_button):
+		return
+	if _tutorial_attack_pulse and _tutorial_attack_pulse.is_valid():
+		_tutorial_attack_pulse.kill()
+	attack_button.modulate = Color.WHITE
+	_tutorial_attack_pulse = create_tween().set_loops()
+	_tutorial_attack_pulse.tween_property(
+		attack_button, "modulate", Color(1.0, 0.9, 0.45), 0.6
+	)
+	_tutorial_attack_pulse.tween_property(
+		attack_button, "modulate", Color.WHITE, 0.6
+	)
+
+
+func _stop_attack_pulse() -> void:
+	if _tutorial_attack_pulse and _tutorial_attack_pulse.is_valid():
+		_tutorial_attack_pulse.kill()
+	if is_instance_valid(attack_button):
+		attack_button.modulate = Color.WHITE
 
 
 ## Shows / hides the Priestess skills panel during battle. Bound to the

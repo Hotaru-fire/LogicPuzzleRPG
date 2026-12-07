@@ -5,6 +5,8 @@ const SettingsDialog := preload("res://scripts/ui/settings_dialog.gd")
 const CARD_BACKGROUND := Color(0.035, 0.055, 0.09, 0.96)
 const CARD_BORDER := Color(0.30, 0.38, 0.49, 1.0)
 const CARD_SELECTED_BORDER := Color(0.79, 0.65, 0.39, 1.0)
+const CARD_HOVER_BACKGROUND := Color(0.075, 0.105, 0.165, 0.98)
+const CARD_HOVER_BORDER := Color(0.93, 0.86, 0.68, 1.0)
 
 @onready var menu_buttons = $MenuButtons
 @onready var play_panel = $PlayPanel
@@ -14,6 +16,9 @@ const CARD_SELECTED_BORDER := Color(0.79, 0.65, 0.39, 1.0)
 @onready var knight_card: PanelContainer = $PlayPanel/Avatars/KnightCard
 @onready var mage_card: PanelContainer = $PlayPanel/Avatars/MageCard
 @onready var archer_card: PanelContainer = $PlayPanel/Avatars/ArcherCard
+@onready var knight_button: Button = $PlayPanel/Avatars/KnightCard/KnightButton
+@onready var mage_button: Button = $PlayPanel/Avatars/MageCard/MageButton
+@onready var archer_button: Button = $PlayPanel/Avatars/ArcherCard/ArcherButton
 @onready var knight_sprite: AnimatedSprite2D = $PlayPanel/Avatars/KnightCard/KnightButton/KnightPortrait/PortraitArea/KnightSprite
 @onready var mage_sprite: AnimatedSprite2D = $PlayPanel/Avatars/MageCard/MageButton/Mage/PortraitArea/MageSprite
 @onready var archer_sprite: AnimatedSprite2D = $PlayPanel/Avatars/ArcherCard/ArcherButton/Archer/PortraitArea/ArcherSprite
@@ -25,6 +30,7 @@ const CARD_SELECTED_BORDER := Color(0.79, 0.65, 0.39, 1.0)
 @onready var cancel_button: Button = $ConfirmationPanel/VBoxContainer/ButtonContainer/CancelButton
 
 var selected_character: int = 0
+var hovered_character: int = 0
 
 var waiting_for_new_game_flow: bool = false
 var confirmation_received: bool = false
@@ -50,6 +56,7 @@ func _ready() -> void:
 	confirmation_panel.hide()
 	warning_label.hide()
 	_refresh_character_selection()
+	_connect_card_hover_signals()
 
 	if not continue_button.pressed.is_connected(_on_delete_save_confirmation_confirmed):
 		continue_button.pressed.connect(_on_delete_save_confirmation_confirmed)
@@ -183,23 +190,62 @@ func _open_character_selection() -> void:
 # --------------------------------------------------
 
 func _refresh_character_selection() -> void:
-	_set_card_style(knight_card, selected_character == 1)
-	_set_card_style(mage_card, selected_character == 2)
-	_set_card_style(archer_card, selected_character == 4)
+	_set_card_style(knight_card, selected_character == 1, hovered_character == 1)
+	_set_card_style(mage_card, selected_character == 2, hovered_character == 2)
+	_set_card_style(archer_card, selected_character == 4, hovered_character == 4)
 
-	_set_portrait_animation(knight_sprite, selected_character == 1)
-	_set_portrait_animation(mage_sprite, selected_character == 2)
-	_set_portrait_animation(archer_sprite, selected_character == 4)
+	_set_portrait_animation(
+		knight_sprite, selected_character == 1 or hovered_character == 1
+	)
+	_set_portrait_animation(
+		mage_sprite, selected_character == 2 or hovered_character == 2
+	)
+	_set_portrait_animation(
+		archer_sprite, selected_character == 4 or hovered_character == 4
+	)
 
 
-func _set_card_style(card: PanelContainer, selected: bool) -> void:
+func _connect_card_hover_signals() -> void:
+	knight_button.mouse_entered.connect(_on_card_hovered.bind(1))
+	knight_button.mouse_exited.connect(_on_card_hover_ended.bind(1))
+	mage_button.mouse_entered.connect(_on_card_hovered.bind(2))
+	mage_button.mouse_exited.connect(_on_card_hover_ended.bind(2))
+	archer_button.mouse_entered.connect(_on_card_hovered.bind(4))
+	archer_button.mouse_exited.connect(_on_card_hover_ended.bind(4))
+
+
+func _on_card_hovered(character_id: int) -> void:
+	if hovered_character == character_id:
+		return
+	hovered_character = character_id
+	_refresh_character_selection()
+
+
+func _on_card_hover_ended(character_id: int) -> void:
+	if hovered_character != character_id:
+		return
+	hovered_character = 0
+	_refresh_character_selection()
+
+
+func _set_card_style(
+	card: PanelContainer, selected: bool, hovered: bool = false
+) -> void:
 	var style := StyleBoxFlat.new()
-	style.bg_color = CARD_BACKGROUND
-	style.border_width_left = 3 if selected else 2
-	style.border_width_top = 3 if selected else 2
-	style.border_width_right = 3 if selected else 2
-	style.border_width_bottom = 3 if selected else 2
-	style.border_color = CARD_SELECTED_BORDER if selected else CARD_BORDER
+	var highlighted := selected or hovered
+	style.bg_color = (
+		CARD_HOVER_BACKGROUND if hovered and not selected else CARD_BACKGROUND
+	)
+	style.border_width_left = 3 if highlighted else 2
+	style.border_width_top = 3 if highlighted else 2
+	style.border_width_right = 3 if highlighted else 2
+	style.border_width_bottom = 3 if highlighted else 2
+	if selected:
+		style.border_color = CARD_SELECTED_BORDER
+	elif hovered:
+		style.border_color = CARD_HOVER_BORDER
+	else:
+		style.border_color = CARD_BORDER
 	style.corner_radius_top_left = 14
 	style.corner_radius_top_right = 14
 	style.corner_radius_bottom_right = 14

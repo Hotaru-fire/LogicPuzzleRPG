@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://ct2n26v43tb65" path="res://scripts/combat/dodge_battle.gd" id="1_k5oij"]
 [ext_resource type="Script" uid="uid://5licyugdgs7t" path="res://scripts/combat/dodge_player.gd" id="2_f6jn0"]
 [ext_resource type="Texture2D" uid="uid://bhjy4wynhye6j" path="res://assets/ui/Pixel RPG Health Bars - Classic Hearts/Hearts/Heart-Full.png" id="2_tqplk"]
-[ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="4_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="4_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ulmbm"]
 content_margin_top = 3.0

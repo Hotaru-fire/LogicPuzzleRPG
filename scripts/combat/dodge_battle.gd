@@ -6,6 +6,9 @@ signal player_hit
 var attacks := []
 var antichristos_rage := 0
 var beelzebub_rage := 0
+## When true (first tutorial battle), only the slowest and sparsest
+## patterns run so the player can learn to dodge without pressure.
+var tutorial_mode := false
 
 @export var dodge_duration := 5.0
 
@@ -428,6 +431,18 @@ func start_orc_dodge():
 	update_boss_timer()
 
 	while dodge_timer > 0:
+		if tutorial_mode:
+			# Tutorial: only the two most readable patterns, with long
+			# pauses between them.
+			await pattern_orc_slam()
+			if dodge_timer > 0:
+				await get_tree().create_timer(1.6).timeout
+			if dodge_timer > 0:
+				await pattern_orc_wall_gap()
+			if dodge_timer > 0:
+				await get_tree().create_timer(1.6).timeout
+			continue
+
 		var pattern = randi_range(1, 4)
 
 		match pattern:
@@ -450,21 +465,32 @@ func start_orc_dodge():
 # The last slam adds flankers so you can't just step sideways.
 # SLAM: slower drops on the heart's position, no flankers.
 func pattern_orc_slam():
-	for i in 3:
+	var drops := 1 if tutorial_mode else 3
+	for i in drops:
 		var x: float = $BattleBox/Player.position.x
-		spawn_attack(Vector2(x, 30), Vector2.DOWN, 250.0)
-		await get_tree().create_timer(0.9).timeout
+		spawn_attack(
+			Vector2(x, 30),
+			Vector2.DOWN,
+			170.0 if tutorial_mode else 250.0
+		)
+		await get_tree().create_timer(1.3 if tutorial_mode else 0.9).timeout
 
 
 # WALL: slow wall with a wider gap (3 rows instead of 2).
 func pattern_orc_wall_gap():
 	var gap := randi_range(0, 5)
+	var gap_width := 3 if tutorial_mode else 2
+	var row_step := 2 if tutorial_mode else 1
 
-	for i in 8:
-		if i >= gap and i <= gap + 2:
+	for i in range(0, 8, row_step):
+		if i >= gap and i <= gap + gap_width:
 			continue
 
-		spawn_attack(Vector2(820, 30 + i * 30), Vector2.LEFT, 120.0)
+		spawn_attack(
+			Vector2(820, 30 + i * 30),
+			Vector2.LEFT,
+			100.0 if tutorial_mode else 120.0
+		)
 
 	await get_tree().create_timer(1.5).timeout
 
