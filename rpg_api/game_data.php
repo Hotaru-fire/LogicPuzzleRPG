@@ -1,6 +1,8 @@
 <?php
 header("Content-Type: application/json; charset=UTF-8");
 
+require __DIR__ . "/save_helpers.php";
+
 function respond($success, $message, $extra = []) {
     echo json_encode(array_merge([
         "success" => $success,
@@ -176,16 +178,7 @@ try {
 
     // CHECK SAVE
     if ($action === "check_save") {
-        $stmt = $pdo->prepare(
-            "SELECT user_id
-             FROM player_saves
-             WHERE user_id = ?
-             LIMIT 1"
-        );
-
-        $stmt->execute([$user_id]);
-
-        $has_save = ($stmt->fetch() !== false);
+        $has_save = get_save_id($pdo, $user_id) !== null;
 
         respond(
             true,
@@ -196,6 +189,7 @@ try {
         );
     }
 
+    // LEADERBOARD (score still lives in player_saves)
     if ($action === "get_leaderboard") {
         $count_stmt = $pdo->query("SELECT COUNT(*) FROM users");
         $total_players = (int)$count_stmt->fetchColumn();
@@ -282,28 +276,22 @@ try {
     }
 
     if ($action === "record_death") {
-        $exists = $pdo->prepare(
-            "SELECT user_id
-             FROM player_saves
-             WHERE user_id = ?
-             LIMIT 1"
-        );
-        $exists->execute([$user_id]);
-        if ($exists->fetch() === false) {
+        if (get_save_id($pdo, $user_id) === null) {
             respond(false, "No player save exists for this account.");
         }
 
         $stmt = $pdo->prepare(
-            "UPDATE player_saves
-             SET total_deaths = LEAST(total_deaths + 1, 4294967295)
-             WHERE user_id = ?"
+            "UPDATE player_progress p
+             JOIN player_saves s ON s.save_id = p.save_id
+             SET p.total_deaths = LEAST(p.total_deaths + 1, 4294967295)
+             WHERE s.user_id = ?"
         );
         $stmt->execute([$user_id]);
 
         respond(true, "Death recorded.");
     }
 
-    // DELETE SAVE
+    // DELETE SAVE (child tables are removed by ON DELETE CASCADE)
     if ($action === "delete_save") {
         $pdo->beginTransaction();
         $checkpoint_stmt = $pdo->prepare(
@@ -318,12 +306,13 @@ try {
         );
 
         $stmt->execute([$user_id]);
+        $deleted_rows = $stmt->rowCount();
         $pdo->commit();
 
         respond(
             true,
             "Existing save data deleted.",
-            ["deleted_rows" => $stmt->rowCount()]
+            ["deleted_rows" => $deleted_rows]
         );
     }
 
@@ -336,6 +325,11 @@ try {
             respond(false, "Invalid character choice.");
         }
 
+        $class_id = get_class_id($pdo, $character);
+        if ($class_id === null) {
+            respond(false, "Invalid character choice.");
+        }
+
         $pdo->beginTransaction();
         $checkpoint_stmt = $pdo->prepare(
             "DELETE FROM player_checkpoints
@@ -344,13 +338,15 @@ try {
         $checkpoint_stmt->execute([$user_id]);
 
         $stmt = $pdo->prepare(
-            "INSERT INTO player_saves (user_id, character_class)
+            "INSERT INTO player_saves (user_id, class_id)
              VALUES (?, ?)
              ON DUPLICATE KEY UPDATE
-                character_class = VALUES(character_class)"
+                class_id = VALUES(class_id)"
         );
+        $stmt->execute([$user_id, $class_id]);
 
-        $stmt->execute([$user_id, $character]);
+        $save_id = get_save_id($pdo, $user_id);
+        ensure_child_rows($pdo, $save_id);
         $pdo->commit();
 
         respond(true, "Character choice saved.");
@@ -365,21 +361,13 @@ try {
             respond(false, "Invalid character choice.");
         }
 
-        $existing_stmt = $pdo->prepare(
-            "SELECT
-                character_class, level, dungeon_level, exp, gold, score, mobs_defeated,
-                dungeon_enemies_defeated, bosses_killed, playtime_seconds,
-                hp, max_hp, attack, defense, current_scene, boss_completed,
-                inventory, equipment, player_position_x, player_position_y,
-                total_deaths, puzzle_clear_time, puzzle_time_improvement,
-                best_puzzle_clear_time, puzzles_cleared, first_puzzle_clear_time,
-                cleared_spawns, tutorial_done
-             FROM player_saves
-             WHERE user_id = ?
-             LIMIT 1"
-        );
-        $existing_stmt->execute([$user_id]);
-        $existing = $existing_stmt->fetch() ?: [];
+        $class_id = get_class_id($pdo, $character);
+        if ($class_id === null) {
+            respond(false, "Invalid character choice.");
+        }
+
+        // Flat legacy-shaped view of the current save (or [] if none)
+        $existing = fetch_save($pdo, $user_id) ?? [];
 
         $integer_fields = [
             "level",
@@ -547,22 +535,34 @@ try {
         if (!is_string($inventory) || !is_string($equipment)) {
             respond(false, "Inventory and equipment must be JSON strings.");
         }
-        json_decode($inventory);
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            respond(false, "Inventory must contain valid JSON.");
-        }
-        json_decode($equipment);
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            respond(false, "Equipment must contain valid JSON.");
+
+        $inventory_decoded = json_decode($inventory, true);
+        if (
+            json_last_error() !== JSON_ERROR_NONE ||
+            !is_array($inventory_decoded) ||
+            !array_is_list($inventory_decoded) ||
+            count($inventory_decoded) > 1000
+        ) {
+            respond(false, "Inventory must be a JSON array.");
         }
 
-        $stored_cleared_spawns = json_decode(
-            $existing["cleared_spawns"] ?? "[]",
-            true
-        );
+        $equipment_decoded = json_decode($equipment, true);
+        if (
+            json_last_error() !== JSON_ERROR_NONE ||
+            !is_array($equipment_decoded) ||
+            ($equipment_decoded !== [] && array_is_list($equipment_decoded))
+        ) {
+            respond(false, "Equipment must be a JSON object.");
+        }
+        foreach (array_keys($equipment_decoded) as $slot_name) {
+            if (strlen((string)$slot_name) > 50) {
+                respond(false, "Equipment slot name is too long.");
+            }
+        }
+
         $cleared_spawns = array_key_exists("cleared_spawns", $data)
             ? $data["cleared_spawns"]
-            : $stored_cleared_spawns;
+            : ($existing["cleared_spawns"] ?? []);
         if (!is_array($cleared_spawns) || count($cleared_spawns) > 1000) {
             respond(false, "Invalid cleared spawn list.");
         }
@@ -576,56 +576,7 @@ try {
                 respond(false, "Invalid cleared spawn ID.");
             }
         }
-
-        $cleared_spawns_json = json_encode(
-            array_values(array_unique($cleared_spawns)),
-            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES
-        );
-
-        $stmt = $pdo->prepare(
-            "INSERT INTO player_saves (
-                user_id, character_class, level, dungeon_level, exp, gold, score,
-                mobs_defeated, dungeon_enemies_defeated, bosses_killed,
-                playtime_seconds, hp, max_hp, attack, defense,
-                current_scene, boss_completed, inventory, equipment,
-                player_position_x, player_position_y, total_deaths,
-                puzzle_clear_time, puzzle_time_improvement,
-                best_puzzle_clear_time, puzzles_cleared,
-                first_puzzle_clear_time, cleared_spawns, tutorial_done
-            ) VALUES (
-                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                ?, ?, ?, ?, ?, ?, ?, ?, ?
-            )
-            ON DUPLICATE KEY UPDATE
-                character_class = VALUES(character_class),
-                level = VALUES(level),
-                dungeon_level = VALUES(dungeon_level),
-                exp = VALUES(exp),
-                gold = VALUES(gold),
-                score = VALUES(score),
-                mobs_defeated = VALUES(mobs_defeated),
-                dungeon_enemies_defeated = VALUES(dungeon_enemies_defeated),
-                bosses_killed = VALUES(bosses_killed),
-                playtime_seconds = VALUES(playtime_seconds),
-                hp = VALUES(hp),
-                max_hp = VALUES(max_hp),
-                attack = VALUES(attack),
-                defense = VALUES(defense),
-                current_scene = VALUES(current_scene),
-                boss_completed = VALUES(boss_completed),
-                inventory = VALUES(inventory),
-                equipment = VALUES(equipment),
-                player_position_x = VALUES(player_position_x),
-                player_position_y = VALUES(player_position_y),
-                total_deaths = VALUES(total_deaths),
-                puzzle_clear_time = VALUES(puzzle_clear_time),
-                puzzle_time_improvement = VALUES(puzzle_time_improvement),
-                best_puzzle_clear_time = VALUES(best_puzzle_clear_time),
-                puzzles_cleared = VALUES(puzzles_cleared),
-                first_puzzle_clear_time = VALUES(first_puzzle_clear_time),
-                cleared_spawns = VALUES(cleared_spawns),
-                tutorial_done = VALUES(tutorial_done)"
-        );
+        $cleared_spawns = array_values(array_unique($cleared_spawns));
 
         error_log(
             "[game_data] save_progress before SQL user_id="
@@ -634,42 +585,125 @@ try {
             . " y=" . (string)(float)$position_y
         );
 
-        $stmt->execute([
+        $pdo->beginTransaction();
+
+        // Core row
+        $pdo->prepare(
+            "INSERT INTO player_saves
+                (user_id, class_id, level, exp, gold, score)
+             VALUES (?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+                class_id = VALUES(class_id),
+                level = VALUES(level),
+                exp = VALUES(exp),
+                gold = VALUES(gold),
+                score = VALUES(score),
+                updated_at = CURRENT_TIMESTAMP"
+        )->execute([
             $user_id,
-            $character,
+            $class_id,
             $values["level"],
-            $values["dungeon_level"],
             $values["exp"],
             $values["gold"],
-            $values["score"],
-            $values["mobs_defeated"],
-            $values["dungeon_enemies_defeated"],
-            $values["bosses_killed"],
-            $values["playtime_seconds"],
+            $values["score"]
+        ]);
+
+        $save_id = get_save_id($pdo, $user_id);
+
+        // Stats
+        $pdo->prepare(
+            "INSERT INTO player_stats (save_id, hp, max_hp, attack, defense)
+             VALUES (?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+                hp = VALUES(hp),
+                max_hp = VALUES(max_hp),
+                attack = VALUES(attack),
+                defense = VALUES(defense)"
+        )->execute([
+            $save_id,
             $values["hp"],
             $values["max_hp"],
             $values["attack"],
-            $values["defense"],
+            $values["defense"]
+        ]);
+
+        // Location
+        $pdo->prepare(
+            "INSERT INTO player_location
+                (save_id, current_scene, position_x, position_y)
+             VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+                current_scene = VALUES(current_scene),
+                position_x = VALUES(position_x),
+                position_y = VALUES(position_y)"
+        )->execute([
+            $save_id,
             $scene,
-            $boss_completed ? 1 : 0,
-            $inventory,
-            $equipment,
             (float)$position_x,
-            (float)$position_y,
+            (float)$position_y
+        ]);
+
+        // Progress counters / flags
+        $pdo->prepare(
+            "INSERT INTO player_progress
+                (save_id, dungeon_level, tutorial_done, boss_completed,
+                 mobs_defeated, dungeon_enemies_defeated, bosses_killed,
+                 total_deaths, playtime_seconds)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+                dungeon_level = VALUES(dungeon_level),
+                tutorial_done = VALUES(tutorial_done),
+                boss_completed = VALUES(boss_completed),
+                mobs_defeated = VALUES(mobs_defeated),
+                dungeon_enemies_defeated = VALUES(dungeon_enemies_defeated),
+                bosses_killed = VALUES(bosses_killed),
+                total_deaths = VALUES(total_deaths),
+                playtime_seconds = VALUES(playtime_seconds)"
+        )->execute([
+            $save_id,
+            $values["dungeon_level"],
+            $tutorial_done ? 1 : 0,
+            $boss_completed ? 1 : 0,
+            $values["mobs_defeated"],
+            $values["dungeon_enemies_defeated"],
+            $values["bosses_killed"],
             $values["total_deaths"],
-            $values["puzzle_clear_time"],
-            $values["puzzle_time_improvement"],
-            $values["best_puzzle_clear_time"],
+            $values["playtime_seconds"]
+        ]);
+
+        // Puzzle stats
+        $pdo->prepare(
+            "INSERT INTO player_puzzle_stats
+                (save_id, puzzles_cleared, first_puzzle_clear_time,
+                 best_puzzle_clear_time, puzzle_clear_time,
+                 puzzle_time_improvement)
+             VALUES (?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+                puzzles_cleared = VALUES(puzzles_cleared),
+                first_puzzle_clear_time = VALUES(first_puzzle_clear_time),
+                best_puzzle_clear_time = VALUES(best_puzzle_clear_time),
+                puzzle_clear_time = VALUES(puzzle_clear_time),
+                puzzle_time_improvement = VALUES(puzzle_time_improvement)"
+        )->execute([
+            $save_id,
             $values["puzzles_cleared"],
             $values["first_puzzle_clear_time"],
-            $cleared_spawns_json,
-            $tutorial_done ? 1 : 0
+            $values["best_puzzle_clear_time"],
+            $values["puzzle_clear_time"],
+            $values["puzzle_time_improvement"]
         ]);
+
+        // One-to-many data
+        replace_cleared_spawns($pdo, $save_id, $cleared_spawns);
+        replace_inventory($pdo, $save_id, $inventory);
+        replace_equipment($pdo, $save_id, $equipment);
+
+        $pdo->commit();
 
         error_log(
             "[game_data] save_progress SQL succeeded user_id="
             . $user_id
-            . " affected_rows=" . $stmt->rowCount()
+            . " save_id=" . $save_id
         );
 
         respond(true, "Progress saved.", [
@@ -679,25 +713,9 @@ try {
 
     // LOAD SAVE
     if ($action === "load_save") {
-        $stmt = $pdo->prepare(
-            "SELECT
-                character_class, level, dungeon_level, exp, gold, score,
-                mobs_defeated, dungeon_enemies_defeated, bosses_killed,
-                playtime_seconds, hp, max_hp, attack, defense,
-                current_scene, boss_completed, inventory, equipment,
-               player_position_x, player_position_y, total_deaths,
-               puzzle_clear_time, puzzle_time_improvement,
-               best_puzzle_clear_time, puzzles_cleared,
-               first_puzzle_clear_time, cleared_spawns, tutorial_done
-            FROM player_saves
-             WHERE user_id = ?
-             LIMIT 1"
-        );
+        $save = fetch_save($pdo, $user_id);
 
-        $stmt->execute([$user_id]);
-        $save = $stmt->fetch();
-
-        if ($save === false) {
+        if ($save === null) {
             error_log(
                 "[game_data] load_save found no row for user_id=" . $user_id
             );
@@ -707,14 +725,7 @@ try {
             ]);
         }
 
-        $save["cleared_spawns"] = json_decode(
-            $save["cleared_spawns"] ?? "[]",
-            true
-        );
-        if (!is_array($save["cleared_spawns"])) {
-            respond(false, "Stored cleared spawn data is invalid.");
-        }
-        $save["cleared_spawns"] = array_values($save["cleared_spawns"]);
+        unset($save["save_id"]);
 
         error_log(
             "[game_data] load_save coordinates user_id="
@@ -756,6 +767,9 @@ try {
     respond(false, "Unknown action.");
 
 } catch (Throwable $e) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     error_log(
         "[game_data] request failed action="
         . (is_scalar($action) ? (string)$action : "invalid")
