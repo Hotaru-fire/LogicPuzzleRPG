@@ -25,6 +25,7 @@ var _test_active := false
 var _accepting_input := false
 var _counting_down := false
 var _time_left := 0.0
+var _start_msec := 0
 
 var _style_tile: StyleBoxFlat
 var _style_tile_hover: StyleBoxFlat
@@ -108,6 +109,7 @@ func start_test() -> void:
 	_counting_down = false
 	_next_step = 0
 	_time_left = TEST_TIME
+	_start_msec = 0
 
 	_result_label.text = ""
 	_result_label.modulate = Color.WHITE
@@ -146,6 +148,7 @@ func start_test() -> void:
 	_time_label.text = "Time: %.1f" % _time_left
 	_accepting_input = true
 	_counting_down = true
+	_start_msec = Time.get_ticks_msec()
 
 
 func _create_sequence() -> void:
@@ -196,6 +199,7 @@ func _finish_test(success: bool, message: String) -> void:
 	_instruction_label.text = "Healing..." if success else "No healing this time."
 	if success:
 		AudioManager.play_puzzle_complete()
+		_save_clear_time()
 
 	await get_tree().create_timer(RESULT_DELAY).timeout
 
@@ -203,3 +207,17 @@ func _finish_test(success: bool, message: String) -> void:
 		return
 
 	test_finished.emit(success)
+
+
+## Saves the clear time through the shared Session -> GameAPI path.
+func _save_clear_time() -> void:
+	if _start_msec <= 0:
+		return
+	var clear_time := maxf(
+		float(Time.get_ticks_msec() - _start_msec) / 1000.0, 0.001
+	)
+	_start_msec = 0
+	var saved := Session.record_puzzle_clear(clear_time)
+	print("CHIMP MEMORY TEST clear time: ", clear_time, "s (saved=", saved, ")")
+	if saved and Session.is_logged_in():
+		GameAPI.save_progress()

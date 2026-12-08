@@ -105,6 +105,14 @@ theme_override_fonts/font = ExtResource("6_r6lkc")
 theme_override_font_sizes/font_size = 13
 text = "[ ] Trial 3: Room C"
 
+[node name="OrcObjectiveLabel" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=592833324]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9490196, 0.6313726, 0.37254903, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5882353)
+theme_override_fonts/font = ExtResource("6_r6lkc")
+theme_override_font_sizes/font_size = 13
+text = "[ ] Defeat 10 orcs (0/10)"
+
 [node name="Floor2TitleLabel" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=1336260551]
 visible = false
 layout_mode = 2
@@ -134,6 +142,15 @@ theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
 
 [node name="ObjectiveLine3Label" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=1822017421]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.90588236, 0.8862745, 0.8392157, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5882353)
+theme_override_fonts/font = ExtResource("6_r6lkc")
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="ObjectiveLine4Label" type="Label" parent="MinotaurTrialsLayer/MarginContainer/MinotaurTrialsPanel/VBoxContainer" unique_id=1822017422]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.90588236, 0.8862745, 0.8392157, 1)

@@ -29,6 +29,7 @@ var _attempt_id := 0
 var _round := 0
 var _original: Array = []
 var _spare: Array = []
+var _start_msec := 0
 
 @onready var _title: Label = %TitleLabel
 @onready var _symbols_box: HBoxContainer = %SymbolsLabel
@@ -60,6 +61,7 @@ func start_puzzle() -> void:
 		return
 	_feedback.text = ""
 	_round = 0
+	_start_msec = Time.get_ticks_msec()
 	_start_round()
 
 
@@ -238,6 +240,7 @@ func _on_answer_pressed(correct: bool) -> void:
 		_clear_answers()
 		_feedback.text = "Success! Your memory is sharp."
 		AudioManager.play_sfx(&"puzzle_correct")
+		_save_clear_time()
 		puzzle_completed.emit()
 		return
 	_feedback.text = "Correct!"
@@ -247,6 +250,20 @@ func _on_answer_pressed(correct: bool) -> void:
 
 func _is_current(attempt: int) -> bool:
 	return is_inside_tree() and attempt == _attempt_id and _is_running
+
+
+## Saves the clear time through the shared Session -> GameAPI path.
+func _save_clear_time() -> void:
+	if _start_msec <= 0:
+		return
+	var clear_time := maxf(
+		float(Time.get_ticks_msec() - _start_msec) / 1000.0, 0.001
+	)
+	_start_msec = 0
+	var saved := Session.record_puzzle_clear(clear_time)
+	print("RIDDLE PUZZLE clear time: ", clear_time, "s (saved=", saved, ")")
+	if saved and Session.is_logged_in():
+		GameAPI.save_progress()
 
 
 func _close_puzzle() -> void:

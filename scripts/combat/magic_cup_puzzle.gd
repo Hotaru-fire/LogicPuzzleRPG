@@ -26,6 +26,7 @@ var _prompt: Label
 var _title: Label
 var _guessing := false
 var _resolved := false
+var _guess_start_msec := 0
 
 
 func _ready() -> void:
@@ -190,6 +191,7 @@ func _run_sequence() -> void:
 		return
 	_prompt.text = "Which cup hides the magic bomb? Pick one!"
 	_guessing = true
+	_guess_start_msec = Time.get_ticks_msec()
 	_set_cups_enabled(true)
 	_start_guess_timer()
 
@@ -252,6 +254,7 @@ func _resolve(chosen: Button) -> void:
 	if success:
 		_prompt.text = "You found the bomb! Nick Beelzebub snarls."
 		AudioManager.play_sfx(&"puzzle_correct", -2.0)
+		_save_clear_time()
 	else:
 		_prompt.text = "The bomb was here. Nick Beelzebub laughs."
 		AudioManager.play_sfx(&"puzzle_wrong", -2.0)
@@ -260,6 +263,20 @@ func _resolve(chosen: Button) -> void:
 	if not is_inside_tree():
 		return
 	cup_puzzle_finished.emit(success)
+
+
+## Saves the clear time through the shared Session -> GameAPI path.
+func _save_clear_time() -> void:
+	if _guess_start_msec <= 0:
+		return
+	var clear_time := maxf(
+		float(Time.get_ticks_msec() - _guess_start_msec) / 1000.0, 0.001
+	)
+	_guess_start_msec = 0
+	var saved := Session.record_puzzle_clear(clear_time)
+	print("MAGIC CUP clear time: ", clear_time, "s (saved=", saved, ")")
+	if saved and Session.is_logged_in():
+		GameAPI.save_progress()
 
 
 func _bomb_position_for(cup: Button) -> Vector2:

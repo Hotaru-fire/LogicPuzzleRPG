@@ -12,7 +12,7 @@ var player_nearby := false
 var dialogue_open := false
 var _intro_box: Control = null
 
-@onready var sprite: Sprite2D = $Sprite2D
+@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var prompt: Label = $Prompt
 
 

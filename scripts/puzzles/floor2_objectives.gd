@@ -20,6 +20,7 @@ var _title: Label
 var _lines: Array[Label] = []
 var _progress: Label
 var _hint: Label
+var _orc_objective_label: Label
 var _in_floor2 := false
 var _last_key := ""
 
@@ -59,6 +60,7 @@ func _process(_delta: float) -> void:
 					line.visible = false
 		_last_key = ""
 	if not is_floor2:
+		_update_floor1_orc_objective()
 		return
 
 	var data := _build_objectives(path)
@@ -76,6 +78,7 @@ func _reset_refs() -> void:
 	_lines.clear()
 	_progress = null
 	_hint = null
+	_orc_objective_label = null
 	_in_floor2 = false
 	_last_key = ""
 
@@ -99,26 +102,42 @@ func _find_panel() -> void:
 		"Trial1Label",
 		"Trial2Label",
 		"Trial3Label",
+		"OrcObjectiveLabel",
 		"ProgressLabel",
 	]:
 		var control := box.get_node_or_null(str(node_name)) as Control
 		if control != null:
 			_floor1_nodes.append(control)
 
+	_orc_objective_label = box.get_node_or_null("OrcObjectiveLabel") as Label
 	_title = box.get_node_or_null("Floor2TitleLabel") as Label
 	_progress = box.get_node_or_null("Floor2ProgressLabel") as Label
 	_hint = box.get_node_or_null("HintLabel") as Label
 	_lines.clear()
-	for i in range(1, 4):
+	for i in range(1, 5):
 		var line := box.get_node_or_null("ObjectiveLine%dLabel" % i) as Label
 		if line != null:
 			_lines.append(line)
 
-	if _title == null or _progress == null or _hint == null or _lines.size() < 3:
+	if _title == null or _progress == null or _hint == null or _lines.size() < 4:
 		push_error("Objective panel is missing Floor 2 objective labels.")
 		return
 
 	_panel = panel
+
+
+## Floor 1's shared orc objective, kept in the same panel as the trials.
+func _update_floor1_orc_objective() -> void:
+	if not is_instance_valid(_orc_objective_label):
+		return
+	var kills := Session.get_orc_kills("floor1")
+	var target := Session.ORC_OBJECTIVE_TARGET
+	_orc_objective_label.text = "%s Defeat %d orcs (%d/%d)" % [
+		_mark(kills >= target),
+		target,
+		mini(kills, target),
+		target,
+	]
 
 
 func _build_objectives(path: String) -> Dictionary:
@@ -143,6 +162,7 @@ func _build_objectives(path: String) -> Dictionary:
 			lines = [
 				_mark(d) + " Push all 3 crates onto the blue plates",
 				_mark(d) + " Open the door to Room E",
+				_orc_line("room_d"),
 			]
 			hint = "Walk into a crate to push it. A plate lights up when a crate sits on it. Press F at the red lever to reset."
 		ROOM_E:
@@ -151,6 +171,7 @@ func _build_objectives(path: String) -> Dictionary:
 				_mark(e) + " Read the venom vial clues",
 				_mark(e) + " Pull the vials in safe order: Green → Blue → Purple → Yellow → Red",
 				_mark(e) + " Open the door to Room F",
+				_orc_line("room_e"),
 			]
 			hint = "Press Tab (or K) to open the venom vial panel; Tab again or X to close. Click a vial or press F beside it. A wrong vial poisons you and restarts. Disabled once solved."
 		ROOM_F:
@@ -159,6 +180,7 @@ func _build_objectives(path: String) -> Dictionary:
 				_mark(f) + " Rotate mirrors to aim the beam",
 				_mark(f) + " Guide the light to the target crystal",
 				_mark(f) + " Open the door to the Gilded Vault",
+				_orc_line("room_f"),
 			]
 			hint = "Press F at a mirror to turn it 90 degrees. The beam stops at walls, so line up every mirror between the emitter and the crystal."
 		ROOM_G:
@@ -171,7 +193,7 @@ func _build_objectives(path: String) -> Dictionary:
 		ROOM_H:
 			title = "Objective: Sanctum of the Stolen Princess"
 			lines = [
-				_mark(Session.cleared_spawns.has("beelzebub_defeated")) + " Defeat Nick Beelzebub",
+				_mark(Session.cleared_spawns.has("beelzebub_retreated")) + " Drive Nick Beelzebub back",
 				_mark(false) + " Descend into the Hellboss Layer",
 				_mark(Session.cleared_spawns.has("hellboss_defeated")) + " Defeat Nick Bielzabub and rescue the Princess",
 			]
@@ -199,6 +221,18 @@ func _build_objectives(path: String) -> Dictionary:
 
 func _mark(complete: bool) -> String:
 	return "[x]" if complete else "[ ]"
+
+
+## One objective line for a room's "defeat 10 orcs" counter.
+func _orc_line(area_id: String) -> String:
+	var target := Session.ORC_OBJECTIVE_TARGET
+	var kills := Session.get_orc_kills(area_id)
+	return "%s Defeat %d orcs (%d/%d)" % [
+		_mark(kills >= target),
+		target,
+		mini(kills, target),
+		target,
+	]
 
 
 func _render(data: Dictionary) -> void:

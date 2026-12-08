@@ -1,5 +1,7 @@
 extends Node
 
+const PRINCESS_KIDNAP_CUTSCENE = preload("res://scenes/cutscenes/princess_kidnap.tscn")
+
 static var tutorial_completed := false
 static var _completed_user_id := -1
 
@@ -71,7 +73,7 @@ func _ready() -> void:
 	if tutorial_completed:
 		_restore_after_battle()
 	else:
-		call_deferred("_run_tutorial")
+		call_deferred("_run_intro_then_tutorial")
 
 
 func say(speaker: String, text: String) -> void:
@@ -96,6 +98,54 @@ func start_tutorial() -> void:
 		_run_tutorial()
 
 
+## New game opening: the kidnap cutscene plays first, then the Priestess
+## tutorial. The hero is hidden during the cutscene, as if he had not
+## spawned into the world yet.
+func _run_intro_then_tutorial() -> void:
+	if _tutorial_running:
+		return
+	_tutorial_running = true
+
+	player.set("can_move", false)
+	var player_was_visible: bool = player.visible
+	# The Priestess refreshes her own visibility every physics frame, so she
+	# is hidden through modulate instead of `visible`.
+	var priestess_was_modulate: Color = priestess.modulate
+	# Keep the HUD (HP bar, stats, pause menu) out of the opening cutscene.
+	var player_hud := get_node_or_null("../CanvasLayer/PlayerHUD") as Control
+	var hud_was_visible := player_hud != null and player_hud.visible
+	if player_hud != null:
+		player_hud.visible = false
+	player.visible = false
+	priestess.modulate.a = 0.0
+
+	await _play_princess_kidnap_cutscene()
+
+	if is_instance_valid(player):
+		player.visible = player_was_visible
+	if is_instance_valid(priestess):
+		priestess.modulate = priestess_was_modulate
+	if is_instance_valid(player_hud):
+		player_hud.visible = hud_was_visible
+	_tutorial_running = false
+	_run_tutorial()
+
+
+func _play_princess_kidnap_cutscene() -> void:
+	var ui_layer := get_node_or_null("../UI") as CanvasLayer
+	if ui_layer == null:
+		push_warning("TutorialManager: UI layer was not found for the cutscene.")
+		return
+	var cutscene := PRINCESS_KIDNAP_CUTSCENE.instantiate()
+	if cutscene == null:
+		return
+	ui_layer.add_child(cutscene)
+	if cutscene.has_signal("cutscene_finished"):
+		await cutscene.cutscene_finished
+	if is_instance_valid(cutscene):
+		cutscene.queue_free()
+
+
 func _run_tutorial() -> void:
 	if _tutorial_running:
 		return
@@ -106,6 +156,10 @@ func _run_tutorial() -> void:
 	await say(
 		"Priestess",
 		"Welcome, hero. The demon Nick Bielzabub has taken the Princess."
+	)
+	await say(
+		"Priestess",
+		"It falls to us to save her. I will walk beside you until the Princess is free."
 	)
 	await say(
 		"Priestess",

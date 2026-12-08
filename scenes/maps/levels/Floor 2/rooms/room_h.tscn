@@ -1337,6 +1337,6 @@ horizontal_alignment = 1
 position = Vector2(600, 552)
 
 [node name="Beelzebub" parent="." unique_id=1648563266 instance=ExtResource("14_bee")]
-position = Vector2(829, 346)
+position = Vector2(845, 347)
 intro_lines = ["So, you have completed the trials.", "No one leaves my labyrinth alive.", "Prepare yourself, hero!"]
 defeat_lines = ["Impossible... the labyrinth has chosen you.", "Go, hero. The way forward is yours.", "...Forgive me, guardians. My watch is over."]

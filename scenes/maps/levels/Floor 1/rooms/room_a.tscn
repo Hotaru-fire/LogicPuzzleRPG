@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://cf6do4ww4qpb5" path="res://assets/Characters/Minotaur's Trial NPC/NPC-orc/standard/idle/down/1.png" id="8_2msb8"]
 [ext_resource type="Texture2D" uid="uid://b7guphugrg1te" path="res://assets/Characters/Minotaur's Trial NPC/NPC-orc/standard/idle/down/2.png" id="9_ocorh"]
 [ext_resource type="PackedScene" uid="uid://d2vqebc8wg7vg" path="res://scenes/dialogue/DialogueBox.tscn" id="10_ocorh"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/orc_spawner.tscn" id="99_orc_spawner"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_2msb8"]
 texture = ExtResource("2_nn73j")
@@ -1664,3 +1665,8 @@ frame_progress = 0.85045713
 
 [editable path="PuzzleNPC"]
 [editable path="PuzzleNPC/CanvasLayer/DialogueBox"]
+
+[node name="OrcSpawner" parent="." instance=ExtResource("99_orc_spawner")]
+total_to_spawn = 4
+max_alive = 2
+puzzle_id = "orc_objective_floor1"

@@ -50,6 +50,28 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_respawn_pressed"]
+bg_color = Color(0.30980393, 0.21960784, 0.47058824, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_disabled"]
+bg_color = Color(0.12941177, 0.12156863, 0.18039216, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
 [node name="DeathScreen" type="Control" unique_id=129132346]
 process_mode = 3
 layout_mode = 3
@@ -103,19 +125,25 @@ text = "Respawn at checkpoint?"
 horizontal_alignment = 1
 
 [node name="RespawnButton" type="Button" parent="CenterContainer/ConfirmationPanel/VBoxContainer" unique_id=1646813408]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(240, 46)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_mg7cm")
 theme_override_styles/hover = SubResource("StyleBoxFlat_f0d1l")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_respawn_pressed")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_button_disabled")
 text = "RESPAWN"
 
 [node name="QuitButton" type="Button" parent="CenterContainer/ConfirmationPanel/VBoxContainer" unique_id=1862498627]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(240, 46)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
+theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_tgdkp")
 theme_override_styles/hover = SubResource("StyleBoxFlat_1qyre")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1qyre")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_button_disabled")
 text = "QUIT"

@@ -118,6 +118,12 @@ func spawn_attack(
 				attack.rotation = direction.angle()
 		"fire":
 			_add_fire_visual(attack, attack_size, color)
+		"cross":
+			_add_cross_visual(attack, attack_size, color)
+		"dagger":
+			_add_dagger_visual(attack, attack_size, color)
+			if direction != Vector2.ZERO:
+				attack.rotation = direction.angle()
 		_:
 			var visual = Polygon2D.new()
 			var half := attack_size * 0.5
@@ -143,6 +149,7 @@ func spawn_attack(
 	attacks.append(attack)
 
 	print("Attack spawned!")
+	return attack
 
 
 ## Scales a list of unit-space points into a PackedVector2Array.
@@ -226,6 +233,79 @@ func _add_fire_visual(
 	attack.add_child(inner)
 
 
+## Upright Christian cross.
+func _add_cross_visual(
+	attack: Area2D,
+	attack_size: float,
+	color: Color
+) -> void:
+	var s := attack_size / 20.0
+
+	var cross := Polygon2D.new()
+	cross.polygon = _poly([
+		Vector2(-3, -16), Vector2(3, -16), Vector2(3, -5), Vector2(10, -5),
+		Vector2(10, 1), Vector2(3, 1), Vector2(3, 16), Vector2(-3, 16),
+		Vector2(-3, 1), Vector2(-10, 1), Vector2(-10, -5), Vector2(-3, -5)
+	], s)
+	cross.color = color
+	attack.add_child(cross)
+
+	var core := Polygon2D.new()
+	core.polygon = _poly([
+		Vector2(-1.2, -13), Vector2(1.2, -13), Vector2(1.2, -2),
+		Vector2(6, -2), Vector2(6, -1), Vector2(1.2, -1), Vector2(1.2, 13),
+		Vector2(-1.2, 13), Vector2(-1.2, -1), Vector2(-6, -1),
+		Vector2(-6, -2), Vector2(-1.2, -2)
+	], s)
+	core.color = Color(1.0, 1.0, 0.85, 0.85)
+	attack.add_child(core)
+
+
+## Dagger pointing right (+X).
+func _add_dagger_visual(
+	attack: Area2D,
+	attack_size: float,
+	color: Color
+) -> void:
+	var s := attack_size / 20.0
+
+	var blade := Polygon2D.new()
+	blade.polygon = _poly([
+		Vector2(-2, -2.5), Vector2(10, -1.8), Vector2(20, 0),
+		Vector2(10, 1.8), Vector2(-2, 2.5)
+	], s)
+	blade.color = Color(0.86, 0.86, 0.96)
+	attack.add_child(blade)
+
+	var edge := Polygon2D.new()
+	edge.polygon = _poly([
+		Vector2(0, 0), Vector2(10, -0.8), Vector2(19, 0), Vector2(10, 0.8)
+	], s)
+	edge.color = Color(1.0, 1.0, 1.0, 0.85)
+	attack.add_child(edge)
+
+	var guard := Polygon2D.new()
+	guard.polygon = _poly([
+		Vector2(-5, -7), Vector2(-1, -7), Vector2(-1, 7), Vector2(-5, 7)
+	], s)
+	guard.color = color
+	attack.add_child(guard)
+
+	var hilt := Polygon2D.new()
+	hilt.polygon = _poly([
+		Vector2(-13, -2), Vector2(-5, -2), Vector2(-5, 2), Vector2(-13, 2)
+	], s)
+	hilt.color = Color(0.4, 0.15, 0.35)
+	attack.add_child(hilt)
+
+	var pommel := Polygon2D.new()
+	pommel.polygon = _poly([
+		Vector2(-16, -3), Vector2(-13, -3), Vector2(-13, 3), Vector2(-16, 3)
+	], s)
+	pommel.color = color
+	attack.add_child(pommel)
+
+
 func _physics_process(delta):
 	var despawn_bounds := get_battle_bounds()
 
@@ -243,6 +323,30 @@ func _physics_process(delta):
 				attacks.remove_at(index)
 				continue
 			attack.set_meta("lifetime", remaining)
+
+		# Edge flames wait a moment, then hunt the player for a while.
+		if attack.has_meta("homing_delay"):
+			var homing_delay: float = attack.get_meta("homing_delay")
+			if homing_delay > 0.0:
+				attack.set_meta("homing_delay", homing_delay - delta)
+			else:
+				var homing_time: float = attack.get_meta("homing_time", 0.0)
+				if homing_time <= 0.0:
+					attack.queue_free()
+					attacks.remove_at(index)
+					continue
+				var target: Node2D = $BattleBox/Player as Node2D
+				if is_instance_valid(target):
+					var homing_direction: Vector2 = (
+						target.position - attack.position
+					).normalized()
+					var homing_speed := float(
+						attack.get_meta("homing_speed", 150.0)
+					)
+					attack.position += homing_direction * homing_speed * delta
+					attack.rotation = homing_direction.angle()
+				attack.set_meta("homing_time", homing_time - delta)
+			continue
 
 		var direction = attack.get_meta("direction")
 		var speed = attack.get_meta("speed", 200.0)
@@ -559,14 +663,14 @@ func pattern_anti_sigil():
 	for i in 3:
 		var y := 70.0 + float(i) * 70.0
 		if i != safe_row:
-			spawn_attack(Vector2(820, y), Vector2.LEFT, _anti_speed(150.0), color, 16.0)
-			spawn_attack(Vector2(30, y), Vector2.RIGHT, _anti_speed(150.0), color, 16.0)
+			spawn_attack(Vector2(820, y), Vector2.LEFT, _anti_speed(150.0), color, 16.0, "dagger")
+			spawn_attack(Vector2(30, y), Vector2.RIGHT, _anti_speed(150.0), color, 16.0, "dagger")
 
 	for i in 3:
 		var x := 170.0 + float(i) * 255.0
 		if i != safe_col:
-			spawn_attack(Vector2(x, 30), Vector2.DOWN, _anti_speed(150.0), color, 16.0)
-			spawn_attack(Vector2(x, 250), Vector2.UP, _anti_speed(150.0), color, 16.0)
+			spawn_attack(Vector2(x, 30), Vector2.DOWN, _anti_speed(150.0), color, 16.0, "dagger")
+			spawn_attack(Vector2(x, 250), Vector2.UP, _anti_speed(150.0), color, 16.0, "dagger")
 
 	await get_tree().create_timer(1.15).timeout
 
@@ -586,7 +690,8 @@ func pattern_anti_confession():
 				Vector2.DOWN,
 				_anti_speed(175.0),
 				color,
-				18.0
+				18.0,
+				"dagger"
 			)
 		await get_tree().create_timer(0.8).timeout
 
@@ -605,7 +710,7 @@ func pattern_anti_judgment():
 	for origin in origins:
 		var target: Vector2 = $BattleBox/Player.position
 		var direction := (target - origin).normalized()
-		spawn_attack(origin, direction, _anti_speed(130.0), color, 20.0)
+		spawn_attack(origin, direction, _anti_speed(130.0), color, 20.0, "cross")
 		await get_tree().create_timer(0.9).timeout
 
 
@@ -625,14 +730,16 @@ func pattern_anti_genuflection():
 				Vector2.DOWN,
 				_anti_speed(190.0),
 				color,
-				16.0
+				16.0,
+				"dagger"
 			)
 			spawn_attack(
 				Vector2(x, 250),
 				Vector2.UP,
 				_anti_speed(190.0),
 				color,
-				16.0
+				16.0,
+				"dagger"
 			)
 		await get_tree().create_timer(0.75).timeout
 
@@ -653,7 +760,8 @@ func pattern_anti_sermon():
 				Vector2.LEFT,
 				_anti_speed(160.0),
 				color,
-				15.0
+				15.0,
+				"dagger"
 			)
 		await get_tree().create_timer(0.95).timeout
 
@@ -804,9 +912,14 @@ func _bee_fire_color() -> Color:
 	return Color(1.0, 0.5, 0.12)
 
 
-## Spawns a flame that sticks to a random edge of the arena for a while,
-## narrowing the space the player can move through.
-func spawn_edge_hazard(lifetime := 3.0, hazard_size := 26.0):
+## Spawns a flame at a random edge of the arena. After a short delay it turns
+## into a homing projectile that chases the player for a couple of seconds,
+## which makes the edges dangerous instead of just decorative.
+func spawn_edge_hazard(
+	hazard_size := 26.0,
+	homing_delay := 0.5,
+	homing_time := 2.0
+):
 	var bounds := get_battle_bounds()
 	var margin := 24.0
 	var edge := randi_range(0, 3)
@@ -831,15 +944,18 @@ func spawn_edge_hazard(lifetime := 3.0, hazard_size := 26.0):
 				margin, randf_range(margin, bounds.size.y - margin)
 			)
 
-	spawn_attack(
+	var hazard = spawn_attack(
 		position,
 		Vector2.ZERO,
 		0.0,
 		Color(1.0, 0.4, 0.08),
 		hazard_size,
-		"fire",
-		lifetime
+		"fire"
 	)
+	if hazard != null:
+		hazard.set_meta("homing_delay", homing_delay)
+		hazard.set_meta("homing_time", homing_time)
+		hazard.set_meta("homing_speed", 150.0)
 
 
 # MEDIUM: three trident sweeps, then one aimed trident at the player.
@@ -905,8 +1021,8 @@ func pattern_bee_fire_storm():
 		)
 		await get_tree().create_timer(0.5).timeout
 
-	# A single flame clings to an edge, narrowing the safe space.
-	spawn_edge_hazard(2.0, 22.0)
+	# A single flame clings to an edge, then hunts the player.
+	spawn_edge_hazard(22.0)
 	await get_tree().create_timer(0.3).timeout
 
 
@@ -941,7 +1057,7 @@ func pattern_bee_inferno():
 
 	# Burning edges cut down the player's room to maneuver.
 	for i in 3:
-		spawn_edge_hazard(2.6, 24.0)
+		spawn_edge_hazard(24.0)
 		await get_tree().create_timer(0.25).timeout
 
 	var gap := randi_range(0, 7)

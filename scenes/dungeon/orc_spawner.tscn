@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon/random_enemy_spawner.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/orc.tscn" id="2_orc"]
+
+[node name="OrcSpawner" type="Node2D"]
+script = ExtResource("1_script")
+enemy_scenes = Array[PackedScene]([ExtResource("2_orc")])
+max_alive = 3
+total_to_spawn = 10
+spawn_interval = 4.0
+initial_delay = 1.5
+puzzle_id = "orc_objective"

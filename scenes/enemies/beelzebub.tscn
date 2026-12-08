@@ -1,7 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://dqx8ffn7xdbvl"]
 
-[ext_resource type="Script" path="res://scripts/enemies/boss/beelzebub.gd" id="1_bee"]
-[ext_resource type="SpriteFrames" path="res://resources/mobs/NickBeelzebub.tres" id="2_frames"]
+[ext_resource type="Script" uid="uid://cv3lliojuvewb" path="res://scripts/enemies/boss/beelzebub.gd" id="1_bee"]
+[ext_resource type="SpriteFrames" uid="uid://dpb4dakpypu7h" path="res://resources/mobs/NickBeelzebub.tres" id="2_frames"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_bee"]
 radius = 18.0
@@ -10,32 +10,29 @@ height = 54.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_bee"]
 radius = 120.0
 
-[node name="Beelzebub" type="CharacterBody2D"]
+[node name="Beelzebub" type="CharacterBody2D" unique_id=1302393558]
 script = ExtResource("1_bee")
 boss_id = "beelzebub"
-boss_name = "Nick Beelzebub, Demon Prince of the Sanctum"
+boss_name = "Nick Beelzebub"
 hp = 650
 damage = 38
 exp_reward = 1500
 gold_reward = 900
 score_reward = 2500
-dungeon_scale = Vector2(1.4, 1.4)
-battle_scale = Vector2(4.5, 4.5)
-battle_position = Vector2(924, 182)
-intro_lines = PackedStringArray("So the little hero crawls into my sanctum. How delicious.", "I am Nick Beelzebub, Demon Prince of this palace, and the Princess is my favorite ornament.", "She cries your name at night, hero. It is the sweetest music in Hell.", "Come. Let me carve a smile into that hopeful face.")
-defeat_lines = PackedStringArray("Impossible... my trident... my throne...", "The Princess... is yours... but Hell will remember this...", "You have not seen the last of me, hero. I always come back.", "...Curse you... and your stubborn little heart...")
+dungeon_scale = Vector2(0.9, 0.9)
+battle_scale = Vector2(3, 3)
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1544362639]
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1452079374]
 position = Vector2(0, 5)
 shape = SubResource("CapsuleShape2D_bee")
 
-[node name="DetectionArea" type="Area2D" parent="."]
+[node name="DetectionArea" type="Area2D" parent="." unique_id=923204278]
 collision_layer = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=739474338]
 position = Vector2(0, 5)
 shape = SubResource("CircleShape2D_bee")

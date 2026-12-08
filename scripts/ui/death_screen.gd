@@ -15,6 +15,8 @@ func _ready() -> void:
 
 	respawn_button.pressed.connect(_on_respawn_button_pressed)
 	quit_button.pressed.connect(_on_quit_button_pressed)
+	# Keyboard players should land on RESPAWN first.
+	respawn_button.grab_focus()
 
 
 func _on_respawn_button_pressed() -> void:
@@ -56,15 +58,13 @@ func _on_respawn_button_pressed() -> void:
 
 func _load_checkpoint() -> Dictionary:
 	var cached_checkpoint := Session.get_checkpoint_for_current_session()
+	var latest_save := _fallback_saved_checkpoint()
 
 	if not Session.is_logged_in():
-		return cached_checkpoint
+		return _prefer_most_recent(cached_checkpoint, latest_save)
 
 	if not GameAPI.load_checkpoint():
-		if not cached_checkpoint.is_empty():
-			return cached_checkpoint
-		# Offline/failed server load: fall back to the normal saved-game data.
-		return _fallback_saved_checkpoint()
+		return _prefer_most_recent(cached_checkpoint, latest_save)
 
 	var response: Array
 	while true:
@@ -77,13 +77,57 @@ func _load_checkpoint() -> Dictionary:
 		if server_checkpoint is Dictionary:
 			var normalized := _normalize_checkpoint(server_checkpoint)
 			if Session.accept_checkpoint(normalized, Session.user_id):
-				return normalized
+				return _prefer_most_recent(normalized, latest_save)
 			push_warning("Server checkpoint invalid; trying local fallback checkpoint.")
 
-	var fallback := _fallback_saved_checkpoint()
-	if not fallback.is_empty():
-		return fallback
-	return cached_checkpoint
+	return _prefer_most_recent(cached_checkpoint, latest_save)
+
+
+## Uses the checkpoint unless it is clearly behind the latest save (for
+## example a stale Floor 1 checkpoint while the save is deep in the dungeon).
+## In the same room the checkpoint is preferred: it is the safer respawn.
+func _prefer_most_recent(
+	checkpoint: Dictionary,
+	latest_save: Dictionary
+) -> Dictionary:
+	if checkpoint.is_empty():
+		return latest_save
+	if latest_save.is_empty():
+		return checkpoint
+
+	var checkpoint_scene := str(checkpoint.get("current_scene", ""))
+	var save_scene := str(latest_save.get("current_scene", ""))
+	if checkpoint_scene == save_scene:
+		return checkpoint
+
+	var checkpoint_is_room := PlayerData.is_dungeon_floor_scene(
+		checkpoint_scene
+	)
+	var save_is_room := PlayerData.is_dungeon_floor_scene(save_scene)
+	var stale := false
+	if save_is_room and not checkpoint_is_room:
+		stale = true
+	elif _progress_value(latest_save) > _progress_value(checkpoint):
+		stale = true
+
+	if stale:
+		print(
+			"Checkpoint is behind the latest save (",
+			checkpoint_scene,
+			" -> ",
+			save_scene,
+			"); respawning from the latest save."
+		)
+		return latest_save
+	return checkpoint
+
+
+func _progress_value(data: Dictionary) -> float:
+	return (
+		float(data.get("score", 0))
+		+ float(data.get("dungeon_level", 1)) * 100.0
+		+ float(data.get("level", 1)) * 10.0
+	)
 
 
 func _normalize_checkpoint(source: Dictionary) -> Dictionary:
@@ -228,7 +272,7 @@ func _fallback_saved_checkpoint() -> Dictionary:
 		"puzzle_time_improvement": Session.puzzle_time_improvement,
 		"puzzles_cleared": Session.puzzles_cleared,
 		"playtime_seconds": Session.get_playtime_snapshot().get("playtime_seconds", Session.playtime_seconds),
-		"current_scene": PlayerData.saved_current_scene,
+		"current_scene": _resolve_latest_save_scene(),
 		# Respawn at previous save point with full health.
 		"hp": maxi(PlayerData.current_max_hp, 1),
 		"max_hp": maxi(PlayerData.current_max_hp, 1),
@@ -244,6 +288,23 @@ func _fallback_saved_checkpoint() -> Dictionary:
 	if Session.accept_checkpoint(normalized, Session.user_id):
 		return normalized
 	return {}
+
+
+## The latest saved scene. If the in-memory value was reset to the dungeon hub
+## but the room the player was last in is still known, keep the room.
+func _resolve_latest_save_scene() -> String:
+	var saved_scene := PlayerData.normalize_scene_path(
+		PlayerData.saved_current_scene
+	)
+	var active_room := PlayerData.normalize_scene_path(
+		BattleData.current_floor_path
+	)
+	if (
+		PlayerData.is_dungeon_floor_scene(active_room)
+		and not PlayerData.is_dungeon_floor_scene(saved_scene)
+	):
+		return active_room
+	return saved_scene
 
 
 func _on_quit_button_pressed() -> void:

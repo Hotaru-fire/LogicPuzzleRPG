@@ -24,6 +24,7 @@ var _is_running := false
 var _is_playing_sequence := false
 var _was_tree_paused := false
 var _attempt_id := 0
+var _start_msec := 0
 var mock_lines: Array[String] = []
 
 @onready var instruction_label: Label = $PanelContainer/VBoxContainer/InstructionLabel
@@ -79,6 +80,7 @@ func start_puzzle() -> void:
 
 	_attempt_id += 1
 	var active_attempt := _attempt_id
+	_start_msec = 0
 	_was_tree_paused = get_tree().paused
 	get_tree().paused = true
 	current_sequence_position = 0
@@ -97,6 +99,8 @@ func start_puzzle() -> void:
 	if not _is_current_attempt(active_attempt):
 		return
 
+	if _start_msec <= 0:
+		_start_msec = Time.get_ticks_msec()
 	instruction_label.text = "Click all six runes in the same order."
 
 
@@ -132,6 +136,7 @@ func _on_rune_button_pressed(rune_index: int) -> void:
 			button.disabled = true
 		feedback_label.text = "Success! The rune sequence is complete."
 		AudioManager.play_sfx(&"puzzle_correct")
+		_save_clear_time()
 		puzzle_completed.emit()
 		return
 
@@ -235,3 +240,17 @@ func _validate_configuration() -> bool:
 			push_error("MissingRunePuzzle rune texture %d is not assigned." % rune_index)
 			return false
 	return true
+
+
+## Saves the clear time through the shared Session -> GameAPI path.
+func _save_clear_time() -> void:
+	if _start_msec <= 0:
+		return
+	var clear_time := maxf(
+		float(Time.get_ticks_msec() - _start_msec) / 1000.0, 0.001
+	)
+	_start_msec = 0
+	var saved := Session.record_puzzle_clear(clear_time)
+	print("MISSING RUNE clear time: ", clear_time, "s (saved=", saved, ")")
+	if saved and Session.is_logged_in():
+		GameAPI.save_progress()

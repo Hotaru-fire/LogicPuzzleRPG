@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ouvhbqt28loc"
+
+[deps]
+
+files=["res://assets/Characters/princess/credits/credits.notes.translation", "res://assets/Characters/princess/credits/credits.authors.translation", "res://assets/Characters/princess/credits/credits.licenses.translation", "res://assets/Characters/princess/credits/credits.urls.translation"]
+
+source_file="res://assets/Characters/princess/credits/credits.csv"
+dest_files=["res://assets/Characters/princess/credits/credits.notes.translation", "res://assets/Characters/princess/credits/credits.authors.translation", "res://assets/Characters/princess/credits/credits.licenses.translation", "res://assets/Characters/princess/credits/credits.urls.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

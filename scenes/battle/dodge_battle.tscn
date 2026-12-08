@@ -17,9 +17,7 @@ colors = PackedColorArray(0.30980393, 0.17254902, 0.23137255, 1, 0.24313726, 0.1
 
 [sub_resource type="GradientTexture2D" id="GradientTexture2D_platform"]
 gradient = SubResource("Gradient_platform")
-width = 64
 height = 256
-fill_from = Vector2(0, 0)
 fill_to = Vector2(0, 1)
 
 [sub_resource type="Gradient" id="Gradient_vignette"]
@@ -56,6 +54,21 @@ corner_radius_bottom_left = 10
 shadow_color = Color(0, 0, 0, 0.45)
 shadow_size = 6
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a3n7i"]
+size = Vector2(31.796951, 29.239883)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tnaqn"]
+size = Vector2(850, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f3m5i"]
+size = Vector2(850, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jor0a"]
+size = Vector2(10, 280)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mg7cm"]
+size = Vector2(10, 280)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_time"]
 content_margin_left = 10.0
 content_margin_top = 6.0
@@ -71,21 +84,6 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_a3n7i"]
-size = Vector2(31.796951, 29.239883)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_tnaqn"]
-size = Vector2(850, 10)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_f3m5i"]
-size = Vector2(850, 10)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jor0a"]
-size = Vector2(10, 280)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_mg7cm"]
-size = Vector2(10, 280)
 
 [node name="DodgeBattle" type="Control" unique_id=632559785]
 layout_mode = 3
@@ -107,12 +105,12 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_ulmbm")
 
-[node name="Platform" type="Control" parent="PanelContainer"]
+[node name="Platform" type="Control" parent="PanelContainer" unique_id=651358064]
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="PlatformGradient" type="TextureRect" parent="PanelContainer/Platform"]
+[node name="PlatformGradient" type="TextureRect" parent="PanelContainer/Platform" unique_id=168398277]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -124,7 +122,7 @@ texture = SubResource("GradientTexture2D_platform")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Vignette" type="TextureRect" parent="PanelContainer/Platform"]
+[node name="Vignette" type="TextureRect" parent="PanelContainer/Platform" unique_id=1927173613]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -136,7 +134,7 @@ texture = SubResource("GradientTexture2D_vignette")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="Inset" type="Panel" parent="PanelContainer/Platform"]
+[node name="Inset" type="Panel" parent="PanelContainer/Platform" unique_id=90616105]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

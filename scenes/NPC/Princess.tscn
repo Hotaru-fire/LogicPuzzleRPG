@@ -1,14 +1,16 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/NPC/princess.gd" id="1_princess"]
-[ext_resource type="Texture2D" path="res://assets/npc/pixel-npc/Clara.png" id="2_portrait"]
+[ext_resource type="SpriteFrames" path="res://resources/NPC/Princess.tres" id="2_frames"]
 
 [node name="Princess" type="Node2D"]
 script = ExtResource("1_princess")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(1.6, 1.6)
-texture = ExtResource("2_portrait")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(1.4, 1.4)
+sprite_frames = ExtResource("2_frames")
+animation = &"idle_down"
+autoplay = "idle_down"
 
 [node name="Prompt" type="Label" parent="."]
 offset_left = -110.0

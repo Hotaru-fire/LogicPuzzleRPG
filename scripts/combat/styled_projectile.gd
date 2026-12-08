@@ -1,0 +1,189 @@
+extends Node2D
+## Hand-drawn battle projectile used by the Sanctum bosses.
+## style: "trident" (Nick Beelzebub) or "satanic_cross" (Antichristos).
+
+signal hit
+
+@export var speed := 520.0
+@export var style := "trident"
+@export var tint := Color(1.0, 0.55, 0.2)
+
+var has_hit := false
+
+
+func _ready() -> void:
+	match style:
+		"satanic_cross":
+			_build_satanic_cross()
+		_:
+			_build_flaming_trident()
+
+
+func launch(target: Vector2) -> void:
+	var direction := (target - global_position).normalized()
+	var duration := global_position.distance_to(target) / maxf(speed, 1.0)
+	if style != "satanic_cross":
+		rotation = direction.angle()
+	else:
+		# It flies as a normal cross, then he turns it upside down.
+		var flip := create_tween()
+		flip.tween_interval(maxf(duration * 0.35, 0.12))
+		flip.tween_property(self, "rotation", PI, 0.18)
+	var tween := create_tween()
+	tween.tween_property(self, "global_position", target, duration)
+	tween.finished.connect(_on_arrived)
+
+
+func _on_arrived() -> void:
+	if has_hit:
+		return
+	has_hit = true
+	hit.emit()
+	_spawn_impact()
+	await get_tree().create_timer(0.12).timeout
+	queue_free()
+
+
+# ---------------------------------------------------------------------------
+# FLAMING TRIDENT
+# ---------------------------------------------------------------------------
+func _build_flaming_trident() -> void:
+	var scale_factor := 1.8
+	var shaft := Polygon2D.new()
+	shaft.polygon = _poly([
+		Vector2(-30, -2), Vector2(8, -2), Vector2(8, 2), Vector2(-30, 2)
+	], scale_factor)
+	shaft.color = Color(0.6, 0.28, 0.06)
+	add_child(shaft)
+
+	var guard := Polygon2D.new()
+	guard.polygon = _poly([
+		Vector2(5, -9), Vector2(9, -9), Vector2(9, 9), Vector2(5, 9)
+	], scale_factor)
+	guard.color = tint
+	add_child(guard)
+
+	var center_prong := Polygon2D.new()
+	center_prong.polygon = _poly([
+		Vector2(9, -2.5), Vector2(21, -2.5), Vector2(26, 0),
+		Vector2(21, 2.5), Vector2(9, 2.5)
+	], scale_factor)
+	center_prong.color = Color(1.0, 0.75, 0.3)
+	add_child(center_prong)
+
+	for side in [-1.0, 1.0]:
+		var prong := Polygon2D.new()
+		prong.polygon = _poly([
+			Vector2(9, 5.0 * side), Vector2(17, 5.0 * side),
+			Vector2(20, 8.0 * side), Vector2(17, 11.0 * side),
+			Vector2(9, 11.0 * side)
+		], scale_factor)
+		prong.color = tint
+		add_child(prong)
+
+	var trail := CPUParticles2D.new()
+	trail.amount = 26
+	trail.lifetime = 0.45
+	trail.preprocess = 0.3
+	trail.direction = Vector2.LEFT
+	trail.spread = 28.0
+	trail.gravity = Vector2(0.0, -30.0)
+	trail.initial_velocity_min = 30.0
+	trail.initial_velocity_max = 90.0
+	trail.scale_amount_min = 0.2
+	trail.scale_amount_max = 0.5
+	trail.color = Color(1.0, 0.5, 0.12, 0.8)
+	trail.texture = _make_radial_texture()
+	trail.position = Vector2(-40.0, 0.0)
+	add_child(trail)
+
+
+# ---------------------------------------------------------------------------
+# SATANIC CROSS
+# ---------------------------------------------------------------------------
+func _build_satanic_cross() -> void:
+	var glow := Sprite2D.new()
+	glow.texture = _make_radial_texture()
+	glow.modulate = Color(0.6, 0.1, 0.9, 0.45)
+	glow.scale = Vector2(1.6, 1.6)
+	var glow_material := CanvasItemMaterial.new()
+	glow_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	glow.material = glow_material
+	add_child(glow)
+
+	# Upright cross: it flips upside down while flying.
+	var vertical := Polygon2D.new()
+	vertical.polygon = PackedVector2Array([
+		Vector2(-4, -26), Vector2(4, -26), Vector2(4, 26), Vector2(-4, 26)
+	])
+	vertical.color = Color(0.35, 0.03, 0.12)
+	add_child(vertical)
+
+	var horizontal := Polygon2D.new()
+	horizontal.polygon = PackedVector2Array([
+		Vector2(-15, -11), Vector2(15, -11), Vector2(15, -4), Vector2(-15, -4)
+	])
+	horizontal.color = Color(0.5, 0.05, 0.18)
+	add_child(horizontal)
+
+	var core := Polygon2D.new()
+	core.polygon = PackedVector2Array([
+		Vector2(-1.5, -24), Vector2(1.5, -24), Vector2(1.5, 24),
+		Vector2(-1.5, 24)
+	])
+	core.color = Color(1.0, 0.35, 0.65, 0.85)
+	add_child(core)
+
+
+# ---------------------------------------------------------------------------
+# SHARED
+# ---------------------------------------------------------------------------
+func _spawn_impact() -> void:
+	var burst := CPUParticles2D.new()
+	burst.global_position = global_position
+	burst.amount = 20
+	burst.lifetime = 0.5
+	burst.one_shot = true
+	burst.explosiveness = 0.95
+	burst.spread = 180.0
+	burst.gravity = Vector2(0.0, 200.0)
+	burst.initial_velocity_min = 40.0
+	burst.initial_velocity_max = 160.0
+	burst.scale_amount_min = 0.2
+	burst.scale_amount_max = 0.5
+	burst.color = (
+		Color(0.9, 0.25, 0.7) if style == "satanic_cross"
+		else Color(1.0, 0.55, 0.15)
+	)
+	burst.texture = _make_radial_texture()
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	burst.material = material
+	get_parent().add_child(burst)
+	burst.emitting = true
+	var tween := burst.create_tween()
+	tween.tween_interval(0.8)
+	tween.tween_callback(burst.queue_free)
+
+
+func _poly(points: Array, scale_factor: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for point in points:
+		out.append((point as Vector2) * scale_factor)
+	return out
+
+
+func _make_radial_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1.0, 0.95, 0.7, 1.0))
+	gradient.add_point(0.35, Color(1.0, 0.5, 0.15, 0.9))
+	gradient.set_color(1, Color(1.0, 0.2, 0.05, 0.0))
+
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 64
+	texture.height = 64
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	return texture
