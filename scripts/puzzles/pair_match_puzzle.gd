@@ -25,6 +25,7 @@ var _locked := false
 var _first: Button = null
 var _matched := 0
 var _attempt_id := 0
+var _start_msec := 0
 
 @onready var _instruction: Label = %InstructionLabel
 @onready var _grid: GridContainer = %CardGrid
@@ -52,6 +53,7 @@ func start_puzzle() -> void:
 		_feedback.text = "This trial has already been completed."
 		return
 	_grid.show()
+	_start_msec = Time.get_ticks_msec()
 	_deal()
 
 
@@ -106,6 +108,7 @@ func _on_card_pressed(card: Button) -> void:
 			is_completed = true
 			_feedback.text = "Success! Every pair is found."
 			AudioManager.play_sfx(&"puzzle_correct")
+			_save_clear_time()
 			puzzle_completed.emit()
 		else:
 			_feedback.text = "Match! %d of %d." % [_matched, PAIR_COUNT]
@@ -138,3 +141,17 @@ func _close_puzzle() -> void:
 	hide()
 	get_tree().paused = _was_tree_paused
 	puzzle_closed.emit()
+
+
+## Saves the clear time through the shared Session -> GameAPI path.
+func _save_clear_time() -> void:
+	if _start_msec <= 0:
+		return
+	var clear_time := maxf(
+		float(Time.get_ticks_msec() - _start_msec) / 1000.0, 0.001
+	)
+	_start_msec = 0
+	var saved := Session.record_puzzle_clear(clear_time)
+	print("PAIR MATCH clear time: ", clear_time, "s (saved=", saved, ")")
+	if saved and Session.is_logged_in():
+		GameAPI.save_progress()

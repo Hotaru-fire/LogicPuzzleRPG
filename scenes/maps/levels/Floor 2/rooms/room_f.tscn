@@ -17,6 +17,7 @@
 [ext_resource type="Script" uid="uid://bomggarxaocbt" path="res://scripts/dungeon/random_enemy_spawner.gd" id="15_spawner"]
 [ext_resource type="PackedScene" uid="uid://cpefs0p1mujsv" path="res://scenes/enemies/enemy_test_dummy.tscn" id="16_dummy"]
 [ext_resource type="PackedScene" uid="uid://b0ls7bwhooc4y" path="res://scenes/enemies/orc.tscn" id="17_orc"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/orc_spawner.tscn" id="99_orc_spawner"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_ufuyv")
@@ -1390,3 +1391,8 @@ position = Vector2(1080, 488)
 
 [node name="SpawnPoint5" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=2144133390]
 position = Vector2(376, 168)
+
+[node name="OrcSpawner" parent="." instance=ExtResource("99_orc_spawner")]
+total_to_spawn = 12
+max_alive = 3
+puzzle_id = "orc_objective_room_f"

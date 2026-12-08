@@ -11,8 +11,10 @@ extends Node2D
 var _base_enemy_scale := Vector2.ONE
 var _base_enemy_position := Vector2.ZERO
 const MEMORY_PUZZLE_SCENE = preload("res://scenes/battle/MemoryPuzzle.tscn")
-const CHIMP_MEMORY_TEST_SCENE = preload("res://scenes/battle/ChimpMemoryTest.tscn")
 const MAGIC_CUP_PUZZLE_SCENE = preload("res://scenes/battle/MagicCupPuzzle.tscn")
+const RUNE_COMBO_SCENE = preload("res://scenes/battle/RuneCombo.tscn")
+const STYLED_PROJECTILE_SCENE = preload("res://scenes/battle/StyledProjectile.tscn")
+const FIRE_AURA_SCRIPT = preload("res://scripts/effects/fire_aura.gd")
 const DIALOGUE_BOX_SCENE = preload("res://scenes/dialogue/DialogueBox.tscn")
 const ENEMY_SPRITE_FRAMES: Dictionary[String, SpriteFrames] = {
 	"goblin": preload("res://resources/mobs/Goblin.tres"),
@@ -34,8 +36,8 @@ const PROJECTILE_SCENES := {
 @export var melee_gap := 20.0
 @export var projectile_hit_offset := 60.0
 
-# Turns the heal button stays on cooldown after being used.
-const HEAL_COOLDOWN_TURNS := 3
+# Turns the Puzzle Skill stays on cooldown after being used.
+const SKILL_COOLDOWN_TURNS := 2
 
 # Turns the Ultimate attack stays on cooldown after being used.
 const ULTIMATE_COOLDOWN_TURNS := 4
@@ -153,9 +155,11 @@ const PORCILLION_HEAT_LINES := [
 	"Porcillion: Come closer, little hero. I do not bite. Much.",
 	"Porcillion: Nicky, may I keep this one?",
 ]
-const GIRLFRIEND_TEXTURES := {
-	"casiphia": "res://assets/npc/pixel-npc/Clara.png",
-	"porcillion": "res://assets/npc/pixel-npc/Emma.png",
+const GIRLFRIEND_FRAMES := {
+	# Casiphia: the loving succubus who brings him back.
+	"casiphia": preload("res://resources/mobs/Casiphia.tres"),
+	# Porcillion: the red imp whose heat empowers him.
+	"porcillion": preload("res://resources/mobs/Porcillion.tres"),
 }
 const HELLBOSS_MAX_HEAT := 5
 
@@ -205,6 +209,13 @@ const BEELZEBUB_PHASE2_LINES := [
 	"Enough! You will not take her from me!",
 	"Burn, hero, burn! This is my true face!",
 ]
+## Rage now burns for several enemy turns instead of one.
+const BEELZEBUB_RAGE_TURNS := 3
+## Fixed damage per second while the hero is burning.
+## Three hits from Beelzebub ignite Hellfire.
+const BEELZEBUB_HITS_FOR_HELLFIRE := 3
+const HELLFIRE_DAMAGE_PER_TICK := 1
+const HELLFIRE_TICKS := 5
 
 # How far right of the player the enemy stops / projectiles land
 @export var enemy_stop_offset := 200.0
@@ -224,7 +235,9 @@ const PRIESTESS_SUPPORT_INTERVAL := 1
 const PRIESTESS_LEVELS_PER_PLAYER_LEVEL := 2
 const PRIESTESS_LEVEL_HEAD_START := 1
 # Turns each Priestess skill stays on cooldown after being used.
-const PRIESTESS_SKILL_COOLDOWN := 2
+const PRIESTESS_SKILL_COOLDOWN := 3
+## Her healing and shielding are halved.
+const PRIESTESS_SUPPORT_MULTIPLIER := 0.5
 const PRIESTESS_LIFESTEAL_RATIO := 0.004
 # Her kit scales generously with her (fast-growing) level so every level-up
 # is felt: heals, shields, blessings and siphon all get stronger.
@@ -298,6 +311,12 @@ var _beelzebub_revived := false
 var _beelzebub_phase2 := false
 var _beelzebub_turn := 0
 var _beelzebub_rage := 0
+var _beelzebub_rage_turns := 0
+## Hits taken since the last Hellfire burst.
+var _beelzebub_hit_stacks := 0
+var _hellfire_running := false
+var _hellfire_ticks_left := 0
+var _beelzebub_aura: Node2D
 ## Enemy turn number on which each gated attack becomes available again.
 ## The hardest dodge pattern has a 2-turn cooldown (used again 3 turns later),
 ## the magic cup attack has a 3-turn cooldown.
@@ -331,7 +350,11 @@ var _priestess_cooldowns: Dictionary = {
 @onready var projectile_spawn: Marker2D = $player/ProjectileSpawn
 
 var current_puzzle = null
-var current_chimp_test = null
+var current_rune_combo = null
+## How many times the Puzzle Skill has been used (grows its sequence).
+var _rune_combo_uses := 0
+## Damage multiplier from the last Rune Combo, consumed by the next attack.
+var _rune_combo_multiplier := 1.0
 var enemy_hp := 20
 var enemy_damage := 10
 var enemy_type := ""
@@ -351,7 +374,7 @@ var player_turn := true
 var battle_ended := false
 var player_hit_effect_running := false
 var boss_hit_effect_running := false
-var heal_cooldown := 0
+var skill_cooldown := 0
 var ultimate_cooldown := 0
 var _spark_texture: GradientTexture2D = null
 
@@ -359,11 +382,13 @@ var _spark_texture: GradientTexture2D = null
 	$CanvasLayer/MarginContainerBoss/BossUI/BossHPBar
 @onready var player_hp_bar: ProgressBar = \
 	$CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerHPBar
+@onready var _hellfire_overlay: Control = \
+	$CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerHPBar/HellfireOverlay
 @onready var turn_label: Label = $CanvasLayer/TurnLabel
 @onready var attack_button: Button = \
 	$CanvasLayer/Actions/HBoxContainer/AttackButton
-@onready var heal_button: Button = \
-	$CanvasLayer/Actions/HBoxContainer/HealButton
+@onready var skill_button: Button = \
+	$CanvasLayer/Actions/HBoxContainer/PuzzleSkillButton
 @onready var ultimate_button: Button = \
 	$CanvasLayer/Actions/HBoxContainer/UltimateButton
 @onready var run_button: Button = \
@@ -411,7 +436,7 @@ func _ready() -> void:
 	enemy_type = _resolve_enemy_type()
 	if not _load_enemy_sprite_frames():
 		attack_button.disabled = true
-		heal_button.disabled = true
+		skill_button.disabled = true
 		ultimate_button.disabled = true
 		run_button.disabled = true
 		return
@@ -422,8 +447,8 @@ func _ready() -> void:
 		PlayerData.health_changed.connect(_on_player_health_changed)
 	if not run_button.pressed.is_connected(_on_run_button_pressed):
 		run_button.pressed.connect(_on_run_button_pressed)
-	if not heal_button.pressed.is_connected(_on_heal_button_pressed):
-		heal_button.pressed.connect(_on_heal_button_pressed)
+	if not skill_button.pressed.is_connected(_on_skill_button_pressed):
+		skill_button.pressed.connect(_on_skill_button_pressed)
 	if not ultimate_button.pressed.is_connected(_on_ultimate_button_pressed):
 		ultimate_button.pressed.connect(_on_ultimate_button_pressed)
 
@@ -487,6 +512,12 @@ func _ready() -> void:
 				if antichristos_battle_position != Vector2.ZERO
 				else _base_enemy_position
 			)
+		elif _is_beelzebub():
+			# He fights at the hero's size, faces him and stands on the same
+			# ground line instead of the generic boss offset.
+			enemy_sprite.scale = player_sprite.scale
+			enemy_sprite.flip_h = true
+			enemy_sprite.position = _base_enemy_position
 	_play_enemy_idle()
 	player_sprite.play("idle_right")
 	dodge_popup.visible = false
@@ -646,13 +677,13 @@ func _setup_hellboss_support() -> void:
 	_hellboss_max_hp = enemy_hp
 	_casiphia_node = _add_girlfriend_sprite(
 		"Casiphia",
-		str(GIRLFRIEND_TEXTURES["casiphia"]),
+		GIRLFRIEND_FRAMES["casiphia"],
 		Vector2(-260.0, 120.0),
 		Color(1.0, 0.72, 0.9)
 	)
 	_porcillion_node = _add_girlfriend_sprite(
 		"Porcillion",
-		str(GIRLFRIEND_TEXTURES["porcillion"]),
+		GIRLFRIEND_FRAMES["porcillion"],
 		Vector2(-130.0, 190.0),
 		Color(1.0, 0.62, 0.52)
 	)
@@ -666,7 +697,7 @@ func _setup_hellboss_support() -> void:
 
 func _add_girlfriend_sprite(
 	display_name: String,
-	texture_path: String,
+	frames: SpriteFrames,
 	offset: Vector2,
 	tint: Color
 ) -> Node2D:
@@ -674,14 +705,17 @@ func _add_girlfriend_sprite(
 	holder.name = display_name
 	holder.position = enemy_sprite.position + offset
 
-	var texture := load(texture_path) as Texture2D
-	if texture != null:
-		var sprite := Sprite2D.new()
+	if frames != null:
+		var sprite := AnimatedSprite2D.new()
 		sprite.name = "Sprite"
-		sprite.texture = texture
+		sprite.sprite_frames = frames
+		sprite.animation = &"idle"
 		sprite.modulate = tint
-		sprite.scale = Vector2(2.8, 2.8)
+		sprite.scale = Vector2(2.6, 2.6)
+		# The hero stands to their left, so they face left.
+		sprite.flip_h = true
 		holder.add_child(sprite)
+		sprite.play(&"idle")
 
 	var name_label := Label.new()
 	name_label.name = "NameLabel"
@@ -741,6 +775,21 @@ func _update_casiphia_label() -> void:
 	)
 
 
+## Plays a one-shot animation on a summon, then settles her back to idle.
+func _play_girlfriend_animation(holder: Node2D, animation: StringName) -> void:
+	if not is_instance_valid(holder):
+		return
+	var sprite := holder.get_node_or_null("Sprite") as AnimatedSprite2D
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	if not sprite.sprite_frames.has_animation(animation):
+		return
+	sprite.play(animation)
+	await sprite.animation_finished
+	if is_instance_valid(sprite) and sprite.sprite_frames.has_animation(&"idle"):
+		sprite.play(&"idle")
+
+
 ## Casiphia's one-time resurrection: Nick refuses to stay dead while his
 ## girlfriend is watching.
 func _casiphia_resurrect() -> void:
@@ -761,6 +810,7 @@ func _casiphia_resurrect() -> void:
 	)
 	AudioManager.play_sfx(&"level_up", -4.0)
 	_show_boss_speech(_random_line(CASIPHIA_RESURRECT_LINES), 4.0)
+	_play_girlfriend_animation(_casiphia_node, &"attack")
 	await get_tree().create_timer(1.2).timeout
 
 
@@ -772,6 +822,7 @@ func _beelzebub_revive() -> void:
 	boss_hp_bar.max_value = maxf(boss_hp_bar.max_value, float(_beelzebub_max_hp))
 	boss_hp_bar.value = enemy_hp
 	_beelzebub_rage = 0
+	_beelzebub_rage_turns = 0
 	_update_beelzebub_rage_ui()
 	_spawn_screen_flash(Color(1.0, 0.35, 0.08), 0.75, 0.7)
 	_spawn_floating_text(
@@ -796,6 +847,7 @@ func _hellboss_after_dodge() -> void:
 		_porcillion_heat += 1
 	_update_porcillion_heat_label()
 	_show_boss_speech(_random_line(PORCILLION_HEAT_LINES), 3.0)
+	_play_girlfriend_animation(_porcillion_node, &"attack")
 	if is_instance_valid(_porcillion_node):
 		var tween := create_tween()
 		tween.tween_property(
@@ -817,7 +869,8 @@ func _setup_beelzebub_support() -> void:
 	_style_beelzebub_speech()
 
 
-## Breathing fire shroud behind him, with embers drifting upward.
+## Layered fire aura behind him in battle: flickering flame tongues, a
+## breathing core glow, drifting embers and a pulsing ground ring.
 func _setup_beelzebub_battle_aura() -> void:
 	if not is_instance_valid(enemy_sprite):
 		return
@@ -825,70 +878,14 @@ func _setup_beelzebub_battle_aura() -> void:
 	if enemy_root == null:
 		return
 
-	var aura_texture := _make_fire_aura_texture()
-
-	var aura := Sprite2D.new()
+	var aura := FIRE_AURA_SCRIPT.new()
 	aura.name = "BeelzebubFireAura"
-	aura.texture = aura_texture
+	aura.radius = 46.0
+	aura.ember_amount = 30
 	aura.position = enemy_sprite.position
-	aura.z_index = -1
-	aura.modulate = Color(1.0, 0.45, 0.12, 0.55)
-	aura.scale = Vector2(2.0, 2.0)
-	var aura_material := CanvasItemMaterial.new()
-	aura_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	aura.material = aura_material
 	enemy_root.add_child(aura)
 	enemy_root.move_child(aura, 0)
-
-	var embers := CPUParticles2D.new()
-	embers.name = "BeelzebubFireEmbers"
-	embers.amount = 30
-	embers.lifetime = 1.5
-	embers.preprocess = 2.0
-	embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-	embers.emission_sphere_radius = 46.0
-	embers.direction = Vector2.UP
-	embers.spread = 35.0
-	embers.gravity = Vector2(0.0, -55.0)
-	embers.initial_velocity_min = 8.0
-	embers.initial_velocity_max = 34.0
-	embers.scale_amount_min = 0.1
-	embers.scale_amount_max = 0.32
-	embers.color = Color(1.0, 0.5, 0.15, 0.7)
-	embers.texture = aura_texture
-	embers.position = enemy_sprite.position
-	embers.z_index = 1
-	var ember_material := CanvasItemMaterial.new()
-	ember_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	embers.material = ember_material
-	enemy_root.add_child(embers)
-
-	var pulse := create_tween().set_loops()
-	pulse.tween_property(
-		aura, "scale", Vector2(2.7, 2.7), 0.9
-	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	pulse.parallel().tween_property(aura, "modulate:a", 0.9, 0.9)
-	pulse.tween_property(
-		aura, "scale", Vector2(1.8, 1.8), 1.1
-	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	pulse.parallel().tween_property(aura, "modulate:a", 0.35, 1.1)
-
-
-func _make_fire_aura_texture() -> GradientTexture2D:
-	var gradient := Gradient.new()
-	gradient.set_color(0, Color(1.0, 0.92, 0.45, 0.95))
-	gradient.add_point(0.3, Color(1.0, 0.45, 0.1, 0.65))
-	gradient.add_point(0.65, Color(0.8, 0.12, 0.02, 0.28))
-	gradient.set_color(1, Color(0.15, 0.0, 0.0, 0.0))
-
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.width = 128
-	texture.height = 128
-	texture.fill = GradientTexture2D.FILL_RADIAL
-	texture.fill_from = Vector2(0.5, 0.5)
-	texture.fill_to = Vector2(1.0, 0.5)
-	return texture
+	_beelzebub_aura = aura
 
 
 func _style_beelzebub_speech() -> void:
@@ -912,21 +909,22 @@ func _style_beelzebub_speech() -> void:
 	speech_label.add_theme_font_size_override("font_size", 15)
 
 
-## Each wound raises his rage. It burns for exactly one enemy turn, then
+## Each wound raises his rage. It burns for several enemy turns, then
 ## cools down to zero.
 func _beelzebub_gain_rage() -> void:
-	if _beelzebub_rage >= 10:
-		return
 	_beelzebub_rage = mini(_beelzebub_rage + 1, 10)
+	_beelzebub_rage_turns = BEELZEBUB_RAGE_TURNS
 	_update_beelzebub_rage_ui()
 	if _beelzebub_rage % 3 == 0:
 		_show_boss_speech(_random_line(BEELZEBUB_RAGE_LINES))
 
 
 func _beelzebub_end_rage_turn() -> void:
-	if _beelzebub_rage <= 0:
+	if _beelzebub_rage_turns <= 0:
 		return
-	_beelzebub_rage = 0
+	_beelzebub_rage_turns -= 1
+	if _beelzebub_rage_turns <= 0:
+		_beelzebub_rage = 0
 	_update_beelzebub_rage_ui()
 
 
@@ -934,9 +932,10 @@ func _update_beelzebub_rage_ui() -> void:
 	var active := _beelzebub_rage > 0
 	if is_instance_valid(boss_rage_label):
 		boss_rage_label.visible = active
-		boss_rage_label.text = "RAGE x%d  (+%d%% DMG · 1 TURN)" % [
+		boss_rage_label.text = "RAGE x%d  (+%d%% DMG · %dT)" % [
 			_beelzebub_rage,
 			int(round(float(_beelzebub_rage) * 12.0)),
+			maxi(_beelzebub_rage_turns, 0),
 		]
 		boss_rage_label.add_theme_color_override(
 			"font_color", Color(1.0, 0.45, 0.15)
@@ -945,6 +944,69 @@ func _update_beelzebub_rage_ui() -> void:
 		boss_rage_bar.visible = active
 		boss_rage_bar.max_value = 10.0
 		boss_rage_bar.value = float(_beelzebub_rage)
+
+
+## Registers one hit from Beelzebub. Every third hit ignites Hellfire.
+func _register_beelzebub_hit() -> void:
+	_beelzebub_hit_stacks += 1
+	print(
+		"Hellfire charge: ",
+		_beelzebub_hit_stacks,
+		"/",
+		BEELZEBUB_HITS_FOR_HELLFIRE
+	)
+	if _beelzebub_hit_stacks < BEELZEBUB_HITS_FOR_HELLFIRE:
+		return
+	_beelzebub_hit_stacks = 0
+	_start_hellfire()
+
+
+## Hellfire: 1 fixed damage per second for 5 seconds, ignoring defense and
+## shields. The purple segment on the HP bar shows the damage still pending.
+## Another three hits refresh it instead of stacking a second burn.
+func _start_hellfire() -> void:
+	_hellfire_ticks_left = HELLFIRE_TICKS
+	_update_hellfire_overlay()
+	_show_boss_speech("Hellfire clings to you, hero. Let it burn.", 2.5)
+	if _hellfire_running:
+		return
+	_hellfire_running = true
+	while _hellfire_ticks_left > 0 and is_inside_tree() and not battle_ended:
+		await get_tree().create_timer(1.0).timeout
+		if not is_inside_tree() or battle_ended:
+			break
+		_hellfire_ticks_left -= 1
+		player_hp = maxi(player_hp - HELLFIRE_DAMAGE_PER_TICK, 0)
+		_update_hellfire_overlay()
+		AudioManager.play_sfx(&"hurt", -8.0, 0.05)
+		if is_instance_valid(player_sprite):
+			_spawn_floating_text(
+				"HELLFIRE -%d" % HELLFIRE_DAMAGE_PER_TICK,
+				player_sprite.global_position + Vector2(0.0, -20.0),
+				Color(0.75, 0.35, 1.0),
+				30,
+				60.0,
+				0.7
+			)
+			player_sprite.modulate = Color(0.8, 0.4, 1.0)
+			var tween := create_tween()
+			tween.tween_property(player_sprite, "modulate", Color.WHITE, 0.3)
+		if player_hp <= 0:
+			player_defeated()
+			break
+	_hellfire_running = false
+	if _hellfire_ticks_left <= 0:
+		_hellfire_ticks_left = 0
+		_update_hellfire_overlay()
+
+
+func _update_hellfire_overlay() -> void:
+	if not is_instance_valid(_hellfire_overlay):
+		return
+	_hellfire_overlay.call(
+		"set_pending",
+		float(_hellfire_ticks_left * HELLFIRE_DAMAGE_PER_TICK)
+	)
 
 
 func _load_enemy_sprite_frames() -> bool:
@@ -999,7 +1061,7 @@ func _input(event: InputEvent) -> void:
 func update_turn_ui() -> void:
 	if battle_ended:
 		attack_button.disabled = true
-		heal_button.disabled = true
+		skill_button.disabled = true
 		ultimate_button.disabled = true
 		run_button.disabled = true
 		return
@@ -1007,26 +1069,28 @@ func update_turn_ui() -> void:
 	if player_turn:
 		turn_label.text = "PLAYER TURN"
 		attack_button.disabled = false
-		_apply_heal_cooldown_ui()
+		_apply_skill_cooldown_ui()
 		_apply_ultimate_cooldown_ui()
 		run_button.disabled = enemy_type == "boss"
 	else:
 		turn_label.text = "ENEMY TURN" if enemy_type != "boss" else "BOSS TURN"
 		attack_button.disabled = true
-		heal_button.disabled = true
+		skill_button.disabled = true
 		ultimate_button.disabled = true
 		run_button.disabled = true
 
 
-func _apply_heal_cooldown_ui() -> void:
-	if heal_cooldown > 0:
-		heal_button.disabled = true
-		heal_button.text = "HEAL (%d)" % heal_cooldown
-		heal_button.tooltip_text = "Heal recharges in %d turn(s)." % heal_cooldown
+func _apply_skill_cooldown_ui() -> void:
+	if skill_cooldown > 0:
+		skill_button.disabled = true
+		skill_button.text = "PUZZLE SKILL (%d)" % skill_cooldown
+		skill_button.tooltip_text = (
+			"Puzzle Skill recharges in %d turn(s)." % skill_cooldown
+		)
 	else:
-		heal_button.disabled = false
-		heal_button.text = "HEAL"
-		heal_button.tooltip_text = "Pass the memory test to heal."
+		skill_button.disabled = false
+		skill_button.text = "PUZZLE SKILL"
+		skill_button.tooltip_text = "Solve the rune combo to strike the enemy."
 
 
 func _apply_ultimate_cooldown_ui() -> void:
@@ -1055,7 +1119,7 @@ func _on_run_button_pressed() -> void:
 		return
 
 	attack_button.disabled = true
-	heal_button.disabled = true
+	skill_button.disabled = true
 	ultimate_button.disabled = true
 	run_button.disabled = true
 
@@ -1091,9 +1155,9 @@ func _on_attack_button_pressed() -> void:
 		return
 
 	_hide_boss_speech()
-	print("Opening Memory Puzzle")
+	print("Opening attack puzzle")
 	attack_button.disabled = true
-	heal_button.disabled = true
+	skill_button.disabled = true
 	ultimate_button.disabled = true
 	run_button.disabled = true
 	boss_ui.visible = false
@@ -1102,7 +1166,8 @@ func _on_attack_button_pressed() -> void:
 	actions.visible = false
 	puzzle_turn += 1
 	_puzzle_speed_multiplier = 1.0
-	
+
+	print("Opening Memory Puzzle")
 	current_puzzle = MEMORY_PUZZLE_SCENE.instantiate()
 	current_puzzle.turn_number = puzzle_turn
 	$CanvasLayer.add_child(current_puzzle)
@@ -1115,15 +1180,95 @@ func _on_attack_button_pressed() -> void:
 		)
 
 
-func _on_heal_button_pressed() -> void:
-	if not player_turn or battle_ended:
+## Opens the Puzzle Skill (Rune Combo). Every use rolls a fresh difficulty.
+## The skill is always a memory test: the rune sequence is shown briefly,
+## disappears, and the player has to recreate it from memory.
+func _open_rune_combo() -> void:
+	_rune_combo_uses += 1
+	var difficulty := randi_range(0, 2)
+	var length := 3
+	var time_limit := 12.0
+	match difficulty:
+		0:
+			# Easy: short rune chain, generous clock.
+			length = randi_range(3, 4)
+			time_limit = randf_range(10.0, 13.0)
+		1:
+			# Medium: longer chain, tighter clock.
+			length = randi_range(4, 5)
+			time_limit = randf_range(8.0, 10.0)
+		_:
+			# Hard: long chain, short clock.
+			length = randi_range(5, 6)
+			time_limit = randf_range(6.0, 8.0)
+
+	# Longer sequences get more viewing time, since memorizing them is the
+	# actual challenge (the countdown only starts after the preview).
+	var preview := 1.4 + float(length) * 0.4
+
+	var combo_id := "rune_combo_%s_skill_%d" % [enemy_type, _rune_combo_uses]
+	print(
+		"Opening Rune Combo: ", combo_id,
+		" length=", length,
+		" time=", snappedf(time_limit, 0.1),
+		" preview=", snappedf(preview, 0.1)
+	)
+
+	current_rune_combo = RUNE_COMBO_SCENE.instantiate()
+	current_rune_combo.memory_mode = true
+	current_rune_combo.memory_preview_time = preview
+	$CanvasLayer.add_child(current_rune_combo)
+	current_rune_combo.combo_finished.connect(_on_rune_combo_finished)
+	current_rune_combo.start(length, time_limit, combo_id)
+
+
+## The Rune Combo reports its own damage multiplier: 1.5 for a fast clear, 1.0
+## for a slow clear, 0.5 for a timeout with half the runes done, 0.0 otherwise.
+func _on_rune_combo_finished(
+	multiplier: float, clear_time: float, cleared: bool
+) -> void:
+	if battle_ended:
+		return
+
+	print(
+		"Rune Combo finished: cleared=", cleared,
+		" time=", clear_time, "s multiplier=", multiplier
+	)
+	current_rune_combo = null
+
+	if multiplier > 0.0:
+		_rune_combo_multiplier = multiplier
+		await get_tree().create_timer(0.9).timeout
+		if battle_ended:
+			return
+		await player_attack()
+		if battle_ended:
+			return
+	else:
+		print("Rune Combo failed; no damage.")
+
+	boss_ui.visible = true
+	player_ui.visible = true
+	turn_label.visible = true
+	actions.visible = true
+	player_turn = false
+	update_turn_ui()
+
+	$BattleTimer.start()
+	await $BattleTimer.timeout
+	if not battle_ended:
+		boss_turn()
+
+
+func _on_skill_button_pressed() -> void:
+	if not player_turn or battle_ended or skill_cooldown > 0:
 		return
 
 	_hide_boss_speech()
-	print("Opening chimp memory test for healing")
-	heal_cooldown = HEAL_COOLDOWN_TURNS
+	print("Opening Puzzle Skill (Rune Combo)")
+	skill_cooldown = SKILL_COOLDOWN_TURNS
 	attack_button.disabled = true
-	heal_button.disabled = true
+	skill_button.disabled = true
 	ultimate_button.disabled = true
 	run_button.disabled = true
 	boss_ui.visible = false
@@ -1131,9 +1276,7 @@ func _on_heal_button_pressed() -> void:
 	turn_label.visible = false
 	actions.visible = false
 
-	current_chimp_test = CHIMP_MEMORY_TEST_SCENE.instantiate()
-	$CanvasLayer.add_child(current_chimp_test)
-	current_chimp_test.test_finished.connect(_on_chimp_test_finished)
+	_open_rune_combo()
 
 
 func _on_ultimate_button_pressed() -> void:
@@ -1143,7 +1286,7 @@ func _on_ultimate_button_pressed() -> void:
 	print("ULTIMATE unleashed!")
 	ultimate_cooldown = ULTIMATE_COOLDOWN_TURNS
 	attack_button.disabled = true
-	heal_button.disabled = true
+	skill_button.disabled = true
 	ultimate_button.disabled = true
 	run_button.disabled = true
 	turn_label.visible = true
@@ -1167,49 +1310,6 @@ func _on_ultimate_button_pressed() -> void:
 		boss_turn()
 
 
-func _on_chimp_test_finished(success: bool) -> void:
-	if battle_ended:
-		return
-
-	if is_instance_valid(current_chimp_test):
-		current_chimp_test.queue_free()
-		current_chimp_test = null
-
-	boss_ui.visible = true
-	player_ui.visible = true
-	turn_label.visible = true
-	actions.visible = true
-	attack_button.disabled = true
-	heal_button.disabled = true
-	ultimate_button.disabled = true
-	run_button.disabled = true
-
-	if success:
-		var heal_amount := _calculate_heal_amount()
-		var previous_hp := player_hp
-		player_hp = mini(player_hp + heal_amount, player_max_hp)
-		var healed := player_hp - previous_hp
-		turn_label.text = "HEALED +%d" % healed
-		if healed > 0:
-			_play_heal_effect(healed)
-		print("Chimp test passed! Healed ", healed, " HP.")
-	else:
-		turn_label.text = "MEMORY FAILED!"
-		print("Chimp test failed. No healing.")
-
-	await get_tree().create_timer(0.9).timeout
-	if battle_ended or not is_inside_tree():
-		return
-
-	player_turn = false
-	update_turn_ui()
-
-	$BattleTimer.start()
-	await $BattleTimer.timeout
-	if not battle_ended:
-		boss_turn()
-
-
 func _calculate_player_damage() -> int:
 	var raw := maxi(PlayerData.saved_attack, 1)
 	# Slight variance keeps fights less flat while remaining predictable.
@@ -1220,6 +1320,12 @@ func _calculate_player_damage() -> int:
 			int(round(float(damage) * _puzzle_speed_multiplier)), damage + 1
 		)
 		_puzzle_speed_multiplier = 1.0
+	# The Rune Combo multiplier is consumed by this attack as well.
+	if _rune_combo_multiplier != 1.0:
+		damage = maxi(
+			int(round(float(damage) * _rune_combo_multiplier)), 1
+		)
+		_rune_combo_multiplier = 1.0
 	return _priestess_apply_attack_buff(damage)
 
 
@@ -1366,48 +1472,6 @@ func _play_enemy_impact(amount: int) -> void:
 		80.0,
 		0.65
 	)
-
-
-func _play_heal_effect(amount: int) -> void:
-	if not is_inside_tree() or not is_instance_valid(player_sprite):
-		return
-
-	var center := player_sprite.global_position
-	AudioManager.play_sfx(&"heal")
-	_spawn_screen_flash(Color(0.35, 1.0, 0.45), 0.14, 0.3)
-	_spawn_impact_glow(
-		center,
-		1.5,
-		7.0,
-		0.5,
-		Color(0.55, 1.0, 0.55),
-		0.8
-	)
-	_spawn_shockwave(
-		center,
-		0.0,
-		20.0,
-		95.0,
-		Color(0.45, 1.0, 0.5),
-		5.0,
-		0.5
-	)
-	_spawn_shockwave(
-		center,
-		0.12,
-		14.0,
-		65.0,
-		Color(0.75, 1.0, 0.75),
-		3.0,
-		0.4
-	)
-	_spawn_heal_sparks(center)
-	_spawn_heal_popup(amount, center)
-
-	if is_instance_valid(player_sprite):
-		player_sprite.modulate = Color(0.65, 1.5, 0.75)
-		var tween := create_tween()
-		tween.tween_property(player_sprite, "modulate", Color.WHITE, 0.5)
 
 
 func _spawn_heal_sparks(center: Vector2) -> void:
@@ -1738,13 +1802,6 @@ func _calculate_enemy_damage() -> int:
 	return maxi(reduced, 1)
 
 
-func _calculate_heal_amount() -> int:
-	var maximum_hp := maxi(player_max_hp, 1)
-	var defense := maxi(PlayerData.saved_defense, 0)
-	# 20% of max HP plus 0.2% of defense.
-	return maxi(int(round(maximum_hp * 0.20 + defense * 0.002)), 1)
-
-
 func _on_puzzle_finished(success: bool) -> void:
 	if battle_ended:
 		return
@@ -1953,7 +2010,7 @@ func start_dodge_phase() -> void:
 		return
 
 	attack_button.disabled = true
-	heal_button.disabled = true
+	skill_button.disabled = true
 	actions.visible = false
 	boss_ui.visible = true
 	player_ui.visible = true
@@ -2017,8 +2074,8 @@ func _finish_enemy_turn() -> void:
 	dodge_popup.visible = false
 	turn_label.text = "PLAYER TURN"
 	actions.visible = true
-	if heal_cooldown > 0:
-		heal_cooldown -= 1
+	if skill_cooldown > 0:
+		skill_cooldown -= 1
 	if ultimate_cooldown > 0:
 		ultimate_cooldown -= 1
 	player_turn = true
@@ -2071,6 +2128,8 @@ func _run_cup_puzzle() -> void:
 		AudioManager.play_sfx(&"hurt", -2.0, 0.06)
 		_play_enemy_impact(unblocked)
 		player_hit_effect()
+		if player_hp > 0:
+			_register_beelzebub_hit()
 	if player_hp <= 0:
 		player_defeated()
 
@@ -2110,6 +2169,10 @@ func _on_dodge_player_hit() -> void:
 			player_hit_effect()
 		else:
 			await player_hit_effect()
+
+	# His strikes leave the hero burning.
+	if _is_beelzebub() and incoming_damage > 0 and player_hp > 0:
+		_register_beelzebub_hit()
 
 	enemy_attacking = false
 
@@ -2233,6 +2296,39 @@ func _counts_as_dungeon_enemy() -> bool:
 	)
 
 
+## Which area's "defeat 10 orcs" objective this orc belonged to, if any.
+## Floor 1 shares one counter; Rooms D/E/F each have their own.
+func _orc_objective_area_id() -> String:
+	var path := BattleData.current_floor_path
+	if path.is_empty():
+		path = BattleData.return_scene
+	if path.is_empty():
+		return ""
+	if path.contains("Floor 1/"):
+		return "floor1"
+	for room_id in ["room_d", "room_e", "room_f"]:
+		if path.contains(room_id + ".tscn"):
+			return room_id
+	return ""
+
+
+func _record_orc_objective_kill() -> void:
+	if enemy_type != "orc":
+		return
+	var area_id := _orc_objective_area_id()
+	if area_id.is_empty():
+		return
+	var kills := Session.record_orc_kill(area_id)
+	print(
+		"ORC OBJECTIVE [",
+		area_id,
+		"]: ",
+		kills,
+		"/",
+		Session.ORC_OBJECTIVE_TARGET
+	)
+
+
 func enemy_defeated() -> void:
 	if battle_ended:
 		return
@@ -2243,7 +2339,7 @@ func enemy_defeated() -> void:
 	turn_label.visible = true
 	turn_label.text = "ENEMY DEFEATED!"
 	attack_button.disabled = true
-	heal_button.disabled = true
+	skill_button.disabled = true
 	ultimate_button.disabled = true
 	actions.visible = false
 	enemy_sprite.modulate = Color.WHITE
@@ -2266,6 +2362,7 @@ func enemy_defeated() -> void:
 	if not BattleData.kill_counted:
 		BattleData.kill_counted = true
 		kill_recorded = true
+		_record_orc_objective_kill()
 		if _counts_as_dungeon_enemy():
 			Session.record_dungeon_enemy_kill(
 				BattleData.enemy_exp_reward,
@@ -2313,7 +2410,7 @@ func boss_defeated() -> void:
 	turn_label.visible = true
 	turn_label.text = "BOSS DEFEATED!"
 	attack_button.disabled = true
-	heal_button.disabled = true
+	skill_button.disabled = true
 	ultimate_button.disabled = true
 	actions.visible = false
 	_hide_boss_speech()
@@ -2327,8 +2424,8 @@ func boss_defeated() -> void:
 		# The Hellboss Layer watches this flag and hands over to the ending.
 		Session.record_cleared_spawn("hellboss_defeated")
 	if BattleData.boss_id == "beelzebub":
-		# Room H's boss stays dead once beaten.
-		Session.record_cleared_spawn("beelzebub_defeated")
+		# Room H's boss is only driven back; he waits in the Hellboss Layer.
+		Session.record_cleared_spawn("beelzebub_retreated")
 	# Defeating the boss raises the dungeon level by one; it is persisted by
 	# the save below and never re-granted because the boss does not respawn.
 	Session.add_dungeon_level(1)
@@ -2356,7 +2453,11 @@ func boss_defeated() -> void:
 	if not is_instance_valid(self):
 		return
 
-	if is_instance_valid(enemy_sprite):
+	# Nick Beelzebub does not die in the Sanctum: he fades back to Hell for
+	# the final showdown. Every other boss plays its normal death animation.
+	if BattleData.boss_id == "beelzebub":
+		await _beelzebub_retreat()
+	elif is_instance_valid(enemy_sprite):
 		if enemy_sprite.sprite_frames.has_animation("hurt"):
 			enemy_sprite.play("hurt")
 		else:
@@ -2368,6 +2469,21 @@ func boss_defeated() -> void:
 		return
 
 	_end_battle("win")
+
+
+## He is not slain yet: he vanishes in flame and waits in the Hellboss Layer.
+func _beelzebub_retreat() -> void:
+	_show_boss_speech(
+		"This is not over, hero. I will be waiting in Hell... with the Princess.",
+		4.0
+	)
+	_spawn_screen_flash(Color(1.0, 0.4, 0.1), 0.55, 0.6)
+	var tween := create_tween().set_parallel(true)
+	if is_instance_valid(enemy_sprite):
+		tween.tween_property(enemy_sprite, "modulate:a", 0.0, 1.3)
+	if is_instance_valid(_beelzebub_aura):
+		tween.tween_property(_beelzebub_aura, "modulate:a", 0.0, 1.3)
+	await tween.finished
 
 
 func _show_boss_defeat_dialogue() -> void:
@@ -2410,7 +2526,7 @@ func player_defeated() -> void:
 	print("PLAYER DEFEATED!")
 	turn_label.text = "YOU WERE DEFEATED!"
 	attack_button.disabled = true
-	heal_button.disabled = true
+	skill_button.disabled = true
 	ultimate_button.disabled = true
 	actions.visible = false
 	_end_battle("lose")
@@ -2680,15 +2796,19 @@ func _enemy_ranged_attack() -> void:
 			if not is_inside_tree() or battle_ended:
 				return
 
-	var projectile = ENEMY_PROJECTILE_SCENE.instantiate()
+	var projectile
+	if _is_beelzebub():
+		# A flaming trident, thrown when the hero fails to dodge.
+		projectile = STYLED_PROJECTILE_SCENE.instantiate()
+		projectile.style = "trident"
+	elif _is_antichristos():
+		# His retaliation is an unholy cross.
+		projectile = STYLED_PROJECTILE_SCENE.instantiate()
+		projectile.style = "satanic_cross"
+	else:
+		projectile = ENEMY_PROJECTILE_SCENE.instantiate()
 	add_child(projectile)
 	projectile.z_index = 10
-	if _is_antichristos():
-		projectile.modulate = Color(0.82, 0.55, 1.0)
-	elif _is_beelzebub():
-		# His counter-throw burns like the rest of his kit.
-		projectile.modulate = Color(1.0, 0.55, 0.2)
-		projectile.scale = Vector2(1.4, 1.4)
 	projectile.global_position = (
 		enemy_sprite.global_position
 		+ enemy_projectile_origin * _enemy_scale_ratio()
@@ -2903,11 +3023,24 @@ func _priestess_on_player_turn_started() -> void:
 
 
 func _priestess_heal_power() -> int:
-	return PRIESTESS_HEAL_BASE + PRIESTESS_HEAL_PER_LEVEL * _priestess_level
+	return maxi(
+		int(round(
+			float(PRIESTESS_HEAL_BASE + PRIESTESS_HEAL_PER_LEVEL * _priestess_level)
+			* PRIESTESS_SUPPORT_MULTIPLIER
+		)),
+		1
+	)
 
 
 func _priestess_shield_power() -> int:
-	return PRIESTESS_SHIELD_BASE + PRIESTESS_SHIELD_PER_LEVEL * _priestess_level
+	return maxi(
+		int(round(
+			float(
+				PRIESTESS_SHIELD_BASE + PRIESTESS_SHIELD_PER_LEVEL * _priestess_level
+			) * PRIESTESS_SUPPORT_MULTIPLIER
+		)),
+		1
+	)
 
 
 func _priestess_blessing_power() -> float:

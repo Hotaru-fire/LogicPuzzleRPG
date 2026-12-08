@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://djctqal3hkkli" path="res://scenes/puzzles/hint_npc.tscn" id="15_hint_npc"]
 [ext_resource type="Script" uid="uid://bomggarxaocbt" path="res://scripts/dungeon/random_enemy_spawner.gd" id="16_spawner"]
 [ext_resource type="PackedScene" uid="uid://cpefs0p1mujsv" path="res://scenes/enemies/enemy_test_dummy.tscn" id="17_dummy"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/orc_spawner.tscn" id="99_orc_spawner"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_tuq1l")
@@ -1655,3 +1656,8 @@ region_rect = Rect2(721.50653, 44.255337, 57.130554, 67.014725)
 region_filter_clip_enabled = true
 
 [editable path="PressurePlatesPuzzle"]
+
+[node name="OrcSpawner" parent="." instance=ExtResource("99_orc_spawner")]
+total_to_spawn = 12
+max_alive = 3
+puzzle_id = "orc_objective_room_d"

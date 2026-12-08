@@ -1,30 +1,28 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dpb4dakpypu7h"]
 
-[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/idle/right/1.png" id="1_idle1"]
-[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/idle/right/2.png" id="2_idle2"]
-[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/1.png" id="3_cast1"]
-[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/2.png" id="4_cast2"]
-[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/3.png" id="5_cast3"]
-[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/4.png" id="6_cast4"]
-[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/5.png" id="7_cast5"]
-[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/6.png" id="8_cast6"]
-[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/7.png" id="9_cast7"]
-[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/hurt/up/1.png" id="10_hurt1"]
-[ext_resource type="Texture2D" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/hurt/up/2.png" id="11_hurt2"]
+[ext_resource type="Texture2D" uid="uid://ctbfq4pt6r8po" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/1.png" id="3_cast1"]
+[ext_resource type="Texture2D" uid="uid://dhiepclijgk4q" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/2.png" id="4_cast2"]
+[ext_resource type="Texture2D" uid="uid://bxlm242fka0be" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/3.png" id="5_cast3"]
+[ext_resource type="Texture2D" uid="uid://bywcf6pdx74fk" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/4.png" id="6_cast4"]
+[ext_resource type="Texture2D" uid="uid://c1h7or8cw7u7d" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/5.png" id="7_cast5"]
+[ext_resource type="Texture2D" uid="uid://cnnp48y865smi" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/6.png" id="8_cast6"]
+[ext_resource type="Texture2D" uid="uid://ddnfgfdjyrj0n" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/spellcast/right/7.png" id="9_cast7"]
+[ext_resource type="Texture2D" uid="uid://cq608dxa8pee1" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/idle/left/1.png" id="10_8kkvm"]
+[ext_resource type="Texture2D" uid="uid://c07qowkhqchwm" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/walk/right/1.png" id="10_walk1"]
+[ext_resource type="Texture2D" uid="uid://cshhyhvjum57r" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/idle/left/2.png" id="11_isehy"]
+[ext_resource type="Texture2D" uid="uid://dh0anodflwo8x" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/walk/right/2.png" id="11_walk2"]
+[ext_resource type="Texture2D" uid="uid://c8fvcino3y1c8" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/walk/right/3.png" id="12_walk3"]
+[ext_resource type="Texture2D" uid="uid://dxuwm2q2ppvsx" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/walk/right/4.png" id="13_walk4"]
+[ext_resource type="Texture2D" uid="uid://bssedayy8ao76" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/walk/right/5.png" id="14_walk5"]
+[ext_resource type="Texture2D" uid="uid://clb18ucapfflt" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/walk/right/6.png" id="15_walk6"]
+[ext_resource type="Texture2D" uid="uid://dm4rfoiima4ui" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/walk/right/7.png" id="16_walk7"]
+[ext_resource type="Texture2D" uid="uid://l52mylojes7n" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/walk/right/8.png" id="17_walk8"]
+[ext_resource type="Texture2D" uid="uid://7bkqvcdxh527" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/walk/right/9.png" id="18_walk9"]
+[ext_resource type="Texture2D" uid="uid://2oqu3vcfygx5" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/hurt/up/1.png" id="19_hurt1"]
+[ext_resource type="Texture2D" uid="uid://cmu2int0l35ds" path="res://assets/Characters/enemies/boss/Nick Beelzebub/standard/hurt/up/2.png" id="20_hurt2"]
 
 [resource]
 animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("1_idle1")
-}, {
-"duration": 1.0,
-"texture": ExtResource("2_idle2")
-}],
-"loop": 1,
-"name": &"idle",
-"speed": 4.0
-}, {
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("3_cast1")
@@ -53,12 +51,55 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("10_hurt1")
+"texture": ExtResource("19_hurt1")
 }, {
 "duration": 1.0,
-"texture": ExtResource("11_hurt2")
+"texture": ExtResource("20_hurt2")
 }],
 "loop": 0,
 "name": &"hurt",
 "speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_8kkvm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_isehy")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_walk1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_walk2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_walk3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_walk4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_walk5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_walk6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_walk7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_walk8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_walk9")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 10.0
 }]

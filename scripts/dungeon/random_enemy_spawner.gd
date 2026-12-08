@@ -122,6 +122,10 @@ func _get_spawn_points() -> Array[Node2D]:
 	if not result.is_empty():
 		return result
 	var container := get_node_or_null("SpawnPoints")
+	if container == null and _room != null:
+		# Rooms keep their floor markers under EnemySpawnPoints; reuse them
+		# when a spawner has no dedicated point set.
+		container = _room.get_node_or_null("EnemySpawnPoints")
 	if container != null:
 		for child in container.get_children():
 			if child is Node2D:

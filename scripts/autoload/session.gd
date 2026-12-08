@@ -35,6 +35,11 @@ const NORMAL_MOB_SCORE := 10
 const DUNGEON_ENEMY_EXP := 35
 const DUNGEON_ENEMY_GOLD := 10
 const DUNGEON_ENEMY_SCORE := 15
+## Regular enemies (normal mobs and dungeon enemies) award this many times
+## their base EXP. Tuned so a full run through the dungeon reaches roughly
+## level 10 by the time the hero meets Nick Beelzebub in the Sanctum.
+## Bosses are not affected: they already use BOSS_EXP_MULTIPLIER below.
+const ENEMY_EXP_MULTIPLIER := 7
 const BOSS_EXP := 150
 ## Bosses are worth twice the normal boss EXP.
 const BOSS_EXP_MULTIPLIER := 2
@@ -46,6 +51,10 @@ const PUZZLE_SCORE_PER_SECOND := 5.0
 # Puzzle state entries live in cleared_spawns so they persist through the
 # existing save/load payload without needing a new database column.
 const PUZZLE_STATE_PREFIX := "puzzle_state:"
+## Per-area orc kill counters also live in cleared_spawns, e.g.
+## "orc_kills:room_d:7".
+const ORC_KILL_PREFIX := "orc_kills:"
+const ORC_OBJECTIVE_TARGET := 10
 # Puzzle score is 50 + 5 * max(10 - clear_seconds, 0), rounded down.
 const DEATH_SCREEN_SCENE := preload("res://scenes/main/death_screen.tscn")
 
@@ -553,7 +562,7 @@ func record_normal_mob_kill(
 	score_reward: int = NORMAL_MOB_SCORE
 ) -> void:
 	mobs_defeated = mini(mobs_defeated + 1, MAX_COUNTER)
-	award_exp(exp_reward)
+	award_exp(exp_reward * ENEMY_EXP_MULTIPLIER)
 	award_gold(gold_reward)
 	award_score(score_reward)
 	stats_changed.emit()
@@ -605,6 +614,38 @@ func get_puzzle_state(puzzle_id: String) -> Dictionary:
 			return parsed
 		push_error("Puzzle state for '%s' could not be parsed." % puzzle_id)
 	return {}
+
+
+## Orcs defeated in a named area (for example "floor1" or "room_d").
+func get_orc_kills(area_id: String) -> int:
+	if area_id.is_empty():
+		return 0
+
+	var prefix := ORC_KILL_PREFIX + area_id + ":"
+	for entry in cleared_spawns:
+		if entry.begins_with(prefix):
+			return maxi(int(entry.substr(prefix.length())), 0)
+	return 0
+
+
+## Adds one orc kill to an area counter and persists it in cleared_spawns.
+## Returns the new count.
+func record_orc_kill(area_id: String) -> int:
+	if area_id.is_empty():
+		return 0
+
+	var kills := get_orc_kills(area_id) + 1
+	var prefix := ORC_KILL_PREFIX + area_id + ":"
+	for index in range(cleared_spawns.size() - 1, -1, -1):
+		if cleared_spawns[index].begins_with(prefix):
+			cleared_spawns.remove_at(index)
+	cleared_spawns.append(prefix + str(kills))
+	stats_changed.emit()
+	return kills
+
+
+func is_orc_objective_complete(area_id: String) -> bool:
+	return get_orc_kills(area_id) >= ORC_OBJECTIVE_TARGET
 
 
 func scale_dungeon_stat(base_value: int, target_level: int, minimum: int = 0) -> int:
@@ -699,7 +740,7 @@ func record_dungeon_enemy_kill(
 		dungeon_enemies_defeated + 1,
 		MAX_SIGNED_COUNTER
 	)
-	award_exp(exp_reward)
+	award_exp(exp_reward * ENEMY_EXP_MULTIPLIER)
 	award_gold(gold_reward)
 	award_score(score_reward)
 	stats_changed.emit()

@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://c53tyc6i5ja5q" path="res://assets/map tileset/dungeon/torch_4.png" id="5_cr3nh"]
 [ext_resource type="Script" uid="uid://1iho3o0p7xn" path="res://scripts/dungeon/floor_exit.gd" id="7_55naf"]
 [ext_resource type="PackedScene" uid="uid://d2vqebc8wg7vg" path="res://scenes/dialogue/DialogueBox.tscn" id="7_nlybu"]
+[ext_resource type="PackedScene" path="res://scenes/dungeon/orc_spawner.tscn" id="99_orc_spawner"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_rhv1u")
@@ -1428,3 +1429,8 @@ color = Color(0.8, 0.4, 1, 0.8)
 polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
 
 [node name="DialogueBox" parent="." unique_id=737193392 instance=ExtResource("7_nlybu")]
+
+[node name="OrcSpawner" parent="." instance=ExtResource("99_orc_spawner")]
+total_to_spawn = 6
+max_alive = 2
+puzzle_id = "orc_objective_floor1"

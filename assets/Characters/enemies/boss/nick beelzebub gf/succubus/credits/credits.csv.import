@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://ead4grgdjctg"
+
+[deps]
+
+files=["res://assets/Characters/enemies/boss/nick beelzebub gf/succubus/credits/credits.notes.translation", "res://assets/Characters/enemies/boss/nick beelzebub gf/succubus/credits/credits.authors.translation", "res://assets/Characters/enemies/boss/nick beelzebub gf/succubus/credits/credits.licenses.translation", "res://assets/Characters/enemies/boss/nick beelzebub gf/succubus/credits/credits.urls.translation"]
+
+source_file="res://assets/Characters/enemies/boss/nick beelzebub gf/succubus/credits/credits.csv"
+dest_files=["res://assets/Characters/enemies/boss/nick beelzebub gf/succubus/credits/credits.notes.translation", "res://assets/Characters/enemies/boss/nick beelzebub gf/succubus/credits/credits.authors.translation", "res://assets/Characters/enemies/boss/nick beelzebub gf/succubus/credits/credits.licenses.translation", "res://assets/Characters/enemies/boss/nick beelzebub gf/succubus/credits/credits.urls.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
