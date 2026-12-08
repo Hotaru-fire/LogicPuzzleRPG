@@ -26,7 +26,7 @@
 [ext_resource type="Texture2D" uid="uid://lww1ir0r316w" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/00_sky.png" id="28_urynj"]
 [ext_resource type="Texture2D" uid="uid://dymsnc4dreo12" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/01_clouds.png" id="29_etelj"]
 [ext_resource type="Texture2D" uid="uid://x6b4wqumwtar" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/02_mountains.png" id="30_g5fu4"]
-[ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="31_0nw6v"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="31_0nw6v"]
 [ext_resource type="Texture2D" uid="uid://c1fg1vwkjgirk" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/03_hills.png" id="31_oh1lj"]
 [ext_resource type="Texture2D" uid="uid://5wxlbt8pux2t" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/04_fog.png" id="32_2tudk"]
 [ext_resource type="SpriteFrames" uid="uid://7do7syl1lw2q" path="res://resources/player characters/Knight.tres" id="32_8w0bb"]

@@ -1,7 +1,7 @@
 extends SceneTree
 # Builds res://resources/ui/game_theme.tres  (run headless with --script)
 
-const FONT := "res://assets/fonts/Nunito/Nunito-VariableFont_wght.ttf"
+const FONT := "res://assets/fonts/upheaval/upheavtt.ttf"
 const NAVY := Color(0.055, 0.062, 0.11, 0.97)
 const NAVY_LIGHT := Color(0.10, 0.115, 0.19, 1)
 const NAVY_HOVER := Color(0.16, 0.17, 0.27, 1)

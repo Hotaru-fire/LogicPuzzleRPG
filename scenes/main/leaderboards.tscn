@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://ba8epx84xpl84" path="res://scripts/ui/leaderboards.gd" id="1_utcwe"]
 [ext_resource type="Script" uid="uid://c88a4lhm4vdoq" path="res://scripts/ui/leaderboard_bar_chart.gd" id="2_chart"]
-[ext_resource type="FontFile" uid="uid://cyxjm36ca8e7y" path="res://assets/fonts/Nunito/Nunito-VariableFont_wght.ttf" id="3_nunito"]
-[ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="3_nunito_black"]
-[ext_resource type="FontFile" uid="uid://dkoij1sl8sdnb" path="res://assets/fonts/Nunito/static/Nunito-Bold.ttf" id="3_nunito_bold"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="3_nunito"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="3_nunito_black"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="3_nunito_bold"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ptxvi"]
 content_margin_left = 18.0

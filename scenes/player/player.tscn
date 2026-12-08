@@ -31,7 +31,7 @@ position = Vector2(-2, 23)
 shape = SubResource("CircleShape2D_4mrxx")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1449709973]
-zoom = Vector2(3, 3)
+zoom = Vector2(2.55, 2.55)
 
 [node name="Knight" type="AnimatedSprite2D" parent="." unique_id=905762716]
 position = Vector2(-1.5, 0.5)

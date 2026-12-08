@@ -78,7 +78,7 @@ func _build_tiles() -> void:
 
 
 func _get_font() -> Font:
-	var font := load("res://assets/fonts/Nunito/static/Nunito-Black.ttf")
+	var font := load("res://assets/fonts/upheaval/upheavtt.ttf")
 	return font as Font
 
 

@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bmbmqmyc2vxux" path="res://scripts/enemies/enemy_battle.gd" id="1_cofk1"]
 [ext_resource type="SpriteFrames" uid="uid://juo88sjisghb" path="res://resources/mobs/orc.tres" id="2_ihyit"]
 [ext_resource type="Texture2D" uid="uid://b0n7q42qa6g13" path="res://assets/background/battle background/OldDungeon320X180.png" id="4_vdr03"]
-[ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="5_x5lu0"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="5_x5lu0"]
 [ext_resource type="SpriteFrames" uid="uid://t14vs6r1qqte" path="res://resources/player characters/Mage.tres" id="20_q4cpj"]
 [ext_resource type="PackedScene" uid="uid://xq30w1pjo3kk" path="res://scenes/battle/dodge_battle.tscn" id="34_8ha52"]
 [ext_resource type="Script" uid="uid://bjqvnjkuxcb6h" path="res://scripts/ui/player_panel_decor.gd" id="35_decor"]
@@ -585,6 +585,28 @@ grow_horizontal = 2
 theme_override_colors/font_color = Color(0.9411765, 0.84313726, 0.77254903, 1)
 theme_override_fonts/font = ExtResource("5_x5lu0")
 text = "PLAYER TURN"
+
+[node name="TutorialSubtitle" type="Label" parent="CanvasLayer" unique_id=893405120]
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = -200.0
+offset_right = -80.0
+offset_bottom = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93, 0.91, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("5_x5lu0")
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="Actions" type="PanelContainer" parent="CanvasLayer" unique_id=2130446611]
 anchors_preset = 7

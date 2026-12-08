@@ -4,7 +4,7 @@ extends PanelContainer
 
 signal closed
 
-const TITLE_FONT := preload("res://assets/fonts/Nunito/static/Nunito-Black.ttf")
+const TITLE_FONT := preload("res://assets/fonts/upheaval/upheavtt.ttf")
 
 var _sliders := {}
 

@@ -6,7 +6,7 @@ extends Control
 
 signal cup_puzzle_finished(success: bool)
 
-const FONT = preload("res://assets/fonts/Nunito/static/Nunito-Black.ttf")
+const FONT = preload("res://assets/fonts/upheaval/upheavtt.ttf")
 const CUP_SLOT_X := [130.0, 295.0, 460.0]
 const CUP_SIZE := Vector2(110.0, 120.0)
 const SHUFFLE_ROUNDS := 5
