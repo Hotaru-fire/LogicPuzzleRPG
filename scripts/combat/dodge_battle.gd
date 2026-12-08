@@ -146,6 +146,9 @@ func spawn_attack(
 	attack.position = _clamp_spawn_position(start_position)
 	attack.set_meta("direction", direction)
 	attack.set_meta("speed", speed)
+	# Tridents are shown first and only fly one second later.
+	if style == "trident":
+		attack.set_meta("launch_delay", 1.0)
 	if lifetime >= 0.0:
 		attack.set_meta("lifetime", lifetime)
 
@@ -326,6 +329,12 @@ func _physics_process(delta):
 				attacks.remove_at(index)
 				continue
 			attack.set_meta("lifetime", remaining)
+
+		# Spawned projectiles hang in the air briefly before launching.
+		var launch_delay: float = attack.get_meta("launch_delay", 0.0)
+		if launch_delay > 0.0:
+			attack.set_meta("launch_delay", launch_delay - delta)
+			continue
 
 		# Edge flames wait a moment, then hunt the player for a while.
 		if attack.has_meta("homing_delay"):

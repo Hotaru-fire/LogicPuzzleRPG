@@ -40,7 +40,9 @@ const PROJECTILE_SCENES := {
 const SKILL_COOLDOWN_TURNS := 2
 
 # Turns the Ultimate attack stays on cooldown after being used.
-const ULTIMATE_COOLDOWN_TURNS := 4
+const ULTIMATE_COOLDOWN_TURNS := 3
+# The Ultimate starts the battle on a 2-turn cooldown.
+const ULTIMATE_STARTING_COOLDOWN := 2
 
 # Each escape attempt has this chance to succeed. A failed attempt uses the turn.
 const RUN_SUCCESS_CHANCE := 0.5
@@ -211,11 +213,13 @@ const BEELZEBUB_PHASE2_LINES := [
 ]
 ## Rage now burns for several enemy turns instead of one.
 const BEELZEBUB_RAGE_TURNS := 3
-## Fixed damage per second while the hero is burning.
-## Three hits from Beelzebub ignite Hellfire.
+## Three hits from Beelzebub ignite Hellfire. Its total damage is 30 at 3
+## stacks and +15 for every 2 stacks beyond that (5 -> 45, 7 -> 60...).
 const BEELZEBUB_HITS_FOR_HELLFIRE := 3
-const HELLFIRE_DAMAGE_PER_TICK := 1
+const HELLFIRE_BASE_DAMAGE := 30
+const HELLFIRE_DAMAGE_PER_2_STACKS := 15
 const HELLFIRE_TICKS := 5
+const HELLFIRE_MAX_STACKS := 15
 
 # How far right of the player the enemy stops / projectiles land
 @export var enemy_stop_offset := 200.0
@@ -236,8 +240,8 @@ const PRIESTESS_LEVELS_PER_PLAYER_LEVEL := 2
 const PRIESTESS_LEVEL_HEAD_START := 1
 # Turns each Priestess skill stays on cooldown after being used.
 const PRIESTESS_SKILL_COOLDOWN := 3
-## Her healing and shielding are halved.
-const PRIESTESS_SUPPORT_MULTIPLIER := 0.5
+## Her healing and shielding are reduced to this fraction of their base.
+const PRIESTESS_SUPPORT_MULTIPLIER := 0.35
 const PRIESTESS_LIFESTEAL_RATIO := 0.004
 # Her kit scales generously with her (fast-growing) level so every level-up
 # is felt: heals, shields, blessings and siphon all get stronger.
@@ -316,6 +320,10 @@ var _beelzebub_rage_turns := 0
 var _beelzebub_hit_stacks := 0
 var _hellfire_running := false
 var _hellfire_ticks_left := 0
+var _hellfire_total_damage := 0
+var _hellfire_damage_left := 0
+## Heal amounts waiting for Hellfire to finish before their green bar shows.
+var _pending_heal_display := 0.0
 var _beelzebub_aura: Node2D
 ## Enemy turn number on which each gated attack becomes available again.
 ## The hardest dodge pattern has a 2-turn cooldown (used again 3 turns later),
@@ -375,7 +383,7 @@ var battle_ended := false
 var player_hit_effect_running := false
 var boss_hit_effect_running := false
 var skill_cooldown := 0
-var ultimate_cooldown := 0
+var ultimate_cooldown := ULTIMATE_STARTING_COOLDOWN
 var _spark_texture: GradientTexture2D = null
 
 @onready var boss_hp_bar: ProgressBar = \
@@ -384,6 +392,10 @@ var _spark_texture: GradientTexture2D = null
 	$CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerHPBar
 @onready var _hellfire_overlay: Control = \
 	$CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerHPBar/HellfireOverlay
+@onready var _healing_overlay: Control = \
+	$CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerHPBar/HealingOverlay
+@onready var _shield_bar: ProgressBar = \
+	$CanvasLayer/MarginContainerPlayer/PlayerUI/ShieldBar
 @onready var turn_label: Label = $CanvasLayer/TurnLabel
 @onready var attack_button: Button = \
 	$CanvasLayer/Actions/HBoxContainer/AttackButton
@@ -513,10 +525,8 @@ func _ready() -> void:
 				else _base_enemy_position
 			)
 		elif _is_beelzebub():
-			# He fights at the hero's size, faces him and stands on the same
-			# ground line instead of the generic boss offset.
+			# He fights at the hero's size and stands on the same ground line.
 			enemy_sprite.scale = player_sprite.scale
-			enemy_sprite.flip_h = true
 			enemy_sprite.position = _base_enemy_position
 	_play_enemy_idle()
 	player_sprite.play("idle_right")
@@ -678,13 +688,13 @@ func _setup_hellboss_support() -> void:
 	_casiphia_node = _add_girlfriend_sprite(
 		"Casiphia",
 		GIRLFRIEND_FRAMES["casiphia"],
-		Vector2(-260.0, 120.0),
+		Vector2(-300.0, 0.0),
 		Color(1.0, 0.72, 0.9)
 	)
 	_porcillion_node = _add_girlfriend_sprite(
 		"Porcillion",
 		GIRLFRIEND_FRAMES["porcillion"],
-		Vector2(-130.0, 190.0),
+		Vector2(-150.0, 0.0),
 		Color(1.0, 0.62, 0.52)
 	)
 	if is_instance_valid(_porcillion_node):
@@ -711,7 +721,7 @@ func _add_girlfriend_sprite(
 		sprite.sprite_frames = frames
 		sprite.animation = &"idle"
 		sprite.modulate = tint
-		sprite.scale = Vector2(2.6, 2.6)
+		sprite.scale = Vector2(3.0, 3.0)
 		# The hero stands to their left, so they face left.
 		sprite.flip_h = true
 		holder.add_child(sprite)
@@ -864,6 +874,8 @@ func _hellboss_after_dodge() -> void:
 ## ---------------------------------------------------------------------------
 func _setup_beelzebub_support() -> void:
 	_beelzebub_max_hp = enemy_hp
+	# His projectiles hit for a flat 20, regardless of dungeon scaling.
+	enemy_damage = 20
 	_update_beelzebub_rage_ui()
 	_setup_beelzebub_battle_aura()
 	_style_beelzebub_speech()
@@ -946,25 +958,28 @@ func _update_beelzebub_rage_ui() -> void:
 		boss_rage_bar.value = float(_beelzebub_rage)
 
 
-## Registers one hit from Beelzebub. Every third hit ignites Hellfire.
+## Registers one hit from Beelzebub. Stacks keep growing, and from the third
+## hit on every hit refreshes Hellfire with stack-scaled damage.
 func _register_beelzebub_hit() -> void:
-	_beelzebub_hit_stacks += 1
-	print(
-		"Hellfire charge: ",
-		_beelzebub_hit_stacks,
-		"/",
-		BEELZEBUB_HITS_FOR_HELLFIRE
-	)
+	_beelzebub_hit_stacks = mini(_beelzebub_hit_stacks + 1, HELLFIRE_MAX_STACKS)
+	print("Hellfire stacks: ", _beelzebub_hit_stacks)
 	if _beelzebub_hit_stacks < BEELZEBUB_HITS_FOR_HELLFIRE:
 		return
-	_beelzebub_hit_stacks = 0
-	_start_hellfire()
+	var bonus_steps := maxi(
+		(_beelzebub_hit_stacks - BEELZEBUB_HITS_FOR_HELLFIRE) / 2, 0
+	)
+	var total_damage := (
+		HELLFIRE_BASE_DAMAGE + HELLFIRE_DAMAGE_PER_2_STACKS * bonus_steps
+	)
+	_start_hellfire(total_damage)
 
 
-## Hellfire: 1 fixed damage per second for 5 seconds, ignoring defense and
-## shields. The purple segment on the HP bar shows the damage still pending.
-## Another three hits refresh it instead of stacking a second burn.
-func _start_hellfire() -> void:
+## Hellfire: fixed damage spread over 5 one-second ticks. Unlike spear
+## projectiles, it can be absorbed by the Priestess's shield. The purple
+## segment on the HP bar shows what is still pending.
+func _start_hellfire(total_damage: int) -> void:
+	_hellfire_total_damage = maxi(total_damage, 1)
+	_hellfire_damage_left = maxi(_hellfire_damage_left, _hellfire_total_damage)
 	_hellfire_ticks_left = HELLFIRE_TICKS
 	_update_hellfire_overlay()
 	_show_boss_speech("Hellfire clings to you, hero. Let it burn.", 2.5)
@@ -975,13 +990,20 @@ func _start_hellfire() -> void:
 		await get_tree().create_timer(1.0).timeout
 		if not is_inside_tree() or battle_ended:
 			break
+		var tick_damage := int(
+			ceil(float(_hellfire_damage_left) / float(_hellfire_ticks_left))
+		)
 		_hellfire_ticks_left -= 1
-		player_hp = maxi(player_hp - HELLFIRE_DAMAGE_PER_TICK, 0)
+		_hellfire_damage_left = maxi(_hellfire_damage_left - tick_damage, 0)
+		# Hellfire can be soaked by the Priestess's shield.
+		var unblocked := _priestess_absorb_damage(tick_damage)
+		player_hp = maxi(player_hp - unblocked, 0)
 		_update_hellfire_overlay()
+		_shake_screen(8.0, 0.2)
 		AudioManager.play_sfx(&"hurt", -8.0, 0.05)
-		if is_instance_valid(player_sprite):
+		if is_instance_valid(player_sprite) and unblocked > 0:
 			_spawn_floating_text(
-				"HELLFIRE -%d" % HELLFIRE_DAMAGE_PER_TICK,
+				"HELLFIRE -%d" % unblocked,
 				player_sprite.global_position + Vector2(0.0, -20.0),
 				Color(0.75, 0.35, 1.0),
 				30,
@@ -997,15 +1019,25 @@ func _start_hellfire() -> void:
 	_hellfire_running = false
 	if _hellfire_ticks_left <= 0:
 		_hellfire_ticks_left = 0
+		_hellfire_damage_left = 0
 		_update_hellfire_overlay()
+		_flush_pending_heal_display()
+
+
+## Shows the queued green heal bar once Hellfire has fully resolved.
+func _flush_pending_heal_display() -> void:
+	if _pending_heal_display <= 0.0:
+		return
+	if is_instance_valid(_healing_overlay):
+		_healing_overlay.call("show_heal", _pending_heal_display)
+	_pending_heal_display = 0.0
 
 
 func _update_hellfire_overlay() -> void:
 	if not is_instance_valid(_hellfire_overlay):
 		return
 	_hellfire_overlay.call(
-		"set_pending",
-		float(_hellfire_ticks_left * HELLFIRE_DAMAGE_PER_TICK)
+		"set_pending", float(_hellfire_damage_left)
 	)
 
 
@@ -2125,6 +2157,7 @@ func _run_cup_puzzle() -> void:
 	var unblocked := _priestess_absorb_damage(incoming)
 	player_hp = maxi(player_hp - unblocked, 0)
 	if unblocked > 0:
+		_shake_screen(14.0, 0.35)
 		AudioManager.play_sfx(&"hurt", -2.0, 0.06)
 		_play_enemy_impact(unblocked)
 		player_hit_effect()
@@ -2132,6 +2165,36 @@ func _run_cup_puzzle() -> void:
 			_register_beelzebub_hit()
 	if player_hp <= 0:
 		player_defeated()
+
+
+## Shakes the whole battle view: world sprites plus every UI canvas layer.
+func _shake_screen(strength := 12.0, duration := 0.3) -> void:
+	_shake_canvas_item(self, "position", position, strength, duration)
+	for child in get_children():
+		if child is CanvasLayer:
+			var layer := child as CanvasLayer
+			_shake_canvas_item(layer, "offset", layer.offset, strength, duration)
+
+
+func _shake_canvas_item(
+	target: Object,
+	property: String,
+	original: Vector2,
+	strength: float,
+	duration: float
+) -> void:
+	if target == null:
+		return
+	var tween := create_tween()
+	var steps := 6
+	for step in steps:
+		var falloff := 1.0 - float(step) / float(steps)
+		var offset := Vector2(
+			randf_range(-strength, strength) * falloff,
+			randf_range(-strength * 0.5, strength * 0.5) * falloff
+		)
+		tween.tween_property(target, property, original + offset, duration / steps)
+	tween.tween_property(target, property, original, duration / steps)
 
 
 func _on_dodge_player_hit() -> void:
@@ -2154,17 +2217,13 @@ func _on_dodge_player_hit() -> void:
 		return
 
 	var incoming_damage := _calculate_enemy_damage()
-	var unblocked_damage := _priestess_absorb_damage(incoming_damage)
-	var blocked_damage := incoming_damage - unblocked_damage
-	incoming_damage = unblocked_damage
+	# Spear projectiles punch straight through the Priestess's shield.
 	player_hp = maxi(player_hp - incoming_damage, 0)
 	print("Player HP: ", player_hp, " (-", incoming_damage, ")")
 	if incoming_damage > 0:
+		_shake_screen(16.0, 0.35)
 		AudioManager.play_sfx(&"hurt", -2.0, 0.06)
 		_play_enemy_impact(incoming_damage)
-	elif blocked_damage > 0:
-		AudioManager.play_sfx(&"ui_confirm", -6.0, 0.05)
-	if incoming_damage > 0:
 		if enemy_type == "boss":
 			player_hit_effect()
 		else:
@@ -2732,6 +2791,12 @@ func _spawn_antichristos_lance(index: int, total: int) -> void:
 		+ enemy_projectile_origin * _enemy_scale_ratio()
 		+ Vector2(0.0, spread)
 	)
+	# Same one-second wind-up as every other projectile.
+	await get_tree().create_timer(1.0).timeout
+	if not is_inside_tree() or battle_ended or not is_instance_valid(projectile):
+		if is_instance_valid(projectile):
+			projectile.queue_free()
+		return
 	projectile.launch(
 		player_sprite.global_position
 		+ Vector2(enemy_projectile_hit_offset, spread * 0.6)
@@ -2813,11 +2878,18 @@ func _enemy_ranged_attack() -> void:
 		enemy_sprite.global_position
 		+ enemy_projectile_origin * _enemy_scale_ratio()
 	)
+
+	# One-second wind-up: the projectile is spawned first, then launched.
+	await get_tree().create_timer(1.0).timeout
+	if not is_inside_tree() or battle_ended:
+		if is_instance_valid(projectile):
+			projectile.queue_free()
+		return
 	projectile.launch(
 		player_sprite.global_position + Vector2(enemy_projectile_hit_offset, 0)
 	)
 
-	if has_attack:
+	if has_attack and enemy_sprite.is_playing():
 		await enemy_sprite.animation_finished
 	if is_inside_tree() and not battle_ended:
 		_play_enemy_idle()
@@ -3153,11 +3225,14 @@ func _priestess_apply_heal(amount: int) -> int:
 	if healed <= 0:
 		return 0
 
-	if is_instance_valid(player_sprite):
-		var center := player_sprite.global_position
-		_spawn_impact_glow(center, 1.0, 4.0, 0.35, Color(0.55, 1.0, 0.6), 0.6)
-		_spawn_heal_sparks(center)
-		_spawn_heal_popup(healed, center)
+	# The heal shows as a green segment on the HP bar that drains away slowly.
+	# HP is already restored above; if Hellfire is still ticking, wait for it
+	# to finish so the purple and green bars never overlap.
+	if is_instance_valid(_healing_overlay):
+		if _hellfire_running or _hellfire_ticks_left > 0:
+			_pending_heal_display += float(healed)
+		else:
+			_healing_overlay.call("show_heal", float(healed))
 	return healed
 
 
@@ -3344,6 +3419,7 @@ func _set_priestess_ability(
 
 
 func _update_priestess_status() -> void:
+	_update_shield_bar()
 	if not is_instance_valid(_priestess_status_label):
 		return
 
@@ -3378,6 +3454,20 @@ func _update_priestess_status() -> void:
 		_priestess_status_label.add_theme_color_override(
 			"font_color", Color(0.62, 0.6, 0.72)
 		)
+
+
+## Thin cyan bar under the HP bar showing the Priestess's remaining shield.
+func _update_shield_bar() -> void:
+	if not is_instance_valid(_shield_bar):
+		return
+	var shield_amount := maxi(_priestess_shield, 0)
+	_shield_bar.visible = shield_amount > 0
+	if shield_amount <= 0:
+		_shield_bar.value = 0.0
+		return
+	_shield_bar.max_value = maxf(float(player_max_hp), float(shield_amount))
+	_shield_bar.value = float(shield_amount)
+	_shield_bar.tooltip_text = "Shield: %d" % shield_amount
 
 
 func _play_priestess_cast_animation() -> void:

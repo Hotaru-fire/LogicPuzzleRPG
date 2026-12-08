@@ -38,19 +38,6 @@ func _try_start_battle(body: Node2D) -> void:
 	call_deferred("_play_forced_intro", body)
 
 
-## Turns to look at the hero while he waits in the Sanctum.
-func _physics_process(delta: float) -> void:
-	super._physics_process(delta)
-	if battle_started or passive:
-		return
-	var player_node := get_tree().get_first_node_in_group("player") as Node2D
-	if not is_instance_valid(player_node):
-		return
-	var sprite := get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
-	if sprite != null:
-		sprite.flip_h = player_node.global_position.x < global_position.x
-
-
 func _play_forced_intro(body: Node2D) -> void:
 	if not is_instance_valid(body) or battle_started:
 		return
