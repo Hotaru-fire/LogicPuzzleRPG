@@ -1775,7 +1775,7 @@ func start_beelzebub_dodge(pattern: int = 0, rage: int = 0):
 
 
 func _bee_speed(base_speed: float) -> float:
-	return base_speed * (1.0 + 0.04 * float(beelzebub_rage))
+	return base_speed * (1.0 + 0.06 * float(beelzebub_rage))
 
 
 func _bee_fire_color() -> Color:
@@ -1829,10 +1829,11 @@ func spawn_edge_hazard(
 		hazard.set_meta("homing_speed", 130.0 if fast_homing else 95.0)
 
 
-# MEDIUM: trident sweeps with one safe lane, then one aimed trident.
+# MEDIUM: trident sweeps, sometimes with one safe lane, then one aimed trident.
 func pattern_bee_trident_volley():
 	var color := Color(1.0, 0.65, 0.28)
-	var safe_lane := randi_range(0, 2)
+	# Only sometimes is a lane left safe.
+	var safe_lane := randi_range(0, 2) if randf() < 0.5 else -1
 
 	for i in 3:
 		if i != safe_lane:
@@ -1860,14 +1861,14 @@ func pattern_bee_trident_volley():
 	await _bee_signature_attacks()
 
 
-# MEDIUM: two fire rains with a wide moving gap, then side flames.
+# MEDIUM: two fire rains with a moving gap, then side flames.
 func pattern_bee_fire_storm():
 	var color := _bee_fire_color()
-	var gap := randi_range(0, 5)
+	var gap := randi_range(0, 6)
 
 	for wave in 2:
 		for i in 8:
-			if i >= gap and i <= gap + 2:
+			if i == gap or i == gap + 1:
 				continue
 			spawn_attack(
 				Vector2(60.0 + float(i) * 100.0, 20.0),
@@ -1877,7 +1878,7 @@ func pattern_bee_fire_storm():
 				18.0,
 				"fire"
 			)
-		gap = clampi(gap + randi_range(-1, 1), 0, 5)
+		gap = clampi(gap + randi_range(-1, 1), 0, 6)
 		await get_tree().create_timer(0.8).timeout
 
 	for i in 2:
@@ -1942,9 +1943,9 @@ func pattern_bee_inferno():
 		spawn_edge_hazard(24.0)
 		await get_tree().create_timer(0.25).timeout
 
-	var gap := randi_range(0, 5)
+	var gap := randi_range(0, 6)
 	for i in 8:
-		if i >= gap and i <= gap + 2:
+		if i == gap or i == gap + 1:
 			continue
 		spawn_attack(
 			Vector2(60.0 + float(i) * 100.0, 20.0),

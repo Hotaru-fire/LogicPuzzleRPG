@@ -48,7 +48,9 @@ const ULTIMATE_STARTING_COOLDOWN := 2
 const RUN_SUCCESS_CHANCE := 0.5
 
 # Brief invulnerability after the hero is hit.
-const PLAYER_INVULNERABLE_MSEC := 500
+const PLAYER_INVULNERABLE_MSEC := 250
+## Bosses hit this much harder now that players asked for a challenge.
+const BOSS_DAMAGE_MULTIPLIER := 1.5
 
 # Faster puzzle clears have a higher chance to boost the follow-up attack.
 const PUZZLE_SPEED_BONUS_MIN_CHANCE := 0.2
@@ -246,7 +248,7 @@ const PRIESTESS_SUPPORT_INTERVAL := 1
 const PRIESTESS_LEVELS_PER_PLAYER_LEVEL := 2
 const PRIESTESS_LEVEL_HEAD_START := 1
 # Turns each Priestess skill stays on cooldown after being used.
-const PRIESTESS_SKILL_COOLDOWN := 3
+const PRIESTESS_SKILL_COOLDOWN := 5
 ## Her healing and shielding are reduced to this fraction of their base.
 const PRIESTESS_SUPPORT_MULTIPLIER := 0.35
 const PRIESTESS_LIFESTEAL_RATIO := 0.004
@@ -307,6 +309,7 @@ var boss_rage := 0
 var _speech_tween: Tween
 var _antichristos_attack_index := 0
 var _antichristos_phase2 := false
+var _antichristos_revived := false
 
 var _hellboss_max_hp := 0
 var _hellboss_revived := false
@@ -861,6 +864,10 @@ func _casiphia_resurrect() -> void:
 	boss_hp_bar.max_value = maxf(boss_hp_bar.max_value, float(_hellboss_max_hp))
 	boss_hp_bar.value = enemy_hp
 	_update_casiphia_label()
+	# Second phase: her love stokes Porcillion's heat to the maximum.
+	_hellboss_phase2 = true
+	_porcillion_heat = HELLBOSS_MAX_HEAT
+	_update_porcillion_heat_label()
 	_spawn_screen_flash(Color(1.0, 0.45, 0.8), 0.6, 0.6)
 	_spawn_floating_text(
 		"RESURRECTED",
@@ -894,6 +901,36 @@ func _minotaur_enrage() -> void:
 	)
 	AudioManager.play_sfx(&"level_up", -3.0)
 	_show_boss_speech("Enough! Now you face the beast!", 3.0)
+	await get_tree().create_timer(1.2).timeout
+
+
+## Antichristos' second phase: he rises at half health, enraged, with faster
+## and denser dodge patterns.
+func _antichristos_ascend() -> void:
+	_antichristos_revived = true
+	_antichristos_phase2 = true
+	var maximum := maxi(int(round(boss_hp_bar.max_value)), 1)
+	enemy_hp = maxi(int(round(float(maximum) * 0.5)), 1)
+	boss_hp_bar.value = enemy_hp
+	boss_rage = 10
+	_update_rage_ui()
+	if is_instance_valid(dodge_battle):
+		dodge_battle.set("antichristos_rage", boss_rage)
+	_spawn_screen_flash(Color(0.62, 0.2, 1.0), 0.85, 0.8)
+	_shake_screen(24.0, 0.6)
+	_spawn_floating_text(
+		"ASCENDED!",
+		enemy_sprite.global_position,
+		Color(0.8, 0.4, 1.0),
+		46,
+		100.0,
+		1.2
+	)
+	AudioManager.play_sfx(&"level_up", -3.0)
+	_show_boss_speech(
+		"My god has not abandoned me... he has made me HIS!",
+		3.4
+	)
 	await get_tree().create_timer(1.2).timeout
 
 
@@ -2239,6 +2276,9 @@ func _calculate_enemy_damage() -> int:
 				1
 			)
 	var defense := maxi(PlayerData.saved_defense, 0)
+	# Every boss hits harder in this difficulty pass.
+	if enemy_type == "boss":
+		base = maxi(int(round(float(base) * BOSS_DAMAGE_MULTIPLIER)), 1)
 	var mitigation := clampf(float(defense) / float(defense + 80), 0.0, 0.45)
 	var reduced := int(round(float(base) * (1.0 - mitigation)))
 	return maxi(reduced, 1)
@@ -2414,6 +2454,10 @@ func damage_boss(amount: int, is_ultimate := false) -> void:
 	# enraged.
 	if _is_minotaur() and enemy_hp <= 0 and not _minotaur_enraged:
 		await _minotaur_enrage()
+
+	# Antichristos ascends once at 0 HP, returning at half health in a rage.
+	if _is_antichristos() and enemy_hp <= 0 and not _antichristos_revived:
+		await _antichristos_ascend()
 
 	if enemy_hp <= 0:
 		enemy_hp = 0
