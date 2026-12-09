@@ -99,7 +99,7 @@ func save_progress() -> bool:
 
 
 func _resolve_checkpoint_character_class() -> String:
-	if Session.selected_character in ["Knight", "Mage", "Thief", "Archer"]:
+	if Session.selected_character in ["Knight", "Mage", "Archer"]:
 		return Session.selected_character
 
 	match PlayerData.selected_character:
@@ -107,8 +107,6 @@ func _resolve_checkpoint_character_class() -> String:
 			return "Knight"
 		2:
 			return "Mage"
-		3:
-			return "Thief"
 		4:
 			return "Archer"
 		_:

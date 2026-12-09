@@ -7,6 +7,7 @@ extends "res://scripts/enemies/boss/boss.gd"
 
 const DIALOGUE_BOX_SCENE = preload("res://scenes/dialogue/DialogueBox.tscn")
 const FIRE_AURA_SCRIPT = preload("res://scripts/effects/fire_aura.gd")
+const PATHFINDER_SCRIPT = preload("res://scripts/dungeon/dungeon_pathfinder.gd")
 const APPROACH_SPEED := 80.0
 ## How close the hero walks before the dialogue starts.
 const APPROACH_DISTANCE := 70.0
@@ -86,7 +87,8 @@ func _play_forced_intro(body: Node2D) -> void:
 
 
 ## Walks the hero toward Nick before the intro dialogue, stopping at a close
-## distance so the two are face to face.
+## distance so the two are face to face. Uses an A* path so neither the hero
+## nor the Priestess passes through walls.
 func _walk_player_to_boss(body: Node2D) -> void:
 	if not is_instance_valid(body):
 		return
@@ -100,31 +102,97 @@ func _walk_player_to_boss(body: Node2D) -> void:
 	var stop_position := (
 		global_position + direction.normalized() * APPROACH_DISTANCE
 	)
-	var walk_direction := stop_position - body.global_position
-	var facing := _direction_name(walk_direction)
-	var sprite := body.get_node_or_null("Knight") as AnimatedSprite2D
-	if (
-		sprite != null
-		and sprite.sprite_frames != null
-		and sprite.sprite_frames.has_animation("walk_" + facing)
-	):
-		sprite.play("walk_" + facing)
 
-	var walk_time := walk_direction.length() / APPROACH_SPEED
-	var tween := create_tween()
-	tween.tween_property(body, "global_position", stop_position, walk_time)
-	await tween.finished
+	# Freeze the Priestess' follow so she walks the path too.
+	var priestess := get_tree().get_first_node_in_group(
+		"priestess_companion"
+	) as Node2D
+	var priestess_was_processing := false
+	if is_instance_valid(priestess):
+		priestess_was_processing = priestess.is_physics_processing()
+		priestess.set_physics_process(false)
+
+	await _walk_with_pathfinding(body, stop_position)
+
+	if is_instance_valid(priestess) and is_instance_valid(body):
+		await _walk_with_pathfinding(
+			priestess, body.global_position + Vector2(-48.0, 0.0)
+		)
+		priestess.set_physics_process(priestess_was_processing)
 
 	if not is_instance_valid(body):
 		return
 	if body.has_method("face_toward"):
 		body.call("face_toward", global_position)
+	var facing := _direction_name(global_position - body.global_position)
+	var sprite := body.get_node_or_null("Knight") as AnimatedSprite2D
 	if (
 		sprite != null
 		and sprite.sprite_frames != null
 		and sprite.sprite_frames.has_animation("idle_" + facing)
 	):
 		sprite.play("idle_" + facing)
+
+
+## Walks [param node] to [param target] along an A* path that respects walls.
+func _walk_with_pathfinding(node: Node2D, target: Vector2) -> void:
+	var path := _find_walk_path(node.global_position, target)
+	if path.is_empty():
+		# Never clip through a wall: only go straight when it is clear.
+		if not _is_line_clear(node.global_position, target):
+			return
+		path = PackedVector2Array([target])
+
+	for point in path:
+		if not is_instance_valid(node):
+			return
+		if node.global_position.distance_to(point) < 4.0:
+			continue
+		var direction := point - node.global_position
+		_play_walk_animation(node, direction)
+		var walk_time := direction.length() / APPROACH_SPEED
+		var tween := create_tween()
+		tween.tween_property(node, "global_position", point, walk_time)
+		await tween.finished
+
+
+func _is_line_clear(from: Vector2, to: Vector2) -> bool:
+	var pathfinder = PATHFINDER_SCRIPT.new()
+	var margin := 120.0
+	var bounds := Rect2(
+		Vector2(minf(from.x, to.x), minf(from.y, to.y))
+		- Vector2(margin, margin),
+		Vector2(absf(from.x - to.x), absf(from.y - to.y))
+		+ Vector2(margin * 2.0, margin * 2.0)
+	)
+	pathfinder.build(get_world_2d().direct_space_state, bounds, 24.0)
+	return pathfinder.line_is_clear(from, to)
+
+
+func _find_walk_path(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var pathfinder = PATHFINDER_SCRIPT.new()
+	var margin := 220.0
+	var bounds := Rect2(
+		Vector2(minf(from.x, to.x), minf(from.y, to.y))
+		- Vector2(margin, margin),
+		Vector2(absf(from.x - to.x), absf(from.y - to.y))
+		+ Vector2(margin * 2.0, margin * 2.0)
+	)
+	pathfinder.build(get_world_2d().direct_space_state, bounds, 24.0)
+	return pathfinder.find_path(from, to)
+
+
+func _play_walk_animation(node: Node2D, direction: Vector2) -> void:
+	var facing := _direction_name(direction)
+	var sprite := node.get_node_or_null("Knight") as AnimatedSprite2D
+	if sprite == null:
+		sprite = node.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	if sprite.sprite_frames.has_animation("walk_" + facing):
+		sprite.play("walk_" + facing)
+	elif sprite.sprite_frames.has_animation("walk"):
+		sprite.play("walk")
 
 
 func _direction_name(direction: Vector2) -> String:

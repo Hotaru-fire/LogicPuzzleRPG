@@ -418,6 +418,13 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_rage_fill")
 max_value = 10.0
 show_percentage = false
 
+[node name="EnemyStatusLabel" type="Label" parent="CanvasLayer/MarginContainerBoss/BossUI"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.75, 1)
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 2
+autowrap_mode = 3
+
 [node name="MarginContainerPlayer" type="MarginContainer" parent="CanvasLayer" unique_id=166987519]
 offset_right = 382.0
 offset_bottom = 25.0
@@ -473,6 +480,12 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.9411765, 0.84313726, 0.77254903, 1)
 theme_override_fonts/font = ExtResource("5_x5lu0")
 text = "Name"
+
+[node name="PlayerStatusLabel" type="Label" parent="CanvasLayer/MarginContainerPlayer/PlayerUI"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.8, 1, 1)
+theme_override_font_sizes/font_size = 11
+autowrap_mode = 3
 
 [node name="SpeechBubble" type="PanelContainer" parent="CanvasLayer" unique_id=1676235439]
 visible = false

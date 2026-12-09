@@ -4,6 +4,8 @@ extends Node
 
 
 const MINOTAUR_SCENE = preload("res://scenes/enemies/minotaur.tscn")
+const MERCHANT_SCENE = preload("res://scenes/NPC/WanderingMerchant.tscn")
+const GOLD_COIN_SCENE = preload("res://scenes/effects/GoldCoin.tscn")
 const PLAYER_SPAWN_GUARD = preload("res://scripts/dungeon/player_spawn_guard.gd")
 const DIALOGUE_BOX_SCENE = preload("res://scenes/dialogue/DialogueBox.tscn")
 const FIRST_FLOOR := "res://scenes/maps/levels/Floor 1/dungeon_1_floor.tscn"
@@ -150,6 +152,16 @@ func _ensure_floor_starting_level(path: String) -> void:
 	)
 
 
+## Drops coins earned while the dungeon was stashed for a battle.
+func _process(_delta: float) -> void:
+	if BattleData.pending_gold_drop <= 0 or not is_instance_valid(current_floor):
+		return
+	var amount := BattleData.pending_gold_drop
+	var at := BattleData.pending_gold_drop_position
+	BattleData.pending_gold_drop = 0
+	drop_gold(amount, at)
+
+
 func load_floor(
 	path: String,
 	move_player := true,
@@ -229,6 +241,7 @@ func load_floor(
 	_loading_floor = false
 	if move_player:
 		_spawn_room_encounters()
+		_spawn_wandering_merchant()
 		if _is_boss_floor() and minotaur_spawned:
 			_play_boss_intro()
 		# Autosave on every dungeon/room entry, not only on the first load.
@@ -323,6 +336,111 @@ func _autosave_area_entry() -> void:
 
 	if not Session.is_logged_in():
 		print("Area-entry checkpoint cached for this offline session.")
+
+
+## Spends the dropped gold as coin pickups around [param at] (world space).
+func drop_gold(amount: int, at: Vector2) -> void:
+	if amount <= 0 or not is_instance_valid(current_floor):
+		return
+	var coin_count := clampi(int(ceil(float(amount) / 25.0)), 1, 6)
+	var remaining := amount
+	for index in coin_count:
+		var coin := GOLD_COIN_SCENE.instantiate()
+		var share := int(
+			ceil(float(remaining) / float(coin_count - index))
+		)
+		remaining -= share
+		coin.amount = share
+		coin.position = (
+			current_floor.to_local(at)
+			+ Vector2(randf_range(-28.0, 28.0), randf_range(-18.0, 18.0))
+		)
+		current_floor.add_child(coin)
+
+
+## Places the Wandering Merchant at a random spot on Floor 1 and Floor 2
+## (including their rooms).
+func _spawn_wandering_merchant() -> void:
+	if not is_instance_valid(current_floor):
+		return
+	var path := current_floor.scene_file_path
+	if not (
+		path.begins_with("res://scenes/maps/levels/Floor 1/")
+		or path.begins_with("res://scenes/maps/levels/Floor 2/")
+	):
+		return
+	if current_floor.get_node_or_null("WanderingMerchant") != null:
+		return
+
+	var merchant := MERCHANT_SCENE.instantiate() as Node2D
+	if merchant == null:
+		return
+
+	# Candidate spots, preferred in this order: enemy spawn markers, then the
+	# room's entry markers. Every spot is checked against the walls.
+	var candidates: Array[Vector2] = []
+	var spawn_points := current_floor.get_node_or_null("EnemySpawnPoints")
+	if spawn_points != null:
+		var points := spawn_points.get_children()
+		points.shuffle()
+		for point in points:
+			if point is Node2D:
+				candidates.append((point as Node2D).position)
+	for marker_name in [
+		"RoomEntry", "DungeonSpawn", "HellGateReturn", "RoomEntry2"
+	]:
+		var marker := current_floor.get_node_or_null(marker_name) as Node2D
+		if marker != null:
+			candidates.append(marker.position)
+
+	for candidate in candidates:
+		for attempt in 4:
+			var offset := Vector2.ZERO
+			if attempt > 0:
+				offset = Vector2(
+					randf_range(-24.0, 24.0), randf_range(-20.0, 20.0)
+				)
+			var spot: Vector2 = candidate + offset
+			if not _is_merchant_spot_clear(spot):
+				continue
+			merchant.name = "WanderingMerchant"
+			merchant.position = spot
+			current_floor.add_child(merchant)
+			print("Wandering Merchant spawned at: ", merchant.global_position)
+			return
+
+	merchant.queue_free()
+	push_warning("No clear spot found for the Wandering Merchant.")
+
+
+## True when a merchant-sized circle at [param local_position] is free of
+## walls (characters and areas are ignored).
+func _is_merchant_spot_clear(local_position: Vector2) -> bool:
+	if not is_instance_valid(current_floor):
+		return false
+	var space := current_floor.get_world_2d().direct_space_state
+	if space == null:
+		return false
+
+	var shape := CircleShape2D.new()
+	shape.radius = 12.0
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(
+		0.0, current_floor.to_global(local_position)
+	)
+	query.collision_mask = 1
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+
+	for hit in space.intersect_shape(query, 8):
+		var collider: Object = hit.get("collider")
+		if collider == null:
+			continue
+		if collider is CharacterBody2D or collider is Area2D:
+			continue
+		return false
+	return true
 
 
 func spawn_minotaur() -> void:

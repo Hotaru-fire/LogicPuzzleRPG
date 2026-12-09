@@ -1,46 +1,21 @@
 extends Control
-## Ending and credits, shown after Nick Bielzabub is defeated and the
-## Princess is rescued.
+## Ending and credits, shown after Nick is defeated and the Princess rescued.
+## The whole layout - title, story, every credit line and the return button -
+## lives in ending.tscn so it can be edited in the editor. This script only
+## fills in the state-dependent bits and runs the fade / credits scroll.
 
 const MAIN_MENU_SCENE := "res://scenes/main/MainMenu.tscn"
-const TITLE_FONT = preload("res://assets/fonts/upheaval/upheavtt.ttf")
-const BODY_FONT = preload("res://assets/fonts/upheaval/upheavtt.ttf")
-const BOLD_FONT = preload("res://assets/fonts/upheaval/upheavtt.ttf")
 
-const CREDITS := [
-	"A LOGICAL PUZZLER RPG",
-	"",
-	"STARRING",
-	"The Hero  ·  The Priestess  ·  The Princess",
-	"",
-	"VILLAINS",
-	"Juhantor, The Bison Guardian",
-	"Antichristos Petros Kapunis",
-	"Nick Bielzabub, Lord of the Catwalk",
-	"",
-	"WITH",
-	"Casiphia  ·  Porcillion  ·  the denizens of the dungeon",
-	"",
-	"MADE WITH",
-	"Godot Engine",
-	"",
-	"MUSIC & SOUND",
-	"The AudioManager library",
-	"",
-	"ART & CHARACTERS",
-	"The project character packs",
-	"",
-	"DESIGN & CODE",
-	"The LogicalPuzzlerpg team",
-	"",
-	"SPECIAL THANKS",
-	"Every hero who kept dodging.",
-	"",
-	"THE END",
-]
+@onready var _column: VBoxContainer = $Center/Column
+@onready var _title: Label = $Center/Column/Title
+@onready var _story: Label = $Center/Column/Story
+@onready var _glow: TextureRect = $Glow
+@onready var _vignette: TextureRect = $Vignette
+@onready var _credits_scroll: ScrollContainer = \
+	$Center/Column/CreditsMargin/CreditsScroll
+@onready var _return_button: Button = \
+	$Center/Column/ButtonRow/ReturnButton
 
-var _credits_scroll: ScrollContainer
-var _column: VBoxContainer
 ## True when the final boss has been defeated: the full ending plays.
 ## Opened from the main menu before that, the scene is just the credits.
 var _is_true_ending := false
@@ -50,133 +25,74 @@ func _ready() -> void:
 	_is_true_ending = Session.cleared_spawns.has("hellboss_defeated")
 	Session.stop_gameplay_time()
 	AudioManager.play_music(&"menu")
-	_build_ui()
+
+	_title.text = (
+		"THE PRINCESS IS FREE" if _is_true_ending else "CREDITS"
+	)
+	_story.visible = _is_true_ending
+	if _glow.texture == null:
+		_glow.texture = _make_glow_texture()
+	if is_instance_valid(_vignette) and _vignette.texture == null:
+		_vignette.texture = _make_vignette_texture()
+	_add_embers()
+	_pulse_glow()
+	if not _return_button.pressed.is_connected(_on_return_pressed):
+		_return_button.pressed.connect(_on_return_pressed)
 	_animate_in()
 
 
-func _build_ui() -> void:
-	var backdrop := ColorRect.new()
-	backdrop.color = Color(0.02, 0.01, 0.04, 1.0)
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(backdrop)
+## Darkened edges so the text pops against the castle backdrop.
+func _make_vignette_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.02, 0.01, 0.04, 0.0))
+	gradient.add_point(0.55, Color(0.02, 0.01, 0.04, 0.25))
+	gradient.set_color(1, Color(0.01, 0.0, 0.02, 0.92))
 
-	# Soft pink Hell-light behind the title.
-	var glow := TextureRect.new()
-	glow.texture = _make_glow_texture()
-	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	glow.stretch_mode = TextureRect.STRETCH_SCALE
-	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(glow)
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 256
+	texture.height = 256
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.45)
+	texture.fill_to = Vector2(1.0, 1.0)
+	return texture
 
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
 
-	var column := VBoxContainer.new()
-	column.name = "Column"
-	column.custom_minimum_size = Vector2(780, 0)
-	column.add_theme_constant_override("separation", 10)
-	center.add_child(column)
-	_column = column
+## Slow drifting embers for atmosphere.
+func _add_embers() -> void:
+	if has_node("Embers"):
+		return
+	var embers := CPUParticles2D.new()
+	embers.name = "Embers"
+	embers.amount = 40
+	embers.lifetime = 6.0
+	embers.preprocess = 4.0
+	embers.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	embers.emission_rect_extents = get_viewport_rect().size * 0.5
+	embers.position = get_viewport_rect().size * 0.5
+	embers.direction = Vector2.UP
+	embers.spread = 20.0
+	embers.gravity = Vector2(0.0, -8.0)
+	embers.initial_velocity_min = 6.0
+	embers.initial_velocity_max = 22.0
+	embers.scale_amount_min = 0.1
+	embers.scale_amount_max = 0.35
+	embers.color = Color(1.0, 0.45, 0.2, 0.5)
+	embers.texture = _glow.texture
+	add_child(embers)
+	move_child(embers, 1)
 
-	var title := Label.new()
-	title.name = "Title"
-	title.text = (
-		"THE PRINCESS IS FREE" if _is_true_ending else "CREDITS"
+
+func _pulse_glow() -> void:
+	if not is_instance_valid(_glow):
+		return
+	var pulse := create_tween().set_loops()
+	pulse.tween_property(_glow, "modulate:a", 0.65, 1.6).set_trans(
+		Tween.TRANS_SINE
 	)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_override("font", TITLE_FONT)
-	title.add_theme_font_size_override("font_size", 46)
-	title.add_theme_color_override("font_color", Color(1.0, 0.84, 0.42))
-	title.add_theme_color_override(
-		"font_outline_color", Color(0.16, 0.02, 0.08)
+	pulse.tween_property(_glow, "modulate:a", 1.0, 1.9).set_trans(
+		Tween.TRANS_SINE
 	)
-	title.add_theme_constant_override("outline_size", 8)
-	column.add_child(title)
-
-	var story := Label.new()
-	story.name = "Story"
-	story.text = (
-		"Nick Bielzabub's catwalk goes dark. The Hellboss Layer falls silent,\n"
-		+ "and the Princess walks free at last."
-	)
-	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	story.add_theme_font_override("font", BODY_FONT)
-	story.add_theme_font_size_override("font_size", 17)
-	story.add_theme_color_override("font_color", Color(0.9, 0.82, 0.95))
-	story.visible = _is_true_ending
-	column.add_child(story)
-
-	var credits_heading := Label.new()
-	credits_heading.text = "CREDITS"
-	credits_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	credits_heading.add_theme_font_override("font", TITLE_FONT)
-	credits_heading.add_theme_font_size_override("font_size", 20)
-	credits_heading.add_theme_color_override(
-		"font_color", Color(0.78, 0.5, 0.95)
-	)
-	column.add_child(credits_heading)
-
-	var credits_margin := MarginContainer.new()
-	credits_margin.custom_minimum_size = Vector2(0, 330)
-	credits_margin.add_theme_constant_override("margin_left", 40)
-	credits_margin.add_theme_constant_override("margin_right", 40)
-	column.add_child(credits_margin)
-
-	_credits_scroll = ScrollContainer.new()
-	_credits_scroll.name = "CreditsScroll"
-	_credits_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_credits_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	credits_margin.add_child(_credits_scroll)
-
-	var credits_box := VBoxContainer.new()
-	credits_box.name = "CreditsBox"
-	credits_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	credits_box.add_theme_constant_override("separation", 4)
-	_credits_scroll.add_child(credits_box)
-
-	for index in range(CREDITS.size()):
-		var line: String = CREDITS[index]
-		var label := Label.new()
-		label.text = line
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.add_theme_font_override(
-			"font",
-			BOLD_FONT if _is_heading_line(index) else BODY_FONT
-		)
-		label.add_theme_font_size_override(
-			"font_size", 17 if _is_heading_line(index) else 15
-		)
-		label.add_theme_color_override(
-			"font_color",
-			Color(1.0, 0.82, 0.45)
-			if _is_heading_line(index)
-			else Color(0.86, 0.84, 0.92)
-		)
-		credits_box.add_child(label)
-
-	var button_row := HBoxContainer.new()
-	button_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_child(button_row)
-
-	var return_button := Button.new()
-	return_button.name = "ReturnButton"
-	return_button.text = "Return to Main Menu"
-	return_button.custom_minimum_size = Vector2(260, 46)
-	return_button.pressed.connect(_on_return_pressed)
-	button_row.add_child(return_button)
-
-
-func _is_heading_line(index: int) -> bool:
-	var line: String = CREDITS[index]
-	if line.is_empty():
-		return false
-	var previous_is_blank := index == 0 or str(CREDITS[index - 1]).is_empty()
-	return previous_is_blank and line == line.to_upper()
 
 
 func _make_glow_texture() -> GradientTexture2D:

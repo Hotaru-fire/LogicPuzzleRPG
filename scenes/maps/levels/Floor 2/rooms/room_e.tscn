@@ -1250,7 +1250,7 @@ tile_map_data = PackedByteArray("AAAEAAUAAAAAAAEAAAAFAAMAAwAAAAAAAAA5AAMAAwAAAAA
 tile_set = SubResource("TileSet_yf5fn")
 
 [node name="RoomEntry" type="Marker2D" parent="." unique_id=1641843743]
-position = Vector2(1032, 536)
+position = Vector2(263, 104)
 
 [node name="DungeonSpawn" type="Marker2D" parent="." unique_id=52148152]
 position = Vector2(1032, 536)

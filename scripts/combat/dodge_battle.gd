@@ -6,6 +6,9 @@ signal player_hit
 var attacks := []
 var antichristos_rage := 0
 var beelzebub_rage := 0
+## Room H's Nick uses faster, more frequent homing flames. The Hell Layer
+## keeps the slower ones.
+var fast_homing := false
 ## Damage multiplier of the last projectile that hit the player.
 var last_hit_damage_multiplier := 1.0
 ## Flat damage override of the last projectile (0 = use the normal damage).
@@ -131,7 +134,10 @@ func spawn_attack(
 	var collision = CollisionShape2D.new()
 	var shape = RectangleShape2D.new()
 
-	shape.size = Vector2(attack_size, attack_size)
+	if style == "fire_beam" or style == "unholy_laser":
+		shape.size = Vector2(attack_size * 5.0, attack_size * 0.55)
+	else:
+		shape.size = Vector2(attack_size, attack_size)
 	collision.shape = shape
 
 	attack.add_child(collision)
@@ -155,6 +161,22 @@ func spawn_attack(
 			_add_imp_fire_visual(attack, attack_size, color)
 		"succubus_heart":
 			_add_succubus_heart_visual(attack, attack_size, color)
+		"axe":
+			_add_axe_visual(attack, attack_size, color)
+			if direction != Vector2.ZERO:
+				attack.rotation = direction.angle()
+		"spear":
+			_add_spear_visual(attack, attack_size, color)
+			if direction != Vector2.ZERO:
+				attack.rotation = direction.angle()
+		"fire_beam":
+			_add_fire_beam_visual(attack, attack_size, color)
+			if direction != Vector2.ZERO:
+				attack.rotation = direction.angle()
+		"unholy_laser":
+			_add_unholy_laser_visual(attack, attack_size, color)
+			if direction != Vector2.ZERO:
+				attack.rotation = direction.angle()
 		_:
 			var visual = Polygon2D.new()
 			var half := attack_size * 0.5
@@ -174,6 +196,7 @@ func spawn_attack(
 	attack.position = _clamp_spawn_position(start_position)
 	attack.set_meta("direction", direction)
 	attack.set_meta("speed", speed)
+	attack.set_meta("style", style)
 	attack.set_meta("damage_multiplier", damage_multiplier)
 	# Tridents are shown first and only fly one second later.
 	if style == "trident":
@@ -183,6 +206,7 @@ func spawn_attack(
 
 	attacks.append(attack)
 
+	_spawn_spark_burst(attack.position, color)
 	print("Attack spawned!")
 	return attack
 
@@ -601,6 +625,305 @@ func _add_spear_visual(
 	attack.add_child(guard)
 
 
+# ---------------------------------------------------------------------------
+# NICK'S HOMING FIRE, EXPLOSIONS AND BEAM VOLLEYS
+# ---------------------------------------------------------------------------
+const EXPLOSION_RADIUS := 58.0
+
+var _soft_texture: GradientTexture2D
+
+
+func _random_edge_position() -> Vector2:
+	var bounds := get_battle_bounds()
+	var margin := 24.0
+	match randi_range(0, 3):
+		0:
+			return Vector2(
+				randf_range(margin, bounds.size.x - margin), margin
+			)
+		1:
+			return Vector2(
+				bounds.size.x - margin,
+				randf_range(margin, bounds.size.y - margin)
+			)
+		2:
+			return Vector2(
+				randf_range(margin, bounds.size.x - margin),
+				bounds.size.y - margin
+			)
+		_:
+			return Vector2(
+				margin, randf_range(margin, bounds.size.y - margin)
+			)
+
+
+## A homing flame: chases the hero for 1.5 s, then explodes.
+func _spawn_homing_fire() -> void:
+	var origin := _random_edge_position()
+	var target: Vector2 = $BattleBox/Player.position
+	var direction := (target - origin).normalized()
+	var fire = spawn_attack(
+		origin, direction, 60.0, Color(1.0, 0.4, 0.05), 20.0, "fire"
+	)
+	if fire == null:
+		return
+	fire.set_meta("homing_delay", 0.2)
+	fire.set_meta("homing_time", 1.5)
+	fire.set_meta("homing_speed", 130.0 if fast_homing else 95.0)
+	fire.set_meta("explode_on_end", true)
+	fire.set_meta("explosion_damage", 10)
+
+
+## Replaces the despawn with a fiery explosion that hurts nearby heroes.
+func _explode_homing_attack(attack: Area2D) -> void:
+	var explosion_position: Vector2 = attack.position
+	_spawn_explosion_visual(explosion_position)
+	var player_node := $BattleBox/Player as Node2D
+	if (
+		is_instance_valid(player_node)
+		and player_node.position.distance_to(explosion_position)
+		<= EXPLOSION_RADIUS
+	):
+		last_hit_flat_damage = int(attack.get_meta("explosion_damage", 10))
+		last_hit_damage_multiplier = 1.0
+		player_hit.emit()
+	attack.queue_free()
+
+
+func _spawn_explosion_visual(at: Vector2) -> void:
+	var ring := Line2D.new()
+	ring.width = 4.0
+	ring.default_color = Color(1.0, 0.55, 0.15, 0.9)
+	ring.closed = true
+	var points := PackedVector2Array()
+	for index in 20:
+		var angle := TAU * float(index) / 20.0
+		points.append(Vector2(cos(angle), sin(angle)) * 12.0)
+	ring.points = points
+	ring.position = at
+	ring.z_index = 20
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	ring.material = material
+	$BattleBox/AttackContainer.add_child(ring)
+	var tween := ring.create_tween().set_parallel(true)
+	tween.tween_property(ring, "scale", Vector2(4.5, 4.5), 0.35)
+	tween.tween_property(ring, "modulate:a", 0.0, 0.35)
+	tween.finished.connect(ring.queue_free)
+
+	_spawn_burst(at, 24, Color(1.0, 0.5, 0.1, 0.9), 0.55, 180.0)
+
+
+## Small one-shot particle burst used for impacts and explosions.
+func _spawn_burst(
+	at: Vector2,
+	amount: int,
+	color: Color,
+	lifetime: float,
+	max_speed: float
+) -> void:
+	var burst := CPUParticles2D.new()
+	burst.amount = amount
+	burst.lifetime = lifetime
+	burst.one_shot = true
+	burst.explosiveness = 0.95
+	burst.spread = 180.0
+	burst.gravity = Vector2(0.0, 120.0)
+	burst.initial_velocity_min = max_speed * 0.2
+	burst.initial_velocity_max = max_speed
+	burst.scale_amount_min = 0.2
+	burst.scale_amount_max = 0.6
+	burst.color = color
+	burst.texture = _make_soft_texture()
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	burst.material = material
+	$BattleBox/AttackContainer.add_child(burst)
+	burst.position = at
+	burst.emitting = true
+	var tween := burst.create_tween()
+	tween.tween_interval(lifetime + 0.3)
+	tween.tween_callback(burst.queue_free)
+
+
+func _spawn_spark_burst(at: Vector2, color: Color) -> void:
+	_spawn_burst(
+		at, 6, Color(color.r, color.g, color.b, 0.8), 0.3, 70.0
+	)
+
+
+## Soft radial dot used by the particle bursts (cached).
+func _make_soft_texture() -> GradientTexture2D:
+	if _soft_texture != null:
+		return _soft_texture
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1.0, 0.95, 0.7, 1.0))
+	gradient.add_point(0.4, Color(1.0, 0.5, 0.15, 0.7))
+	gradient.set_color(1, Color(0.3, 0.0, 0.0, 0.0))
+
+	_soft_texture = GradientTexture2D.new()
+	_soft_texture.gradient = gradient
+	_soft_texture.width = 32
+	_soft_texture.height = 32
+	_soft_texture.fill = GradientTexture2D.FILL_RADIAL
+	_soft_texture.fill_from = Vector2(0.5, 0.5)
+	_soft_texture.fill_to = Vector2(1.0, 0.5)
+	return _soft_texture
+
+
+## A long, glowing fire beam that points along its travel direction.
+func _add_fire_beam_visual(
+	attack: Area2D,
+	attack_size: float,
+	color: Color
+) -> void:
+	var half_length := attack_size * 2.5
+	var half_thickness := attack_size * 0.32
+
+	var outer := Polygon2D.new()
+	outer.polygon = PackedVector2Array([
+		Vector2(-half_length, -half_thickness),
+		Vector2(half_length - 6.0, -half_thickness * 0.5),
+		Vector2(half_length + 10.0, 0.0),
+		Vector2(half_length - 6.0, half_thickness * 0.5),
+		Vector2(-half_length, half_thickness),
+	])
+	outer.color = color
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	outer.material = material
+	attack.add_child(outer)
+
+	var core := Polygon2D.new()
+	core.polygon = PackedVector2Array([
+		Vector2(-half_length, -half_thickness * 0.4),
+		Vector2(half_length - 8.0, -half_thickness * 0.2),
+		Vector2(half_length + 6.0, 0.0),
+		Vector2(half_length - 8.0, half_thickness * 0.2),
+		Vector2(-half_length, half_thickness * 0.4),
+	])
+	core.color = Color(1.0, 0.95, 0.7, 0.95)
+	core.material = material
+	attack.add_child(core)
+
+
+## One trident appears at an edge and fires a fire beam at the hero (20 dmg).
+func _spawn_trident_beam() -> void:
+	var origin := _random_edge_position()
+	var target: Vector2 = $BattleBox/Player.position
+	var direction := (target - origin).normalized()
+	var trident = spawn_attack(
+		origin, direction, 0.0, Color(1.0, 0.6, 0.2), 22.0, "trident", 1.6
+	)
+	if trident != null:
+		# Charge for a full second before the beam fires.
+		var charge := trident.create_tween()
+		charge.tween_property(trident, "modulate", Color(2.0, 1.5, 0.7), 1.0)
+		charge.parallel().tween_property(trident, "scale", Vector2(1.35, 1.35), 1.0)
+	await get_tree().create_timer(1.0).timeout
+	if not dodge_active:
+		return
+	target = $BattleBox/Player.position
+	direction = (target - origin).normalized()
+	var beam = spawn_attack(
+		origin, direction, 430.0, Color(1.0, 0.55, 0.15), 18.0, "fire_beam"
+	)
+	if beam != null:
+		beam.set_meta("flat_damage", 15)
+
+
+## Continually fires one trident beam volley after another for the whole
+## duration of the dodge.
+func _schedule_random_beams(total_duration: float) -> void:
+	var time_left := total_duration
+	while time_left > 0.0 and dodge_active:
+		var wait_time := randf_range(1.2, 2.0)
+		await get_tree().create_timer(wait_time).timeout
+		time_left -= wait_time
+		if not dodge_active:
+			return
+		_spawn_trident_beam()
+
+
+## Extra flavour added to every one of Nick's attack patterns.
+func _bee_signature_attacks() -> void:
+	_spawn_homing_fire()
+	await get_tree().create_timer(0.15).timeout
+
+
+## Antichristos' signature move: an unholy cross appears, charges for one
+## second, then fires a spread of unholy lasers at the hero.
+func _spawn_unholy_cross_charge() -> void:
+	var origin := Vector2(randf_range(220.0, 630.0), 20.0)
+	var cross = spawn_attack(
+		origin, Vector2.ZERO, 0.0, Color(0.78, 0.35, 1.0), 24.0, "cross", 2.0
+	)
+	if cross != null:
+		var charge := cross.create_tween()
+		charge.tween_property(cross, "scale", Vector2(1.6, 1.6), 1.0)
+		charge.parallel().tween_property(
+			cross, "modulate", Color(1.8, 1.1, 2.2), 1.0
+		)
+		# Flip the cross upside down before it fires.
+		charge.parallel().tween_property(cross, "rotation", PI, 1.0)
+
+	await get_tree().create_timer(1.0).timeout
+	if not dodge_active:
+		return
+
+	var target: Vector2 = $BattleBox/Player.position
+	for index in 3:
+		var offset := Vector2(0.0, (float(index) - 1.0) * 80.0)
+		var direction := (target + offset - origin).normalized()
+		var laser = spawn_attack(
+			origin,
+			direction,
+			420.0,
+			Color(0.8, 0.3, 1.0),
+			16.0,
+			"unholy_laser"
+		)
+		if laser != null:
+			laser.set_meta("flat_damage", 10)
+		await get_tree().create_timer(0.06).timeout
+
+
+## A long purple laser beam.
+func _add_unholy_laser_visual(
+	attack: Area2D,
+	attack_size: float,
+	color: Color
+) -> void:
+	var half_length := attack_size * 2.5
+	var half_thickness := attack_size * 0.32
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+
+	var outer := Polygon2D.new()
+	outer.polygon = PackedVector2Array([
+		Vector2(-half_length, -half_thickness),
+		Vector2(half_length - 6.0, -half_thickness * 0.5),
+		Vector2(half_length + 10.0, 0.0),
+		Vector2(half_length - 6.0, half_thickness * 0.5),
+		Vector2(-half_length, half_thickness),
+	])
+	outer.color = color
+	outer.material = material
+	attack.add_child(outer)
+
+	var core := Polygon2D.new()
+	core.polygon = PackedVector2Array([
+		Vector2(-half_length, -half_thickness * 0.4),
+		Vector2(half_length - 8.0, -half_thickness * 0.2),
+		Vector2(half_length + 6.0, 0.0),
+		Vector2(half_length - 8.0, half_thickness * 0.2),
+		Vector2(-half_length, half_thickness * 0.4),
+	])
+	core.color = Color(1.0, 0.85, 1.0, 0.95)
+	core.material = material
+	attack.add_child(core)
+
+
 func _physics_process(delta):
 	var despawn_bounds := get_battle_bounds()
 
@@ -633,7 +956,10 @@ func _physics_process(delta):
 			else:
 				var homing_time: float = attack.get_meta("homing_time", 0.0)
 				if homing_time <= 0.0:
-					attack.queue_free()
+					if bool(attack.get_meta("explode_on_end", false)):
+						_explode_homing_attack(attack)
+					else:
+						attack.queue_free()
 					attacks.remove_at(index)
 					continue
 				var target: Node2D = $BattleBox/Player as Node2D
@@ -707,7 +1033,7 @@ func pattern_center_burst():
 
 
 
-func start_boss_dodge(rage := 0):
+func start_boss_dodge(rage := 0, enraged := false):
 	clear_attacks()
 	dodge_active = true
 	hit_cooldown = false
@@ -743,10 +1069,86 @@ func start_boss_dodge(rage := 0):
 
 		_spawn_boss_rage_axes(pattern_count)
 
+		# Enraged Minotaur: random ground stomps.
+		if enraged and dodge_timer > 0 and randf() < 0.55:
+			await pattern_minotaur_stomp()
+
 		if dodge_timer > 0:
 			await get_tree().create_timer(0.3).timeout
 
 	finish_dodge()
+
+
+## Phase 2 Minotaur stomp: the arena shakes, the hero is pinned to the very
+## bottom of the dodge area, and axes are thrown at wherever he stands.
+func pattern_minotaur_stomp() -> void:
+	var bounds := get_battle_bounds()
+	var player := $BattleBox/Player as Node2D
+	var arena := $BattleBox as Control
+
+	# Ground-shake.
+	var original := arena.position
+	var shake := create_tween()
+	for step in 5:
+		shake.tween_property(
+			arena,
+			"position",
+			original + Vector2(
+				randf_range(-8.0, 8.0), randf_range(-4.0, 4.0)
+			),
+			0.04
+		)
+	shake.tween_property(arena, "position", original, 0.05)
+
+	# Stomp shockwave at the bottom.
+	var stomp_position := Vector2(425.0, bounds.size.y - 12.0)
+	var ring := Line2D.new()
+	ring.width = 5.0
+	ring.default_color = Color(1.0, 0.6, 0.2, 0.9)
+	ring.closed = true
+	var ring_points := PackedVector2Array()
+	for index in 24:
+		var angle := TAU * float(index) / 24.0
+		ring_points.append(Vector2(cos(angle), sin(angle) * 0.35) * 14.0)
+	ring.points = ring_points
+	ring.position = stomp_position
+	var ring_material := CanvasItemMaterial.new()
+	ring_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	ring.material = ring_material
+	$BattleBox/AttackContainer.add_child(ring)
+	var ring_tween := ring.create_tween().set_parallel(true)
+	ring_tween.tween_property(ring, "scale", Vector2(9.0, 9.0), 0.4)
+	ring_tween.tween_property(ring, "modulate:a", 0.0, 0.4)
+	ring_tween.finished.connect(ring.queue_free)
+
+	await get_tree().create_timer(0.2).timeout
+
+	# Pin the hero to the very bottom of the arena.
+	if is_instance_valid(player):
+		player.position = Vector2(
+			clampf(player.position.x, 30.0, bounds.size.x - 30.0),
+			bounds.size.y - 24.0
+		)
+
+	# Axes thrown at the pinned hero's location.
+	for index in 4:
+		if dodge_timer <= 0:
+			return
+		var target: Vector2 = (
+			player.position if is_instance_valid(player) else Vector2(425, 200)
+		)
+		var origin := Vector2(
+			randf_range(80.0, bounds.size.x - 80.0), 20.0
+		)
+		spawn_attack(
+			origin,
+			(target - origin).normalized(),
+			240.0,
+			Color(0.85, 0.72, 0.55),
+			20.0,
+			"axe"
+		)
+		await get_tree().create_timer(0.28).timeout
 
 
 ## Rage adds extra thrown axes, keeping each volley at 10 projectiles max.
@@ -1044,6 +1446,7 @@ func pattern_anti_sigil():
 			spawn_attack(Vector2(x, 250), Vector2.UP, _anti_speed(150.0), color, 16.0, "dagger")
 
 	await get_tree().create_timer(1.15).timeout
+	await _spawn_unholy_cross_charge()
 
 
 # CONFESSION: a falling wall with a two-column gap, then a second wall
@@ -1065,6 +1468,7 @@ func pattern_anti_confession():
 				"dagger"
 			)
 		await get_tree().create_timer(0.8).timeout
+	await _spawn_unholy_cross_charge()
 
 
 # JUDGMENT (HARD): four aimed spears from the corners, one after another.
@@ -1083,6 +1487,7 @@ func pattern_anti_judgment():
 		var direction := (target - origin).normalized()
 		spawn_attack(origin, direction, _anti_speed(130.0), color, 20.0, "cross")
 		await get_tree().create_timer(0.9).timeout
+	await _spawn_unholy_cross_charge()
 
 
 # GENUFLECTION: top and bottom walls share one gap. Kneel in it, then move
@@ -1113,6 +1518,7 @@ func pattern_anti_genuflection():
 				"dagger"
 			)
 		await get_tree().create_timer(0.75).timeout
+	await _spawn_unholy_cross_charge()
 
 
 # SERMON (HARDEST): horizontal lanes sweep in, leaving one band safe each
@@ -1135,6 +1541,7 @@ func pattern_anti_sermon():
 				"dagger"
 			)
 		await get_tree().create_timer(0.95).timeout
+	await _spawn_unholy_cross_charge()
 
 
 # =========================
@@ -1150,6 +1557,7 @@ func start_hellboss_dodge(heat: int = 0):
 	hit_cooldown = false
 	antichristos_rage = maxi(heat, 0)
 	beelzebub_rage = antichristos_rage
+	fast_homing = false
 	dodge_timer = dodge_duration + 3.0
 	visible = true
 
@@ -1158,6 +1566,7 @@ func start_hellboss_dodge(heat: int = 0):
 	print("HELLBOSS DODGE STARTED! HEAT=", antichristos_rage)
 
 	update_boss_timer()
+	_schedule_random_beams(dodge_timer)
 
 	var turn := 0
 	while dodge_timer > 0:
@@ -1339,6 +1748,7 @@ func start_beelzebub_dodge(pattern: int = 0, rage: int = 0):
 	dodge_active = true
 	hit_cooldown = false
 	beelzebub_rage = maxi(rage, 0)
+	fast_homing = true
 	dodge_timer = dodge_duration + 2.0
 	visible = true
 
@@ -1347,6 +1757,7 @@ func start_beelzebub_dodge(pattern: int = 0, rage: int = 0):
 	print("BEELZEBUB DODGE STARTED! PATTERN=", pattern, " RAGE=", beelzebub_rage)
 
 	update_boss_timer()
+	_schedule_random_beams(dodge_timer)
 
 	match pattern:
 		0:
@@ -1415,7 +1826,7 @@ func spawn_edge_hazard(
 		hazard.set_meta("homing_delay", homing_delay)
 		hazard.set_meta("homing_time", homing_time)
 		# Slow enough to be dodged, fast enough to be scary.
-		hazard.set_meta("homing_speed", 70.0)
+		hazard.set_meta("homing_speed", 130.0 if fast_homing else 95.0)
 
 
 # MEDIUM: trident sweeps with one safe lane, then one aimed trident.
@@ -1446,6 +1857,7 @@ func pattern_bee_trident_volley():
 		"trident"
 	)
 	await get_tree().create_timer(0.6).timeout
+	await _bee_signature_attacks()
 
 
 # MEDIUM: two fire rains with a wide moving gap, then side flames.
@@ -1483,9 +1895,13 @@ func pattern_bee_fire_storm():
 		)
 		await get_tree().create_timer(0.5).timeout
 
-	# A single flame clings to an edge, then hunts the player.
+	# Flames cling to the edges, then hunt the player. Room H's Nick sends
+	# more of them than the Hell Layer version.
 	spawn_edge_hazard(22.0)
+	if fast_homing:
+		spawn_edge_hazard(22.0)
 	await get_tree().create_timer(0.3).timeout
+	await _bee_signature_attacks()
 
 
 # HARDEST: aimed trident fan, crossfire, burning edges, and a fire wall.
@@ -1521,7 +1937,8 @@ func pattern_bee_inferno():
 	await get_tree().create_timer(0.5).timeout
 
 	# Burning edges cut down the player's room to maneuver.
-	for i in 2:
+	var hazard_count := 4 if fast_homing else 2
+	for i in hazard_count:
 		spawn_edge_hazard(24.0)
 		await get_tree().create_timer(0.25).timeout
 
@@ -1538,6 +1955,7 @@ func pattern_bee_inferno():
 			"fire"
 		)
 	await get_tree().create_timer(0.7).timeout
+	await _bee_signature_attacks()
 
 
 func pattern_bee_filler():

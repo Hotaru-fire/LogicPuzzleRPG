@@ -1,0 +1,294 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/idle/down/1.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/idle/down/2.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/down/1.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/down/2.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/down/3.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/down/4.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/down/5.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/down/6.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/down/7.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/down/8.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/down/9.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/idle/right/1.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/idle/right/2.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/right/1.png" id="14"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/right/2.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/right/3.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/right/4.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/right/5.png" id="18"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/right/6.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/right/7.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/right/8.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/right/9.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/idle/left/1.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/idle/left/2.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/left/1.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/left/2.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/left/3.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/left/4.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/left/5.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/left/6.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/left/7.png" id="31"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/left/8.png" id="32"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/left/9.png" id="33"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/idle/up/1.png" id="34"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/idle/up/2.png" id="35"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/up/1.png" id="36"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/up/2.png" id="37"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/up/3.png" id="38"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/up/4.png" id="39"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/up/5.png" id="40"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/up/6.png" id="41"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/up/7.png" id="42"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/up/8.png" id="43"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/walk/up/9.png" id="44"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/emote/down/1.png" id="45"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/emote/down/2.png" id="46"]
+[ext_resource type="Texture2D" path="res://assets/Characters/wandering merchant/standard/emote/down/3.png" id="47"]
+
+[resource]
+animations = [
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("1")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("2")
+}],
+"loop": 1,
+"name": &"idle_down",
+"speed": 4
+}, 
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("3")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("4")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("5")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("6")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("7")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("8")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("9")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("10")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("11")
+}],
+"loop": 1,
+"name": &"walk_down",
+"speed": 10
+}, 
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("12")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("13")
+}],
+"loop": 1,
+"name": &"idle_right",
+"speed": 4
+}, 
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("14")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("15")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("16")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("17")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("18")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("19")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("20")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("21")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("22")
+}],
+"loop": 1,
+"name": &"walk_right",
+"speed": 10
+}, 
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("23")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("24")
+}],
+"loop": 1,
+"name": &"idle_left",
+"speed": 4
+}, 
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("25")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("26")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("27")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("28")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("29")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("30")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("31")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("32")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("33")
+}],
+"loop": 1,
+"name": &"walk_left",
+"speed": 10
+}, 
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("34")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("35")
+}],
+"loop": 1,
+"name": &"idle_up",
+"speed": 4
+}, 
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("36")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("37")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("38")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("39")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("40")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("41")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("42")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("43")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("44")
+}],
+"loop": 1,
+"name": &"walk_up",
+"speed": 10
+}, 
+{
+"frames": [
+{
+"duration": 1.0,
+"texture": ExtResource("45")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("46")
+}, 
+{
+"duration": 1.0,
+"texture": ExtResource("47")
+}],
+"loop": 0,
+"name": &"emote",
+"speed": 8
+}]

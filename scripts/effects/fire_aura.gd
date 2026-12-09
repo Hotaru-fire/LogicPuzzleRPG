@@ -6,6 +6,8 @@ extends Node2D
 
 @export var radius := 42.0
 @export var ember_amount := 26
+## Recolors the aura (fire orange by default).
+@export var tint := Color(1.0, 0.45, 0.12, 0.55)
 
 var _aura: Sprite2D
 var _wisps: CPUParticles2D
@@ -20,7 +22,7 @@ func _ready() -> void:
 func _build_aura(aura_texture: GradientTexture2D) -> void:
 	_aura = Sprite2D.new()
 	_aura.texture = aura_texture
-	_aura.modulate = Color(1.0, 0.45, 0.12, 0.55)
+	_aura.modulate = tint
 	_aura.scale = Vector2(2.0, 2.0)
 	var material := CanvasItemMaterial.new()
 	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -53,7 +55,7 @@ func _build_wisps(aura_texture: GradientTexture2D) -> void:
 	_wisps.initial_velocity_max = 26.0
 	_wisps.scale_amount_min = 0.12
 	_wisps.scale_amount_max = 0.35
-	_wisps.color = Color(1.0, 0.5, 0.12, 0.55)
+	_wisps.color = Color(tint.r, tint.g, tint.b, 0.75)
 	_wisps.texture = aura_texture
 	_wisps.z_index = 1
 	var material := CanvasItemMaterial.new()

@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" uid="uid://cv4tlpntwaqg5" path="res://scripts/player/features/player_hud.gd" id="1_pstgf"]
 [ext_resource type="Script" uid="uid://dgdibaxuw0m1u" path="res://scripts/player/features/stats_panel.gd" id="2_q6doy"]
-[ext_resource type="Texture2D" uid="uid://ckoo8kx8ep18p" path="res://assets/dialogue assets/ui/x4/panels/panel_medium.png" id="2_y6yk7"]
 [ext_resource type="Script" uid="uid://dd53potgesmva" path="res://scripts/ui/pause_menu.gd" id="3_y6yk7"]
+[ext_resource type="Script" uid="uid://fp6q0svw8kwb" path="res://scripts/ui/equipment_panel.gd" id="4_equip"]
+[ext_resource type="Script" path="res://scripts/equipment/equipment_icon.gd" id="5_equip_icon"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud_panel"]
 content_margin_left = 14.0
@@ -42,14 +43,23 @@ corner_radius_top_right = 7
 corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_etgfe"]
-texture = ExtResource("2_y6yk7")
-texture_margin_left = 35.0
-texture_margin_top = 35.0
-texture_margin_right = 35.0
-texture_margin_bottom = 35.0
-expand_margin_left = 25.0
-expand_margin_right = 25.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stats"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.07450981, 0.0627451, 0.10980392, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8509804, 0.7058824, 0.427451, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f3m5i"]
 bg_color = Color(0.09019608, 0.09411765, 0.15294118, 1)
@@ -87,71 +97,9 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4v7s"]
-bg_color = Color(0.6, 0.6, 0.6, 0)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e7xy3"]
-bg_color = Color(0.7764706, 0.6509804, 0.41960785, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.9098039, 0.8392157, 0.6784314, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v1qq1"]
-bg_color = Color(0.6627451, 0.5372549, 0.3137255, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.7764706, 0.6509804, 0.41960785, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tw8da"]
-bg_color = Color(0.8509804, 0.7411765, 0.5294118, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.94509804, 0.89411765, 0.77254903, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_opoc0"]
-bg_color = Color(0.50980395, 0.47058824, 0.34509805, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.6392157, 0.5921569, 0.47058824, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6gb51"]
-bg_color = Color(0.9098039, 0.8392157, 0.6784314, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
 [node name="CanvasLayer" type="CanvasLayer" unique_id=2026103625]
 process_mode = 3
+layer = 2
 
 [node name="PlayerHUD" type="Control" parent="." unique_id=144883577]
 layout_mode = 3
@@ -168,7 +116,7 @@ offset_top = 16.0
 offset_right = 360.0
 offset_bottom = 92.0
 
-[node name="HUDPanel" type="PanelContainer" parent="PlayerHUD/MarginContainer"]
+[node name="HUDPanel" type="PanelContainer" parent="PlayerHUD/MarginContainer" unique_id=1250964859]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
 
@@ -176,10 +124,10 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_hud_panel")
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="TitleRow" type="HBoxContainer" parent="PlayerHUD/MarginContainer/HUDPanel/VBoxContainer"]
+[node name="TitleRow" type="HBoxContainer" parent="PlayerHUD/MarginContainer/HUDPanel/VBoxContainer" unique_id=1199603628]
 layout_mode = 2
 
-[node name="HealthTitle" type="Label" parent="PlayerHUD/MarginContainer/HUDPanel/VBoxContainer/TitleRow"]
+[node name="HealthTitle" type="Label" parent="PlayerHUD/MarginContainer/HUDPanel/VBoxContainer/TitleRow" unique_id=1582992212]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.9490196, 0.85882354, 0.78431374, 1)
@@ -209,25 +157,30 @@ show_percentage = false
 
 [node name="StatsPanel" type="Panel" parent="." unique_id=707532621]
 visible = false
-custom_minimum_size = Vector2(520, 620)
-custom_maximum_size = Vector2(500, 600)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 373.0
-offset_top = 21.0
-offset_right = -279.0
-offset_bottom = -27.0
+offset_left = 80.0
+offset_top = 24.0
+offset_right = -80.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_etgfe")
+theme_override_styles/panel = SubResource("StyleBoxFlat_stats")
 script = ExtResource("2_q6doy")
 
 [node name="MarginContainer" type="MarginContainer" parent="StatsPanel" unique_id=1865947885]
-layout_mode = 0
-offset_right = 500.0
-offset_bottom = 600.0
-theme_override_constants/margin_top = 19
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 506.0
+offset_top = 26.0
+offset_right = -34.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_top = 12
 
 [node name="MainVBox" type="VBoxContainer" parent="StatsPanel/MarginContainer" unique_id=101596096]
 layout_mode = 2
@@ -235,13 +188,13 @@ theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="StatsPanel/MarginContainer/MainVBox" unique_id=2039946484]
 layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
 text = "CHARACTER STATUS"
 horizontal_alignment = 1
 
 [node name="HeaderLabel" type="Label" parent="StatsPanel/MarginContainer/MainVBox" unique_id=1033197683]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.03137255, 0, 0, 1)
+theme_override_colors/font_color = Color(0.9, 0.86, 0.95, 1)
 text = "PLAYER PROFILE "
 
 [node name="OverviewGrid" type="GridContainer" parent="StatsPanel/MarginContainer/MainVBox" unique_id=1999063943]
@@ -328,9 +281,11 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_jor0a")
 
 [node name="EXPSection" type="VBoxContainer" parent="StatsPanel/MarginContainer/MainVBox/EXPCard" unique_id=585441181]
 layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="EXPHeader" type="HBoxContainer" parent="StatsPanel/MarginContainer/MainVBox/EXPCard/EXPSection" unique_id=976529984]
 layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="EXPLabel" type="Label" parent="StatsPanel/MarginContainer/MainVBox/EXPCard/EXPSection/EXPHeader" unique_id=138515768]
 layout_mode = 2
@@ -339,9 +294,12 @@ text = "EXPERIENCE"
 
 [node name="EXPValueLabel" type="Label" parent="StatsPanel/MarginContainer/MainVBox/EXPCard/EXPSection/EXPHeader" unique_id=643976183]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "0"
+horizontal_alignment = 2
 
 [node name="EXPProgressBar" type="ProgressBar" parent="StatsPanel/MarginContainer/MainVBox/EXPCard/EXPSection" unique_id=192584365]
+custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 show_percentage = false
 
@@ -351,7 +309,7 @@ text = "NEXT LEVEL"
 
 [node name="CombatTitleLabel" type="Label" parent="StatsPanel/MarginContainer/MainVBox" unique_id=1842114626]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.03137255, 0, 0, 1)
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
 text = "COMBAT STATS"
 
 [node name="CombatGrid" type="GridContainer" parent="StatsPanel/MarginContainer/MainVBox" unique_id=1909723717]
@@ -420,7 +378,7 @@ text = "0"
 
 [node name="BattleRecordLabel" type="Label" parent="StatsPanel/MarginContainer/MainVBox" unique_id=528825807]
 layout_mode = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
 text = "BATTLE RECORDS"
 
 [node name="BattleCard" type="PanelContainer" parent="StatsPanel/MarginContainer/MainVBox" unique_id=1409813608]
@@ -462,6 +420,211 @@ text = "Bosses Defeated"
 [node name="StatValueLabel" type="Label" parent="StatsPanel/MarginContainer/MainVBox/BattleCard/BattleRecordVBox/BossCompletedRow" unique_id=2084646434]
 layout_mode = 2
 text = "0"
+
+[node name="EquipmentMargin" type="MarginContainer" parent="StatsPanel" unique_id=1688625435]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 34.0
+offset_top = 26.0
+offset_right = 470.0
+offset_bottom = -26.0
+grow_vertical = 2
+
+[node name="EquipmentScroll" type="ScrollContainer" parent="StatsPanel/EquipmentMargin" unique_id=2094040063]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="EquipmentSection" type="VBoxContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll" unique_id=183416844]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+script = ExtResource("4_equip")
+
+[node name="Title" type="Label" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection" unique_id=1871596720]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
+text = "EQUIPMENT"
+
+[node name="SlotCard1" type="PanelContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection" unique_id=340572095]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mg7cm")
+
+[node name="Row" type="HBoxContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard1" unique_id=493783744]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon1" type="Control" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard1/Row"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_equip_icon")
+
+[node name="Info" type="VBoxContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard1/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="SlotLabel1" type="Label" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard1/Row/Info" unique_id=26561318]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.95, 1)
+text = "ACC 1: Empty"
+autowrap_mode = 3
+
+[node name="PassiveLabel1" type="Label" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard1/Row/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.62, 1, 1)
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 3
+
+[node name="UnequipButton1" type="Button" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard1/Row" unique_id=917288127]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 11
+text = "X"
+tooltip_text = "Unequip"
+
+[node name="SlotCard2" type="PanelContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection" unique_id=1485636780]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mg7cm")
+
+[node name="Row" type="HBoxContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard2" unique_id=1050877353]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon2" type="Control" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard2/Row"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_equip_icon")
+
+[node name="Info" type="VBoxContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard2/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="SlotLabel2" type="Label" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard2/Row/Info" unique_id=1981808825]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.95, 1)
+text = "ACC 2: Empty"
+autowrap_mode = 3
+
+[node name="PassiveLabel2" type="Label" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard2/Row/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.62, 1, 1)
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 3
+
+[node name="UnequipButton2" type="Button" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard2/Row" unique_id=1389565876]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 11
+text = "X"
+tooltip_text = "Unequip"
+
+[node name="SlotCard3" type="PanelContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection" unique_id=1954521800]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mg7cm")
+
+[node name="Row" type="HBoxContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard3" unique_id=724622779]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon3" type="Control" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard3/Row"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_equip_icon")
+
+[node name="Info" type="VBoxContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard3/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="SlotLabel3" type="Label" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard3/Row/Info" unique_id=1320505]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.95, 1)
+text = "ACC 3: Empty"
+autowrap_mode = 3
+
+[node name="PassiveLabel3" type="Label" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard3/Row/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.62, 1, 1)
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 3
+
+[node name="UnequipButton3" type="Button" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard3/Row" unique_id=1069494196]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 11
+text = "X"
+tooltip_text = "Unequip"
+
+[node name="SlotCard4" type="PanelContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection" unique_id=505337800]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mg7cm")
+
+[node name="Row" type="HBoxContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard4" unique_id=1544320173]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon4" type="Control" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard4/Row"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_equip_icon")
+
+[node name="Info" type="VBoxContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard4/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="SlotLabel4" type="Label" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard4/Row/Info" unique_id=1090632571]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.95, 1)
+text = "ACC 4: Empty"
+autowrap_mode = 3
+
+[node name="PassiveLabel4" type="Label" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard4/Row/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.62, 1, 1)
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 3
+
+[node name="UnequipButton4" type="Button" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/SlotCard4/Row" unique_id=760035316]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 11
+text = "X"
+tooltip_text = "Unequip"
+
+[node name="TotalLabel" type="Label" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection" unique_id=1282086010]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.9, 0.55, 1)
+text = "TOTAL BONUS:"
+
+[node name="OwnedHeader" type="Label" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection" unique_id=277267826]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.62, 1)
+text = "OWNED ACCESSORIES"
+
+[node name="InventoryScroll" type="ScrollContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection" unique_id=1775012571]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="InventoryBox" type="VBoxContainer" parent="StatsPanel/EquipmentMargin/EquipmentScroll/EquipmentSection/InventoryScroll" unique_id=10047635]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
 
 [node name="PauseMenu" type="PanelContainer" parent="." unique_id=1989148584]
 process_mode = 3

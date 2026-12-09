@@ -17,6 +17,8 @@ func _ready() -> void:
 			_build_satanic_cross()
 		"slash":
 			_build_slash()
+		"unholy_laser":
+			_build_unholy_laser()
 		_:
 			_build_flaming_trident()
 
@@ -46,6 +48,40 @@ func _on_arrived() -> void:
 		_play_impact_frames()
 	await get_tree().create_timer(0.12).timeout
 	queue_free()
+
+
+# ---------------------------------------------------------------------------
+# UNHOLY LASER
+# ---------------------------------------------------------------------------
+func _build_unholy_laser() -> void:
+	var half_length := 70.0
+	var half_thickness := 6.0
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+
+	var outer := Polygon2D.new()
+	outer.polygon = PackedVector2Array([
+		Vector2(-half_length, -half_thickness),
+		Vector2(half_length - 10.0, -half_thickness * 0.5),
+		Vector2(half_length, 0.0),
+		Vector2(half_length - 10.0, half_thickness * 0.5),
+		Vector2(-half_length, half_thickness),
+	])
+	outer.color = Color(0.75, 0.25, 1.0, 0.9)
+	outer.material = material
+	add_child(outer)
+
+	var core := Polygon2D.new()
+	core.polygon = PackedVector2Array([
+		Vector2(-half_length, -half_thickness * 0.35),
+		Vector2(half_length - 12.0, -half_thickness * 0.2),
+		Vector2(half_length - 4.0, 0.0),
+		Vector2(half_length - 12.0, half_thickness * 0.2),
+		Vector2(-half_length, half_thickness * 0.35),
+	])
+	core.color = Color(1.0, 0.85, 1.0, 0.95)
+	core.material = material
+	add_child(core)
 
 
 # ---------------------------------------------------------------------------

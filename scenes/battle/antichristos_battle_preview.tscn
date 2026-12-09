@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://0crx711sbcsu"]
+
+[ext_resource type="Script" uid="uid://clxk0pxxwm0bk" path="res://tools/antichristos_battle_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" uid="uid://b3jrs5373sbx0" path="res://scenes/battle/enemy_battle.tscn" id="2_battle"]
+
+[node name="AntichristosBattlePreview" type="Node" unique_id=1588526920]
+script = ExtResource("1_preview")
+playable_character = 2
+
+[node name="EnemyBattle" parent="." unique_id=466983242 instance=ExtResource("2_battle")]

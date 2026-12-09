@@ -16,6 +16,7 @@ var _intro_box: Control = null
 @onready var prompt: Label = $Prompt
 
 var _chain: Node2D
+var _chain_pulse: Tween
 
 
 func _ready() -> void:
@@ -77,6 +78,10 @@ func _refresh_state() -> void:
 ## Breaks the chain for good. Called from the rescue cutscene.
 func free_from_chain() -> void:
 	captive = false
+	if _chain_pulse != null and _chain_pulse.is_valid():
+		# Stop the looping tween before its target is freed.
+		_chain_pulse.kill()
+		_chain_pulse = null
 	if is_instance_valid(_chain):
 		_chain.visible = false
 		_chain.queue_free()
@@ -135,9 +140,9 @@ func _setup_hellfire_chain() -> void:
 	embers.texture = _make_chain_glow_texture()
 	_chain.add_child(embers)
 
-	var pulse := create_tween().set_loops()
-	pulse.tween_property(_chain, "modulate:a", 0.7, 0.8)
-	pulse.tween_property(_chain, "modulate:a", 1.0, 1.0)
+	_chain_pulse = create_tween().set_loops()
+	_chain_pulse.tween_property(_chain, "modulate:a", 0.7, 0.8)
+	_chain_pulse.tween_property(_chain, "modulate:a", 1.0, 1.0)
 
 
 ## One capsule-shaped chain link: dark iron backing plus a glowing rim.
