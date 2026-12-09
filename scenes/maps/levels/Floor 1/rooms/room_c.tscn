@@ -67,7 +67,7 @@ polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
 [node name="Label" type="Label" parent="ReturnToFloor1" unique_id=1788457757]
 offset_right = 40.0
 offset_bottom = 23.0
-text = "Press F to return."
+text = "Press F: return to the dungeon hub"
 
 [node name="PuzzleNPC" parent="." unique_id=1577571498 instance=ExtResource("3_puzzle_npc")]
 position = Vector2(960, 268)

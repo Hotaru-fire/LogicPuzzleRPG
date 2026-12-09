@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://du3vn7r0mp7jb" path="res://scripts/ui/parallax_background.gd" id="2_ckjjb"]
 [ext_resource type="Texture2D" uid="uid://cw14tan7ko23t" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/dawn/layers/00_sky.png" id="2_d0nti"]
 [ext_resource type="Texture2D" uid="uid://docivp1h4er0x" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/dawn/layers/01_clouds.png" id="3_ckjjb"]
-[ext_resource type="FontFile" uid="uid://b7id4anlnws2" path="res://assets/fonts/upheaval/upheavtt.ttf" id="3_nunito_bold"]
+[ext_resource type="FontFile" uid="uid://dkoij1sl8sdnb" path="res://assets/fonts/Nunito/static/Nunito-Bold.ttf" id="3_nunito_bold"]
 [ext_resource type="Texture2D" uid="uid://2hitvgqmdy2q" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/dawn/layers/02_mountains.png" id="4_of2id"]
 [ext_resource type="Texture2D" uid="uid://q1slwpbp2qb7" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/dawn/layers/03_hills.png" id="5_b0idg"]
 [ext_resource type="Texture2D" uid="uid://ceuia8olhab07" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/dawn/layers/04_fog.png" id="6_5fpei"]

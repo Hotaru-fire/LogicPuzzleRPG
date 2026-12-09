@@ -1,5 +1,8 @@
 extends Area2D
 
+const DoorVisual := preload("res://scripts/dungeon/staircase_door_visual.gd")
+const DoorPrompt := preload("res://scripts/dungeon/door_prompt.gd")
+
 @export_file("*.tscn") var target_room_path: String
 @export var target_spawn_marker: NodePath = ^"RoomEntry"
 ## Optional cleared_spawns id that must be completed before this door opens.
@@ -9,6 +12,8 @@ extends Area2D
 
 var player_nearby := false
 var _open_prompt := ""
+var _accent := Color(1.0, 0.82, 0.42, 1.0)
+var _visual: Node2D
 
 @onready var prompt: Label = $Label
 
@@ -16,8 +21,25 @@ var _open_prompt := ""
 func _ready() -> void:
 	add_to_group("room_door")
 	_open_prompt = prompt.text
+	_accent = _read_accent()
+	DoorPrompt.style(prompt, _accent)
+	DoorPrompt.set_locked(prompt, _is_locked())
 	prompt.hide()
-	_pulse_marker()
+
+	# The old flat door pad is replaced by the staircase + torch lighting.
+	var marker := get_node_or_null("DoorMarker") as Polygon2D
+	if marker != null:
+		marker.visible = false
+
+	var offset := _collision_offset()
+	_visual = DoorVisual.new()
+	_visual.name = "StaircaseVisual"
+	_visual.position = offset
+	_visual.setup(_accent, _is_locked())
+	add_child(_visual)
+	_visual.set_hover(false)
+	prompt.position = offset
+
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -27,12 +49,16 @@ func _on_body_entered(body: Node2D) -> void:
 		player_nearby = true
 		_update_prompt()
 		prompt.show()
+		if _visual != null:
+			_visual.set_hover(true)
 
 
 func _on_body_exited(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		player_nearby = false
 		prompt.hide()
+		if _visual != null:
+			_visual.set_hover(false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -72,13 +98,22 @@ func _is_locked() -> bool:
 
 
 func _update_prompt() -> void:
-	prompt.text = locked_prompt if _is_locked() else _open_prompt
+	var locked := _is_locked()
+	prompt.text = locked_prompt if locked else _open_prompt
+	DoorPrompt.set_locked(prompt, locked)
+	if _visual != null:
+		_visual.set_locked(locked)
 
 
-func _pulse_marker() -> void:
-	var marker := get_node_or_null("DoorMarker") as CanvasItem
-	if marker == null or not marker.visible:
-		return
-	var tween := create_tween().set_loops()
-	tween.tween_property(marker, "modulate:a", 0.45, 0.9).set_trans(Tween.TRANS_SINE)
-	tween.tween_property(marker, "modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+func _collision_offset() -> Vector2:
+	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape != null:
+		return shape.position
+	return Vector2.ZERO
+
+
+func _read_accent() -> Color:
+	var marker := get_node_or_null("DoorMarker") as Polygon2D
+	if marker != null and marker.color.a > 0.01:
+		return Color(marker.color.r, marker.color.g, marker.color.b, 1.0)
+	return Color(1.0, 0.82, 0.42, 1.0)

@@ -2111,9 +2111,133 @@ color = Color(0.6, 0.85, 1, 0.32)
 polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
 
 [node name="Label" type="Label" parent="RoomDEntrance" unique_id=1489746165]
-offset_left = -70.0
-offset_top = -56.0
-offset_right = 70.0
-offset_bottom = -33.0
+offset_left = -90.0
+offset_top = -50.0
+offset_right = 50.0
+offset_bottom = -27.0
 theme_override_font_sizes/font_size = 12
 text = "Press F: Frost Crypt"
+
+[node name="RoomEEntrance" type="Area2D" parent="." unique_id=2144135474]
+position = Vector2(1000, 170)
+collision_layer = 0
+script = ExtResource("3_room_door")
+target_room_path = "res://scenes/maps/levels/Floor 2/rooms/room_e.tscn"
+required_puzzle_id = "f2_room_d_puzzle"
+locked_prompt = "Solve the Frost Crypt puzzle first."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomEEntrance" unique_id=1446186312]
+shape = SubResource("RectangleShape2D_Floor2RoomDoor")
+
+[node name="DoorMarker" type="Polygon2D" parent="RoomEEntrance" unique_id=263403787]
+color = Color(0.55, 1, 0.5, 0.32)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="RoomEEntrance" unique_id=1236795151]
+offset_left = -146.0
+offset_top = -60.0
+offset_right = 54.0
+offset_bottom = -32.0
+text = "Press F: Venom Cellar"
+horizontal_alignment = 1
+
+[node name="RoomFEntrance" type="Area2D" parent="." unique_id=1472717935]
+position = Vector2(1000, 280)
+collision_layer = 0
+script = ExtResource("3_room_door")
+target_room_path = "res://scenes/maps/levels/Floor 2/rooms/room_f.tscn"
+required_puzzle_id = "f2_room_e_puzzle"
+locked_prompt = "Solve the Venom Cellar puzzle first."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomFEntrance" unique_id=1642899133]
+shape = SubResource("RectangleShape2D_Floor2RoomDoor")
+
+[node name="DoorMarker" type="Polygon2D" parent="RoomFEntrance" unique_id=211559641]
+color = Color(1, 0.6, 0.3, 0.32)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="RoomFEntrance" unique_id=1060140455]
+offset_left = -137.0
+offset_top = -63.0
+offset_right = 63.0
+offset_bottom = -35.0
+text = "Press F: Ember Forge"
+horizontal_alignment = 1
+
+[node name="RoomGEntrance" type="Area2D" parent="." unique_id=2058590263]
+position = Vector2(1000, 430)
+collision_layer = 0
+script = ExtResource("3_room_door")
+target_room_path = "res://scenes/maps/levels/Floor 2/rooms/room_g.tscn"
+required_puzzle_id = "f2_room_f_puzzle"
+locked_prompt = "Solve the Ember Forge puzzle first."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomGEntrance" unique_id=1397651475]
+shape = SubResource("RectangleShape2D_Floor2RoomDoor")
+
+[node name="DoorMarker" type="Polygon2D" parent="RoomGEntrance" unique_id=1715649163]
+color = Color(1, 0.85, 0.4, 0.32)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="RoomGEntrance" unique_id=666791674]
+offset_left = -108.0
+offset_top = -44.0
+offset_right = 92.0
+offset_bottom = -16.0
+text = "Press F: Gilded Vault"
+horizontal_alignment = 1
+
+[node name="RoomHEntrance" type="Area2D" parent="." unique_id=577191195]
+position = Vector2(1000, 540)
+collision_layer = 0
+script = ExtResource("3_room_door")
+target_room_path = "res://scenes/maps/levels/Floor 2/rooms/room_h.tscn"
+required_puzzle_id = "f2_antichristos_defeated"
+locked_prompt = "Defeat Antichristos first."
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomHEntrance" unique_id=967291340]
+shape = SubResource("RectangleShape2D_Floor2RoomDoor")
+
+[node name="DoorMarker" type="Polygon2D" parent="RoomHEntrance" unique_id=236706028]
+color = Color(0.75, 0.45, 1, 0.35)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="RoomHEntrance" unique_id=244929401]
+offset_left = -255.0
+offset_top = -59.0
+offset_right = 88.0
+offset_bottom = -31.0
+text = "Press F: Sanctum of the Stolen Princess"
+horizontal_alignment = 1
+
+[node name="RoomDReturn" type="Marker2D" parent="." unique_id=533747094]
+position = Vector2(850, 351)
+
+[node name="RoomEReturn" type="Marker2D" parent="." unique_id=1796296523]
+position = Vector2(880, 170)
+
+[node name="RoomFReturn" type="Marker2D" parent="." unique_id=1015019488]
+position = Vector2(880, 280)
+
+[node name="RoomGReturn" type="Marker2D" parent="." unique_id=2064510098]
+position = Vector2(880, 430)
+
+[node name="RoomHReturn" type="Marker2D" parent="." unique_id=1825785778]
+position = Vector2(880, 540)
+
+[node name="ReturnToFloor1" type="Area2D" parent="." unique_id=2121042213]
+position = Vector2(200, 144)
+collision_layer = 0
+script = ExtResource("3_room_door")
+target_room_path = "res://scenes/maps/levels/Floor 1/dungeon_1_floor.tscn"
+target_spawn_marker = NodePath("Floor2Return")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnToFloor1" unique_id=132298952]
+shape = SubResource("RectangleShape2D_Floor2RoomDoor")
+
+[node name="DoorMarker" type="Polygon2D" parent="ReturnToFloor1" unique_id=1795807110]
+color = Color(0.45, 0.85, 1, 0.35)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="ReturnToFloor1" unique_id=898548274]
+text = "Press F: return to Floor 1"

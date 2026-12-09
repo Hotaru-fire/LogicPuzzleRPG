@@ -14,9 +14,9 @@
 [ext_resource type="PackedScene" uid="uid://bvp008q7k1e4" path="res://scenes/puzzles/poison_vial_puzzle.tscn" id="12_poison"]
 [ext_resource type="Script" uid="uid://d3wufxka8kesh" path="res://scripts/puzzles/puzzle_door.gd" id="13_door_script"]
 [ext_resource type="Texture2D" uid="uid://dy5enm8actueb" path="res://assets/main/sprites/dungeon_entrance.png" id="14_door_tex"]
-[ext_resource type="Script" path="res://scripts/dungeon/random_enemy_spawner.gd" id="15_spawner"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_test_dummy.tscn" id="16_dummy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/orc.tscn" id="17_orc"]
+[ext_resource type="Script" uid="uid://bomggarxaocbt" path="res://scripts/dungeon/random_enemy_spawner.gd" id="15_spawner"]
+[ext_resource type="PackedScene" uid="uid://cpefs0p1mujsv" path="res://scenes/enemies/enemy_test_dummy.tscn" id="16_dummy"]
+[ext_resource type="PackedScene" uid="uid://b0ls7bwhooc4y" path="res://scenes/enemies/orc.tscn" id="17_orc"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/orc_spawner.tscn" id="99_orc_spawner"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
@@ -1366,7 +1366,7 @@ region_enabled = true
 region_rect = Rect2(773.8363, 32.518814, 98.44028, 84.86016)
 region_filter_clip_enabled = true
 
-[node name="RandomEnemySpawner" type="Node2D" parent="."]
+[node name="RandomEnemySpawner" type="Node2D" parent="." unique_id=1969813267]
 script = ExtResource("15_spawner")
 enemy_scenes = Array[PackedScene]([ExtResource("16_dummy"), ExtResource("17_orc")])
 max_alive = 3
@@ -1376,24 +1376,45 @@ initial_delay = 4.0
 spawn_area_rect = Rect2(120, 160, 760, 440)
 puzzle_id = "f2_room_e_puzzle"
 
-[node name="SpawnPoints" type="Node2D" parent="RandomEnemySpawner"]
+[node name="SpawnPoints" type="Node2D" parent="RandomEnemySpawner" unique_id=1349548070]
 
-[node name="SpawnPoint1" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+[node name="SpawnPoint1" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=1691299334]
 position = Vector2(648, 568)
 
-[node name="SpawnPoint2" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+[node name="SpawnPoint2" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=736327195]
 position = Vector2(776, 312)
 
-[node name="SpawnPoint3" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+[node name="SpawnPoint3" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=189764520]
 position = Vector2(312, 568)
 
-[node name="SpawnPoint4" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+[node name="SpawnPoint4" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=5507589]
 position = Vector2(136, 264)
 
-[node name="SpawnPoint5" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+[node name="SpawnPoint5" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=857453969]
 position = Vector2(408, 216)
 
-[node name="OrcSpawner" parent="." instance=ExtResource("99_orc_spawner")]
+[node name="OrcSpawner" parent="." unique_id=1133940227 instance=ExtResource("99_orc_spawner")]
 total_to_spawn = 12
-max_alive = 3
 puzzle_id = "orc_objective_room_e"
+
+[node name="ReturnToFloor2" type="Area2D" parent="." unique_id=1122152805]
+position = Vector2(960, 536)
+collision_layer = 0
+script = ExtResource("6_m5sv3")
+target_room_path = "res://scenes/maps/levels/Floor 2/dungeon_2_floor.tscn"
+target_spawn_marker = NodePath("RoomEReturn")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnToFloor2" unique_id=1331494063]
+shape = SubResource("RectangleShape2D_vkhud")
+
+[node name="DoorMarker" type="Polygon2D" parent="ReturnToFloor2" unique_id=404616943]
+color = Color(0.55, 1, 0.5, 0.32)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="ReturnToFloor2" unique_id=413672047]
+offset_left = -110.0
+offset_top = -66.0
+offset_right = 110.0
+offset_bottom = -38.0
+text = "Press F: return to Floor 2"
+horizontal_alignment = 1
