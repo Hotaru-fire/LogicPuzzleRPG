@@ -1250,7 +1250,7 @@ tile_map_data = PackedByteArray("AAAEAAUAAAAAAAEAAAAFAAMAAwAAAAAAAAA5AAMAAwAAAAA
 tile_set = SubResource("TileSet_yf5fn")
 
 [node name="RoomEntry" type="Marker2D" parent="." unique_id=483745001]
-position = Vector2(104, 136)
+position = Vector2(258, 110)
 
 [node name="DungeonSpawn" type="Marker2D" parent="." unique_id=1423749581]
 position = Vector2(104, 136)
@@ -1392,7 +1392,6 @@ position = Vector2(1080, 488)
 [node name="SpawnPoint5" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=2144133390]
 position = Vector2(376, 168)
 
-[node name="OrcSpawner" parent="." instance=ExtResource("99_orc_spawner")]
+[node name="OrcSpawner" parent="." unique_id=333229971 instance=ExtResource("99_orc_spawner")]
 total_to_spawn = 12
-max_alive = 3
 puzzle_id = "orc_objective_room_f"

@@ -11,6 +11,8 @@ const APPROACH_OFFSET := Vector2(-70.0, 20.0)
 ## They take a few slow steps to the left before the screen fades.
 const EXIT_DISTANCE := 140.0
 const EXIT_DURATION := 2.6
+const EXIT_SPEED := EXIT_DISTANCE / EXIT_DURATION
+const PATHFINDER_SCRIPT = preload("res://scripts/dungeon/dungeon_pathfinder.gd")
 
 var _fade: ColorRect
 var _player: Node2D
@@ -80,11 +82,7 @@ func _walk_node(node: Node2D, target: Vector2) -> void:
 	var direction := target - node.global_position
 	if direction.length() < 4.0:
 		return
-	_play_walk_animation(node, direction)
-	var time := direction.length() / WALK_SPEED
-	var tween := create_tween()
-	tween.tween_property(node, "global_position", target, time)
-	await tween.finished
+	await _walk_path(node, target, WALK_SPEED)
 	_play_idle_animation(node, direction)
 
 
@@ -100,25 +98,92 @@ func _walk_away() -> void:
 	if is_instance_valid(_priestess):
 		_priestess.set_physics_process(false)
 
-	var tween := create_tween().set_parallel(true)
+	var tweens: Array[Tween] = []
 	for node in targets:
-		# A few slow steps to the LEFT.
-		var target: Vector2 = node.global_position + Vector2(
-			-EXIT_DISTANCE, 0.0
-		)
-		_play_walk_animation(node, target - node.global_position)
-		tween.tween_property(
-			node, "global_position", target, EXIT_DURATION
+		_play_walk_animation(node, Vector2.LEFT)
+		tweens.append(
+			_start_path_move(
+				node,
+				node.global_position + Vector2(-EXIT_DISTANCE, 0.0),
+				EXIT_SPEED
+			)
 		)
 
 	# One second of walking, then the screen fades.
 	await get_tree().create_timer(1.0).timeout
 	await _fade_to_black()
-	if tween.is_running():
-		await tween.finished
+	for tween in tweens:
+		if tween.is_running():
+			await tween.finished
 
 	if is_instance_valid(_priestess):
 		_priestess.set_physics_process(true)
+
+
+## Walks [param node] to [param target] along a wall-aware path.
+func _walk_path(node: Node2D, target: Vector2, speed: float) -> void:
+	var path := _find_walk_path(node.global_position, target)
+	if path.is_empty():
+		if not _is_line_clear(node.global_position, target):
+			return
+		path = PackedVector2Array([target])
+
+	for point in path:
+		if not is_instance_valid(node):
+			return
+		var distance := node.global_position.distance_to(point)
+		if distance < 4.0:
+			continue
+		_play_walk_animation(node, point - node.global_position)
+		var tween := create_tween()
+		tween.tween_property(node, "global_position", point, distance / speed)
+		await tween.finished
+
+
+## Starts a wall-aware move without awaiting it, returning its tween.
+func _start_path_move(node: Node2D, target: Vector2, speed: float) -> Tween:
+	var path := _find_walk_path(node.global_position, target)
+	if path.is_empty():
+		if _is_line_clear(node.global_position, target):
+			path = PackedVector2Array([target])
+		else:
+			path = PackedVector2Array([node.global_position])
+
+	var tween := create_tween()
+	var previous := node.global_position
+	for point in path:
+		var distance := previous.distance_to(point)
+		if distance < 1.0:
+			continue
+		tween.tween_property(node, "global_position", point, distance / speed)
+		previous = point
+	return tween
+
+
+func _find_walk_path(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var pathfinder = PATHFINDER_SCRIPT.new()
+	var margin := 220.0
+	var bounds := Rect2(
+		Vector2(minf(from.x, to.x), minf(from.y, to.y))
+		- Vector2(margin, margin),
+		Vector2(absf(from.x - to.x), absf(from.y - to.y))
+		+ Vector2(margin * 2.0, margin * 2.0)
+	)
+	pathfinder.build(get_world_2d().direct_space_state, bounds, 24.0)
+	return pathfinder.find_path(from, to)
+
+
+func _is_line_clear(from: Vector2, to: Vector2) -> bool:
+	var pathfinder = PATHFINDER_SCRIPT.new()
+	var margin := 120.0
+	var bounds := Rect2(
+		Vector2(minf(from.x, to.x), minf(from.y, to.y))
+		- Vector2(margin, margin),
+		Vector2(absf(from.x - to.x), absf(from.y - to.y))
+		+ Vector2(margin * 2.0, margin * 2.0)
+	)
+	pathfinder.build(get_world_2d().direct_space_state, bounds, 24.0)
+	return pathfinder.line_is_clear(from, to)
 
 
 ## Recycles the kidnap scene as the throne-room homecoming, then credits.

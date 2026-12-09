@@ -183,6 +183,7 @@ expand_margin_right = 3.0
 expand_margin_bottom = 3.0
 
 [node name="MissingRunePuzzle" type="Control" unique_id=656097972]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

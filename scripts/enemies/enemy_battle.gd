@@ -47,6 +47,9 @@ const ULTIMATE_STARTING_COOLDOWN := 2
 # Each escape attempt has this chance to succeed. A failed attempt uses the turn.
 const RUN_SUCCESS_CHANCE := 0.5
 
+# Brief invulnerability after the hero is hit.
+const PLAYER_INVULNERABLE_MSEC := 500
+
 # Faster puzzle clears have a higher chance to boost the follow-up attack.
 const PUZZLE_SPEED_BONUS_MIN_CHANCE := 0.2
 const PUZZLE_SPEED_BONUS_MAX_CHANCE := 0.8
@@ -217,11 +220,13 @@ const BEELZEBUB_RAGE_TURNS := 3
 ## stacks and +15 for every 2 stacks beyond that (5 -> 45, 7 -> 60...).
 const BEELZEBUB_HITS_FOR_HELLFIRE := 3
 ## Flat base damage of Nick's projectiles (both Sanctum and Hell Layer).
-const BEELZEBUB_PROJECTILE_DAMAGE := 5
-const HELLFIRE_BASE_DAMAGE := 20
-const HELLFIRE_DAMAGE_PER_2_STACKS := 10
+const BEELZEBUB_PROJECTILE_DAMAGE := 20
+const HELLFIRE_BASE_DAMAGE := 30
+const HELLFIRE_DAMAGE_PER_2_STACKS := 15
 const HELLFIRE_TICKS := 5
 const HELLFIRE_MAX_STACKS := 15
+## Damage the player takes when the magic cup guess is wrong.
+const CUP_FAIL_DAMAGE := 50
 
 # How far right of the player the enemy stops / projectiles land
 @export var enemy_stop_offset := 200.0
@@ -391,6 +396,8 @@ var skill_cooldown := 0
 var ultimate_cooldown := ULTIMATE_STARTING_COOLDOWN
 ## Once a boss breaks the RUN button it stays broken for this battle.
 var _run_button_broken := false
+## Timestamp until which the hero ignores further hits (i-frames).
+var _invulnerable_until_msec := 0
 var _spark_texture: GradientTexture2D = null
 
 @onready var boss_hp_bar: ProgressBar = \
@@ -1217,13 +1224,42 @@ func _break_run_button() -> void:
 		return
 	_run_button_broken = true
 	run_button.disabled = true
-	run_button.text = "BROKEN"
-	run_button.modulate = Color(0.55, 0.5, 0.5)
 	AudioManager.play_sfx(&"hit_alt", -2.0, 0.05)
-	_spawn_screen_flash(Color(1.0, 0.2, 0.1), 0.6, 0.2)
 	_show_boss_speech("Run? From ME? How adorable, hero.", 3.0)
 	turn_label.text = "RUN BROKEN!"
 	_punch_label(turn_label, 1.6, 0.4)
+	_spawn_screen_flash(Color(1.0, 0.2, 0.1), 0.6, 0.2)
+
+	# The boss lunges at the button before it shatters.
+	var attack_played := _play_enemy_anim(&"attack")
+	_spawn_attack_sparks(
+		run_button.global_position + run_button.size * 0.5,
+		Color(1.0, 0.35, 0.2),
+		22,
+		0.4,
+		80.0,
+		220.0,
+		0.2,
+		0.6
+	)
+
+	run_button.pivot_offset = run_button.size * 0.5
+	var tween := create_tween()
+	tween.tween_property(run_button, "modulate", Color(2.0, 0.45, 0.35), 0.06)
+	tween.tween_property(run_button, "rotation", 0.1, 0.05)
+	tween.tween_property(run_button, "rotation", -0.1, 0.05)
+	tween.tween_property(run_button, "rotation", 0.06, 0.05)
+	tween.tween_property(run_button, "rotation", 0.0, 0.05)
+	tween.tween_property(run_button, "modulate", Color(0.55, 0.5, 0.5), 0.1)
+	await tween.finished
+	run_button.text = "BROKEN"
+
+	# Always leave the attack animation: otherwise the boss freezes on its
+	# last frame.
+	if attack_played:
+		await get_tree().create_timer(0.25).timeout
+	if is_inside_tree() and not battle_ended:
+		_play_enemy_idle()
 
 
 func _on_attack_button_pressed() -> void:
@@ -1373,6 +1409,10 @@ func _on_ultimate_button_pressed() -> void:
 	if battle_ended or not is_inside_tree():
 		return
 
+	# The character-specific spectacle plays DURING the attack animation.
+	if is_instance_valid(enemy_sprite):
+		_play_ultimate_character_finish(enemy_sprite.global_position)
+
 	await player_attack(true)
 	if battle_ended:
 		return
@@ -1473,6 +1513,178 @@ func _play_ultimate_impact(amount: int) -> void:
 	)
 	_spawn_damage_popup(amount, impact_position)
 	_flash_and_shake_enemy()
+
+
+## Character-specific ultimate spectacle layered over the shared impact.
+func _play_ultimate_character_finish(center: Vector2) -> void:
+	match PlayerData.selected_character:
+		1:
+			_spawn_ultimate_sword_slashes(center)
+		2, 3:
+			_spawn_ultimate_laser(center)
+		4:
+			_spawn_ultimate_arrows(center)
+		_:
+			_spawn_ultimate_laser(center)
+
+
+## Knight: a flurry of bright sword slashes around the enemy.
+func _spawn_ultimate_sword_slashes(center: Vector2) -> void:
+	for index in 7:
+		var slash := Polygon2D.new()
+		slash.polygon = _make_slash_shape(90.0, 12.0)
+		slash.color = Color(1.0, 0.96, 0.78, 0.95)
+		slash.position = center + Vector2(
+			randf_range(-34.0, 34.0), randf_range(-34.0, 34.0)
+		)
+		slash.rotation = randf_range(-PI, PI)
+		var material := CanvasItemMaterial.new()
+		material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		slash.material = material
+		add_child(slash)
+		var tween := slash.create_tween().set_parallel(true)
+		tween.tween_property(slash, "scale", Vector2(1.5, 1.5), 0.16)
+		tween.tween_property(slash, "modulate:a", 0.0, 0.24).set_delay(0.1)
+		tween.finished.connect(slash.queue_free)
+		await get_tree().create_timer(0.05).timeout
+	_spawn_ultimate_explosion(center, 0.8)
+
+
+## Mage: a huge laser from the hero into the enemy, then a blast.
+func _spawn_ultimate_laser(center: Vector2) -> void:
+	var start := (
+		player_sprite.global_position
+		if is_instance_valid(player_sprite)
+		else Vector2(200.0, center.y)
+	)
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+
+	var beam := Line2D.new()
+	beam.width = 8.0
+	beam.default_color = Color(0.55, 0.4, 1.0, 0.85)
+	beam.points = PackedVector2Array([start, center])
+	beam.material = material
+	beam.z_index = 21
+	add_child(beam)
+
+	var core := Line2D.new()
+	core.width = 3.0
+	core.default_color = Color(1.0, 0.95, 1.0, 0.95)
+	core.points = PackedVector2Array([start, center])
+	core.material = material
+	core.z_index = 22
+	add_child(core)
+
+	var charge := beam.create_tween().set_parallel(true)
+	charge.tween_property(beam, "width", 46.0, 0.14)
+	charge.tween_property(core, "width", 16.0, 0.14)
+	await get_tree().create_timer(0.2).timeout
+	if not is_inside_tree():
+		return
+
+	var release := beam.create_tween().set_parallel(true)
+	release.tween_property(beam, "width", 0.0, 0.3)
+	release.tween_property(beam, "modulate:a", 0.0, 0.3)
+	release.tween_property(core, "width", 0.0, 0.3)
+	release.tween_property(core, "modulate:a", 0.0, 0.3)
+	release.finished.connect(beam.queue_free)
+	release.finished.connect(core.queue_free)
+	_spawn_ultimate_explosion(center, 1.2)
+
+
+## Archer: a volley of arrows that each burst where they land.
+func _spawn_ultimate_arrows(center: Vector2) -> void:
+	var start := (
+		player_sprite.global_position
+		if is_instance_valid(player_sprite)
+		else Vector2(200.0, center.y)
+	)
+	for index in 6:
+		var arrow := Polygon2D.new()
+		arrow.polygon = PackedVector2Array([
+			Vector2(-24, -2), Vector2(10, -2), Vector2(18, 0),
+			Vector2(10, 2), Vector2(-24, 2), Vector2(-28, 0)
+		])
+		arrow.color = Color(1.0, 0.9, 0.55)
+		arrow.position = start + Vector2(0.0, randf_range(-18.0, 18.0))
+		arrow.rotation = (center - arrow.position).angle()
+		arrow.z_index = 21
+		add_child(arrow)
+
+		var target := center + Vector2(
+			randf_range(-40.0, 40.0), randf_range(-40.0, 40.0)
+		)
+		var tween := arrow.create_tween()
+		tween.tween_property(
+			arrow, "global_position", target, randf_range(0.16, 0.28)
+		)
+		tween.tween_callback(_spawn_arrow_explosion.bind(arrow, target))
+		await get_tree().create_timer(0.04).timeout
+
+
+func _spawn_arrow_explosion(arrow: Node2D, at: Vector2) -> void:
+	if is_instance_valid(arrow):
+		arrow.queue_free()
+	if is_inside_tree():
+		_spawn_ultimate_explosion(at, 0.6)
+
+
+## Big flashy explosion sprite: ring, glow and embers.
+func _spawn_ultimate_explosion(center: Vector2, size_scale := 1.0) -> void:
+	var ring := Line2D.new()
+	ring.width = 6.0 * size_scale
+	ring.default_color = Color(1.0, 0.75, 0.35, 0.95)
+	ring.closed = true
+	ring.points = _make_circle_points(24.0, 32)
+	ring.position = center
+	ring.z_index = 22
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	ring.material = material
+	add_child(ring)
+	var tween := ring.create_tween().set_parallel(true)
+	tween.tween_property(ring, "scale", Vector2(6.0, 6.0) * size_scale, 0.4)
+	tween.tween_property(ring, "modulate:a", 0.0, 0.4)
+	tween.finished.connect(ring.queue_free)
+
+	_spawn_impact_glow(
+		center,
+		2.0 * size_scale,
+		14.0 * size_scale,
+		0.45,
+		Color(1.0, 0.8, 0.4),
+		0.95
+	)
+	_spawn_attack_sparks(
+		center,
+		Color(1.0, 0.8, 0.4),
+		int(26 * size_scale),
+		0.5,
+		120.0,
+		380.0,
+		0.25,
+		0.7
+	)
+
+
+## Thin crescent used for the Knight's sword slashes.
+func _make_slash_shape(length: float, thickness: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var segments := 8
+	for index in segments + 1:
+		var t := float(index) / float(segments)
+		points.append(Vector2(
+			lerpf(-length * 0.5, length * 0.5, t),
+			-sin(t * PI) * thickness
+		))
+	for index in range(segments, -1, -1):
+		var t := float(index) / float(segments)
+		points.append(Vector2(
+			lerpf(-length * 0.5, length * 0.5, t),
+			-sin(t * PI) * thickness * 0.25
+		))
+	return points
 
 
 func _play_normal_impact(amount: int) -> void:
@@ -2226,9 +2438,11 @@ func _run_cup_puzzle() -> void:
 		return
 
 	_show_boss_speech("Wrong cup, hero. The bomb was always yours.", 3.0)
-	var incoming := _calculate_enemy_damage()
+	# A failed cup puzzle hurts a lot.
+	var incoming := CUP_FAIL_DAMAGE
 	var unblocked := _priestess_absorb_damage(incoming)
 	player_hp = maxi(player_hp - unblocked, 0)
+	_invulnerable_until_msec = Time.get_ticks_msec() + PLAYER_INVULNERABLE_MSEC
 	if unblocked > 0:
 		_shake_screen(14.0, 0.35)
 		AudioManager.play_sfx(&"hurt", -2.0, 0.06)
@@ -2274,6 +2488,9 @@ func _on_dodge_player_hit() -> void:
 	print("1. hit received, attacking=", enemy_attacking, " ended=", battle_ended)
 	if battle_ended or enemy_attacking:
 		return
+	if Time.get_ticks_msec() < _invulnerable_until_msec:
+		print("Player is still immune (i-frames).")
+		return
 	enemy_attacking = true
 	# Snapshot which projectile hit us before the counterattack animation
 	# gives other projectiles a chance to land.
@@ -2311,6 +2528,8 @@ func _on_dodge_player_hit() -> void:
 		)
 	# Spear projectiles punch straight through the Priestess's shield.
 	player_hp = maxi(player_hp - incoming_damage, 0)
+	# Half a second of immunity after taking a hit.
+	_invulnerable_until_msec = Time.get_ticks_msec() + PLAYER_INVULNERABLE_MSEC
 	print("Player HP: ", player_hp, " (-", incoming_damage, ")")
 	if incoming_damage > 0:
 		_shake_screen(16.0, 0.35)
@@ -2916,6 +3135,21 @@ func _spawn_antichristos_lance(index: int, total: int) -> void:
 	)
 
 
+## The charged cross fires three purple lasers at the hero.
+func _fire_unholy_lasers(from_position: Vector2) -> void:
+	var target := player_sprite.global_position
+	for index in 3:
+		var offset := Vector2(0.0, (float(index) - 1.0) * 90.0)
+		var laser = STYLED_PROJECTILE_SCENE.instantiate()
+		laser.style = "unholy_laser"
+		laser.speed = 900.0
+		add_child(laser)
+		laser.z_index = 11
+		laser.global_position = from_position
+		laser.launch(target + offset)
+		await get_tree().create_timer(0.06).timeout
+
+
 func _play_enemy_anim(anim: StringName) -> bool:
 	var frames := enemy_sprite.sprite_frames
 	if frames != null and frames.has_animation(anim):
@@ -2996,15 +3230,31 @@ func _enemy_ranged_attack() -> void:
 		+ enemy_projectile_origin * _enemy_scale_ratio()
 	)
 
-	# Half-second wind-up: the projectile is spawned first, then launched.
-	await get_tree().create_timer(0.5).timeout
+	# Wind-up: the projectile is spawned first, then launched. The unholy
+	# cross charges a full second before it fires.
+	var wind_up := 1.0 if _is_antichristos() else 0.5
+	if _is_antichristos():
+		var charge: Tween = projectile.create_tween()
+		charge.tween_property(projectile, "scale", Vector2(1.6, 1.6), wind_up)
+		charge.parallel().tween_property(
+			projectile, "modulate", Color(1.8, 1.2, 2.2), wind_up
+		)
+		# Turn the holy cross upside down before it fires.
+		charge.parallel().tween_property(projectile, "rotation", PI, wind_up)
+	await get_tree().create_timer(wind_up).timeout
 	if not is_inside_tree() or battle_ended:
 		if is_instance_valid(projectile):
 			projectile.queue_free()
 		return
-	projectile.launch(
-		player_sprite.global_position + Vector2(enemy_projectile_hit_offset, 0)
-	)
+	if _is_antichristos():
+		# Instead of flying, the charged cross fires unholy lasers.
+		await _fire_unholy_lasers(projectile.global_position)
+		if is_instance_valid(projectile):
+			projectile.queue_free()
+	else:
+		projectile.launch(
+			player_sprite.global_position + Vector2(enemy_projectile_hit_offset, 0)
+		)
 
 	if has_attack and enemy_sprite.is_playing():
 		await enemy_sprite.animation_finished

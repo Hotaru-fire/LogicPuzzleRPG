@@ -14,9 +14,9 @@
 [ext_resource type="PackedScene" uid="uid://bvp008q7k1e4" path="res://scenes/puzzles/poison_vial_puzzle.tscn" id="12_poison"]
 [ext_resource type="Script" uid="uid://d3wufxka8kesh" path="res://scripts/puzzles/puzzle_door.gd" id="13_door_script"]
 [ext_resource type="Texture2D" uid="uid://dy5enm8actueb" path="res://assets/main/sprites/dungeon_entrance.png" id="14_door_tex"]
-[ext_resource type="Script" path="res://scripts/dungeon/random_enemy_spawner.gd" id="15_spawner"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_test_dummy.tscn" id="16_dummy"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/orc.tscn" id="17_orc"]
+[ext_resource type="Script" uid="uid://bomggarxaocbt" path="res://scripts/dungeon/random_enemy_spawner.gd" id="15_spawner"]
+[ext_resource type="PackedScene" uid="uid://cpefs0p1mujsv" path="res://scenes/enemies/enemy_test_dummy.tscn" id="16_dummy"]
+[ext_resource type="PackedScene" uid="uid://b0ls7bwhooc4y" path="res://scenes/enemies/orc.tscn" id="17_orc"]
 [ext_resource type="PackedScene" path="res://scenes/dungeon/orc_spawner.tscn" id="99_orc_spawner"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
@@ -1250,7 +1250,7 @@ tile_map_data = PackedByteArray("AAAEAAUAAAAAAAEAAAAFAAMAAwAAAAAAAAA5AAMAAwAAAAA
 tile_set = SubResource("TileSet_yf5fn")
 
 [node name="RoomEntry" type="Marker2D" parent="." unique_id=1641843743]
-position = Vector2(1032, 536)
+position = Vector2(263, 104)
 
 [node name="DungeonSpawn" type="Marker2D" parent="." unique_id=52148152]
 position = Vector2(1032, 536)
@@ -1366,7 +1366,7 @@ region_enabled = true
 region_rect = Rect2(773.8363, 32.518814, 98.44028, 84.86016)
 region_filter_clip_enabled = true
 
-[node name="RandomEnemySpawner" type="Node2D" parent="."]
+[node name="RandomEnemySpawner" type="Node2D" parent="." unique_id=86125514]
 script = ExtResource("15_spawner")
 enemy_scenes = Array[PackedScene]([ExtResource("16_dummy"), ExtResource("17_orc")])
 max_alive = 3
@@ -1376,24 +1376,23 @@ initial_delay = 4.0
 spawn_area_rect = Rect2(120, 160, 760, 440)
 puzzle_id = "f2_room_e_puzzle"
 
-[node name="SpawnPoints" type="Node2D" parent="RandomEnemySpawner"]
+[node name="SpawnPoints" type="Node2D" parent="RandomEnemySpawner" unique_id=1875023986]
 
-[node name="SpawnPoint1" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+[node name="SpawnPoint1" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=58612799]
 position = Vector2(648, 568)
 
-[node name="SpawnPoint2" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+[node name="SpawnPoint2" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=410409465]
 position = Vector2(776, 312)
 
-[node name="SpawnPoint3" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+[node name="SpawnPoint3" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=1738322144]
 position = Vector2(312, 568)
 
-[node name="SpawnPoint4" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+[node name="SpawnPoint4" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=78436991]
 position = Vector2(136, 264)
 
-[node name="SpawnPoint5" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints"]
+[node name="SpawnPoint5" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=365350803]
 position = Vector2(408, 216)
 
-[node name="OrcSpawner" parent="." instance=ExtResource("99_orc_spawner")]
+[node name="OrcSpawner" parent="." unique_id=1128103118 instance=ExtResource("99_orc_spawner")]
 total_to_spawn = 12
-max_alive = 3
 puzzle_id = "orc_objective_room_e"

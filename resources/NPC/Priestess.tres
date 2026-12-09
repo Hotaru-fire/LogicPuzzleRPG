@@ -1,108 +1,108 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://2ihdqb8kugum"]
 
-[ext_resource type="Texture2D" uid="uid://cmrll028fam87" path="res://assets/Characters/Priestess/custom/thrust_oversize/down/1.png" id="1_14lhf"]
-[ext_resource type="Texture2D" uid="uid://ddqyj8rvlqk40" path="res://assets/Characters/Priestess/custom/thrust_oversize/down/2.png" id="2_pxcu7"]
-[ext_resource type="Texture2D" uid="uid://bjc53bn0s74jr" path="res://assets/Characters/Priestess/custom/thrust_oversize/down/3.png" id="3_63755"]
-[ext_resource type="Texture2D" uid="uid://bnbhj21tyb7i" path="res://assets/Characters/Priestess/custom/thrust_oversize/down/4.png" id="4_3jfgr"]
-[ext_resource type="Texture2D" uid="uid://bwkaujkpjko2n" path="res://assets/Characters/Priestess/custom/thrust_oversize/down/5.png" id="5_6pw0q"]
-[ext_resource type="Texture2D" uid="uid://6vxbod3p4s5l" path="res://assets/Characters/Priestess/custom/thrust_oversize/down/6.png" id="6_4v2fm"]
-[ext_resource type="Texture2D" uid="uid://dad28mdd5myx3" path="res://assets/Characters/Priestess/custom/thrust_oversize/down/7.png" id="7_ososn"]
-[ext_resource type="Texture2D" uid="uid://dptn8sxfjs23r" path="res://assets/Characters/Priestess/custom/thrust_oversize/down/8.png" id="8_kvdys"]
-[ext_resource type="Texture2D" uid="uid://p43kn8cedk8" path="res://assets/Characters/Priestess/custom/thrust_oversize/left/1.png" id="9_juff0"]
-[ext_resource type="Texture2D" uid="uid://bvf6w2rb418yw" path="res://assets/Characters/Priestess/custom/thrust_oversize/left/2.png" id="10_afyu0"]
-[ext_resource type="Texture2D" uid="uid://bt04mmidsg28f" path="res://assets/Characters/Priestess/custom/thrust_oversize/left/3.png" id="11_rdv57"]
-[ext_resource type="Texture2D" uid="uid://lkb1fkvpnujr" path="res://assets/Characters/Priestess/custom/thrust_oversize/left/4.png" id="12_kmii6"]
-[ext_resource type="Texture2D" uid="uid://dptn56mkfs4rc" path="res://assets/Characters/Priestess/custom/thrust_oversize/left/5.png" id="13_3rk0q"]
-[ext_resource type="Texture2D" uid="uid://d0wv71t431t5" path="res://assets/Characters/Priestess/custom/thrust_oversize/left/6.png" id="14_2bjba"]
-[ext_resource type="Texture2D" uid="uid://cnqhtol2w3u30" path="res://assets/Characters/Priestess/custom/thrust_oversize/left/7.png" id="15_fvno1"]
-[ext_resource type="Texture2D" uid="uid://bcouwqo7gff2r" path="res://assets/Characters/Priestess/custom/thrust_oversize/left/8.png" id="16_rgheg"]
-[ext_resource type="Texture2D" uid="uid://dh6jnifarxebg" path="res://assets/Characters/Priestess/custom/thrust_oversize/right/1.png" id="17_wxjed"]
-[ext_resource type="Texture2D" uid="uid://bvvu8622ne5er" path="res://assets/Characters/Priestess/custom/thrust_oversize/right/2.png" id="18_s02xi"]
-[ext_resource type="Texture2D" uid="uid://cwdknpchnrnpo" path="res://assets/Characters/Priestess/custom/thrust_oversize/right/3.png" id="19_ya2ic"]
-[ext_resource type="Texture2D" uid="uid://bc6v2434ywgob" path="res://assets/Characters/Priestess/custom/thrust_oversize/right/4.png" id="20_phqiv"]
-[ext_resource type="Texture2D" uid="uid://mdcvfmcey067" path="res://assets/Characters/Priestess/custom/thrust_oversize/right/5.png" id="21_vftfv"]
-[ext_resource type="Texture2D" uid="uid://cipsbi8mxb30h" path="res://assets/Characters/Priestess/custom/thrust_oversize/right/6.png" id="22_16yoi"]
-[ext_resource type="Texture2D" uid="uid://cu5u7r0k8d5qo" path="res://assets/Characters/Priestess/custom/thrust_oversize/right/7.png" id="23_nqi2i"]
-[ext_resource type="Texture2D" uid="uid://b0qt5fc3fhro8" path="res://assets/Characters/Priestess/custom/thrust_oversize/right/8.png" id="24_gioyj"]
-[ext_resource type="Texture2D" uid="uid://cii5gmjryaynd" path="res://assets/Characters/Priestess/custom/thrust_oversize/up/1.png" id="25_b74nt"]
-[ext_resource type="Texture2D" uid="uid://kq5bykc157ld" path="res://assets/Characters/Priestess/custom/thrust_oversize/up/2.png" id="26_8dxv7"]
-[ext_resource type="Texture2D" uid="uid://bmqaem6n5i3li" path="res://assets/Characters/Priestess/custom/thrust_oversize/up/3.png" id="27_nsvyn"]
-[ext_resource type="Texture2D" uid="uid://c71yhyvpf0gb4" path="res://assets/Characters/Priestess/custom/thrust_oversize/up/4.png" id="28_up31t"]
-[ext_resource type="Texture2D" uid="uid://5r6qoqslpk4u" path="res://assets/Characters/Priestess/custom/thrust_oversize/up/5.png" id="29_wb1sl"]
-[ext_resource type="Texture2D" uid="uid://bsccmb316omra" path="res://assets/Characters/Priestess/custom/thrust_oversize/up/6.png" id="30_3thod"]
-[ext_resource type="Texture2D" uid="uid://q33yyvokey10" path="res://assets/Characters/Priestess/custom/thrust_oversize/up/7.png" id="31_bjkbk"]
-[ext_resource type="Texture2D" uid="uid://dkubtrv64724i" path="res://assets/Characters/Priestess/custom/thrust_oversize/up/8.png" id="32_mvgbr"]
-[ext_resource type="Texture2D" uid="uid://cv7q0b7drb8i7" path="res://assets/Characters/Priestess/standard/idle/down/1.png" id="33_1nqu1"]
-[ext_resource type="Texture2D" uid="uid://cmda20svit3y2" path="res://assets/Characters/Priestess/standard/idle/down/2.png" id="34_0rg2y"]
-[ext_resource type="Texture2D" uid="uid://c4wku740h8gow" path="res://assets/Characters/Priestess/standard/idle/left/1.png" id="35_wcyk0"]
-[ext_resource type="Texture2D" uid="uid://btnmumpmo5604" path="res://assets/Characters/Priestess/standard/idle/left/2.png" id="36_710kf"]
-[ext_resource type="Texture2D" uid="uid://8plfbch3ojy5" path="res://assets/Characters/Priestess/standard/idle/right/1.png" id="37_feujn"]
-[ext_resource type="Texture2D" uid="uid://cyfqw3ec4uvy" path="res://assets/Characters/Priestess/standard/idle/right/2.png" id="38_4kqrv"]
-[ext_resource type="Texture2D" uid="uid://d1pyooflanjbg" path="res://assets/Characters/Priestess/standard/idle/up/1.png" id="39_h7sxx"]
-[ext_resource type="Texture2D" uid="uid://dhxbu88nqyun3" path="res://assets/Characters/Priestess/standard/idle/up/2.png" id="40_756iy"]
-[ext_resource type="Texture2D" uid="uid://dxdtvaqqg3hwl" path="res://assets/Characters/Priestess/standard/walk/down/1.png" id="41_feujn"]
-[ext_resource type="Texture2D" uid="uid://buaqx6h8wb2su" path="res://assets/Characters/Priestess/standard/walk/down/2.png" id="42_4kqrv"]
-[ext_resource type="Texture2D" uid="uid://bsbn58c1rymwr" path="res://assets/Characters/Priestess/standard/walk/down/3.png" id="43_h7sxx"]
-[ext_resource type="Texture2D" uid="uid://dca5e25jh0l0v" path="res://assets/Characters/Priestess/standard/walk/down/4.png" id="44_756iy"]
-[ext_resource type="Texture2D" uid="uid://bae8cfkj5qoj6" path="res://assets/Characters/Priestess/standard/walk/down/5.png" id="45_0wr8q"]
-[ext_resource type="Texture2D" uid="uid://b531j1dfterjg" path="res://assets/Characters/Priestess/standard/walk/down/6.png" id="46_7vnnx"]
-[ext_resource type="Texture2D" uid="uid://ckiyg07mwcghk" path="res://assets/Characters/Priestess/standard/walk/down/7.png" id="47_qm67u"]
-[ext_resource type="Texture2D" uid="uid://2n8a1gvm5lyx" path="res://assets/Characters/Priestess/standard/walk/down/8.png" id="48_g5f0b"]
-[ext_resource type="Texture2D" uid="uid://dcdsamixg2j5w" path="res://assets/Characters/Priestess/standard/walk/down/9.png" id="49_kdsxt"]
-[ext_resource type="Texture2D" uid="uid://blfafoeddjp7m" path="res://assets/Characters/Priestess/standard/walk/left/1.png" id="50_5pdvv"]
-[ext_resource type="Texture2D" uid="uid://opq36mg2qnj7" path="res://assets/Characters/Priestess/standard/walk/left/2.png" id="51_ss361"]
-[ext_resource type="Texture2D" uid="uid://wpilfabek0o4" path="res://assets/Characters/Priestess/standard/walk/left/3.png" id="52_luk2u"]
-[ext_resource type="Texture2D" uid="uid://b0wot3ag66r30" path="res://assets/Characters/Priestess/standard/walk/left/4.png" id="53_u6dsw"]
-[ext_resource type="Texture2D" uid="uid://bjo8cbfus3byg" path="res://assets/Characters/Priestess/standard/walk/left/5.png" id="54_nvy4g"]
-[ext_resource type="Texture2D" uid="uid://dklayh8c4726d" path="res://assets/Characters/Priestess/standard/walk/left/6.png" id="55_emp8l"]
-[ext_resource type="Texture2D" uid="uid://bs8h17hlnb5e4" path="res://assets/Characters/Priestess/standard/walk/left/7.png" id="56_1fw03"]
-[ext_resource type="Texture2D" uid="uid://llo8txy4at60" path="res://assets/Characters/Priestess/standard/walk/left/8.png" id="57_0sahy"]
-[ext_resource type="Texture2D" uid="uid://bw4ie316h68bk" path="res://assets/Characters/Priestess/standard/walk/left/9.png" id="58_ijft4"]
-[ext_resource type="Texture2D" uid="uid://dbkn42wqloaxg" path="res://assets/Characters/Priestess/standard/walk/right/1.png" id="59_mvu4e"]
-[ext_resource type="Texture2D" uid="uid://cmdgc6bcircvi" path="res://assets/Characters/Priestess/standard/walk/right/2.png" id="60_v1udn"]
-[ext_resource type="Texture2D" uid="uid://d23xipw533crb" path="res://assets/Characters/Priestess/standard/walk/right/3.png" id="61_oykiy"]
-[ext_resource type="Texture2D" uid="uid://djsom7ss4vt1c" path="res://assets/Characters/Priestess/standard/walk/right/4.png" id="62_k8ukq"]
-[ext_resource type="Texture2D" uid="uid://det688ftqcc5h" path="res://assets/Characters/Priestess/standard/walk/right/5.png" id="63_4h2do"]
-[ext_resource type="Texture2D" uid="uid://c8l34sp7xhje8" path="res://assets/Characters/Priestess/standard/walk/right/6.png" id="64_c87d4"]
-[ext_resource type="Texture2D" uid="uid://wgty0m6f5qja" path="res://assets/Characters/Priestess/standard/walk/right/7.png" id="65_auveg"]
-[ext_resource type="Texture2D" uid="uid://bq1ax3d3err0l" path="res://assets/Characters/Priestess/standard/walk/right/8.png" id="66_v3ydd"]
-[ext_resource type="Texture2D" uid="uid://nbjno1xq2oma" path="res://assets/Characters/Priestess/standard/walk/right/9.png" id="67_dfl4g"]
-[ext_resource type="Texture2D" uid="uid://dddcduqmwxidy" path="res://assets/Characters/Priestess/standard/walk/up/1.png" id="68_erbby"]
-[ext_resource type="Texture2D" uid="uid://y0m6fk6wohn8" path="res://assets/Characters/Priestess/standard/walk/up/2.png" id="69_ur26x"]
-[ext_resource type="Texture2D" uid="uid://dwqwxlw08h8m7" path="res://assets/Characters/Priestess/standard/walk/up/3.png" id="70_o7xpy"]
-[ext_resource type="Texture2D" uid="uid://c1ppnqxax1i11" path="res://assets/Characters/Priestess/standard/walk/up/4.png" id="71_wbyax"]
-[ext_resource type="Texture2D" uid="uid://c76adejylqkj" path="res://assets/Characters/Priestess/standard/walk/up/5.png" id="72_jbfmv"]
-[ext_resource type="Texture2D" uid="uid://bimve4py8qk6s" path="res://assets/Characters/Priestess/standard/walk/up/6.png" id="73_tkq1e"]
-[ext_resource type="Texture2D" uid="uid://clfeiljwes3eu" path="res://assets/Characters/Priestess/standard/walk/up/7.png" id="74_hc34y"]
-[ext_resource type="Texture2D" uid="uid://c2fh6qin7e7h0" path="res://assets/Characters/Priestess/standard/walk/up/8.png" id="75_0t7i5"]
-[ext_resource type="Texture2D" uid="uid://bhkkn3r5521do" path="res://assets/Characters/Priestess/standard/walk/up/9.png" id="76_lslip"]
+[ext_resource type="Texture2D" uid="uid://dy7j24soisvj7" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/down/1.png" id="1_feujn"]
+[ext_resource type="Texture2D" uid="uid://dsw3wfbit0ug3" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/down/2.png" id="2_4kqrv"]
+[ext_resource type="Texture2D" uid="uid://of17a720p80y" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/down/3.png" id="3_h7sxx"]
+[ext_resource type="Texture2D" uid="uid://br1cv2qbj1hua" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/down/4.png" id="4_756iy"]
+[ext_resource type="Texture2D" uid="uid://6q8flekcud60" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/down/5.png" id="5_0wr8q"]
+[ext_resource type="Texture2D" uid="uid://br0jw7m8h8dy3" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/down/6.png" id="6_7vnnx"]
+[ext_resource type="Texture2D" uid="uid://twroxk6qqqwd" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/down/7.png" id="7_qm67u"]
+[ext_resource type="Texture2D" uid="uid://8dil13h0tm36" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/down/8.png" id="8_g5f0b"]
+[ext_resource type="Texture2D" uid="uid://bwgl6hxkhn35n" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/left/1.png" id="9_kdsxt"]
+[ext_resource type="Texture2D" uid="uid://6x4m304va6wv" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/left/2.png" id="10_5pdvv"]
+[ext_resource type="Texture2D" uid="uid://dbwo0vdchemcu" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/left/3.png" id="11_ss361"]
+[ext_resource type="Texture2D" uid="uid://cpfpjc6d88kdk" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/left/4.png" id="12_luk2u"]
+[ext_resource type="Texture2D" uid="uid://73o1lne0m10c" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/left/5.png" id="13_u6dsw"]
+[ext_resource type="Texture2D" uid="uid://bsojpb3enjl2t" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/left/6.png" id="14_nvy4g"]
+[ext_resource type="Texture2D" uid="uid://dp48al2r3itqy" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/left/7.png" id="15_emp8l"]
+[ext_resource type="Texture2D" uid="uid://ctvn8pu4j1exn" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/left/8.png" id="16_1fw03"]
+[ext_resource type="Texture2D" uid="uid://c7d1kal1ekwco" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/right/1.png" id="17_0sahy"]
+[ext_resource type="Texture2D" uid="uid://banam124qr112" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/right/2.png" id="18_ijft4"]
+[ext_resource type="Texture2D" uid="uid://dfw52iyod0qoi" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/right/3.png" id="19_mvu4e"]
+[ext_resource type="Texture2D" uid="uid://dump42cq2g2vm" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/right/4.png" id="20_v1udn"]
+[ext_resource type="Texture2D" uid="uid://trokdafe6tt3" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/right/5.png" id="21_oykiy"]
+[ext_resource type="Texture2D" uid="uid://dg4uvpeh2auc6" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/right/6.png" id="22_k8ukq"]
+[ext_resource type="Texture2D" uid="uid://dih7111lk10yw" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/right/7.png" id="23_4h2do"]
+[ext_resource type="Texture2D" uid="uid://crhf0clibf72h" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/right/8.png" id="24_c87d4"]
+[ext_resource type="Texture2D" uid="uid://bg1nwg1s74r3j" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/up/1.png" id="25_auveg"]
+[ext_resource type="Texture2D" uid="uid://c7grhavmohabr" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/up/2.png" id="26_v3ydd"]
+[ext_resource type="Texture2D" uid="uid://cr5lth565ao7n" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/up/3.png" id="27_dfl4g"]
+[ext_resource type="Texture2D" uid="uid://bnisn6mk1gbsx" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/up/4.png" id="28_erbby"]
+[ext_resource type="Texture2D" uid="uid://bkeyrl2dp3hee" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/up/5.png" id="29_ur26x"]
+[ext_resource type="Texture2D" uid="uid://b5ic7nygcqtom" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/up/6.png" id="30_o7xpy"]
+[ext_resource type="Texture2D" uid="uid://c86i4w2gxnpmm" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/up/7.png" id="31_wbyax"]
+[ext_resource type="Texture2D" uid="uid://cf5qntkmjrj4c" path="res://assets/Characters/Priestess/updated/custom/thrust_oversize/up/8.png" id="32_jbfmv"]
+[ext_resource type="Texture2D" uid="uid://cc2jyhy2l8u1j" path="res://assets/Characters/Priestess/updated/standard/idle/down/1.png" id="33_tkq1e"]
+[ext_resource type="Texture2D" uid="uid://iyjaeqxnd75t" path="res://assets/Characters/Priestess/updated/standard/idle/down/2.png" id="34_hc34y"]
+[ext_resource type="Texture2D" uid="uid://qw2idf4a0rs0" path="res://assets/Characters/Priestess/updated/standard/idle/left/1.png" id="35_0t7i5"]
+[ext_resource type="Texture2D" uid="uid://by5xavyw14bxc" path="res://assets/Characters/Priestess/updated/standard/idle/left/2.png" id="36_lslip"]
+[ext_resource type="Texture2D" uid="uid://bgkncet4hwqt0" path="res://assets/Characters/Priestess/updated/standard/idle/right/1.png" id="37_w4x0o"]
+[ext_resource type="Texture2D" uid="uid://g487ori8ftg0" path="res://assets/Characters/Priestess/updated/standard/idle/right/2.png" id="38_u7g2i"]
+[ext_resource type="Texture2D" uid="uid://c4dtl7xseij3o" path="res://assets/Characters/Priestess/updated/standard/idle/up/1.png" id="39_780ir"]
+[ext_resource type="Texture2D" uid="uid://cwf8upebubtn2" path="res://assets/Characters/Priestess/updated/standard/idle/up/2.png" id="40_cyc21"]
+[ext_resource type="Texture2D" uid="uid://1wmolwlp8h65" path="res://assets/Characters/Priestess/updated/standard/walk/down/1.png" id="41_cmo34"]
+[ext_resource type="Texture2D" uid="uid://b8osbd1jrwwkk" path="res://assets/Characters/Priestess/updated/standard/walk/down/2.png" id="42_5k3wm"]
+[ext_resource type="Texture2D" uid="uid://o4vvewi0trpp" path="res://assets/Characters/Priestess/updated/standard/walk/down/3.png" id="43_pct20"]
+[ext_resource type="Texture2D" uid="uid://bkvstjoru5bar" path="res://assets/Characters/Priestess/updated/standard/walk/down/4.png" id="44_nxv0o"]
+[ext_resource type="Texture2D" uid="uid://bkxhvn8o82ygv" path="res://assets/Characters/Priestess/updated/standard/walk/down/5.png" id="45_r4u5h"]
+[ext_resource type="Texture2D" uid="uid://clrfrbath2qgv" path="res://assets/Characters/Priestess/updated/standard/walk/down/6.png" id="46_xb5et"]
+[ext_resource type="Texture2D" uid="uid://dc1yrexw1dsh7" path="res://assets/Characters/Priestess/updated/standard/walk/down/7.png" id="47_mbl0s"]
+[ext_resource type="Texture2D" uid="uid://3gabq3cj5u27" path="res://assets/Characters/Priestess/updated/standard/walk/down/8.png" id="48_s1wtg"]
+[ext_resource type="Texture2D" uid="uid://dtg2tvtf3skl7" path="res://assets/Characters/Priestess/updated/standard/walk/down/9.png" id="49_qfess"]
+[ext_resource type="Texture2D" uid="uid://cmsotjyeihxux" path="res://assets/Characters/Priestess/updated/standard/walk/left/1.png" id="50_tdfeq"]
+[ext_resource type="Texture2D" uid="uid://bsohc1m41ykfi" path="res://assets/Characters/Priestess/updated/standard/walk/left/2.png" id="51_x6snf"]
+[ext_resource type="Texture2D" uid="uid://dls06d7mwvlji" path="res://assets/Characters/Priestess/updated/standard/walk/left/3.png" id="52_m2wgq"]
+[ext_resource type="Texture2D" uid="uid://bg56jsy42xcjc" path="res://assets/Characters/Priestess/updated/standard/walk/left/4.png" id="53_dahqt"]
+[ext_resource type="Texture2D" uid="uid://dmu2rdl6gfbb4" path="res://assets/Characters/Priestess/updated/standard/walk/left/5.png" id="54_quo4o"]
+[ext_resource type="Texture2D" uid="uid://n5fls82wy8o3" path="res://assets/Characters/Priestess/updated/standard/walk/left/6.png" id="55_lr8ml"]
+[ext_resource type="Texture2D" uid="uid://debahsks8c2w5" path="res://assets/Characters/Priestess/updated/standard/walk/left/7.png" id="56_j6uwc"]
+[ext_resource type="Texture2D" uid="uid://badwt5w4utfbt" path="res://assets/Characters/Priestess/updated/standard/walk/left/8.png" id="57_a5oo6"]
+[ext_resource type="Texture2D" uid="uid://buigm1irs7uv3" path="res://assets/Characters/Priestess/updated/standard/walk/left/9.png" id="58_en27h"]
+[ext_resource type="Texture2D" uid="uid://b27tbap5fmhrk" path="res://assets/Characters/Priestess/updated/standard/walk/right/1.png" id="59_s1sb2"]
+[ext_resource type="Texture2D" uid="uid://bcu8fuh8x4lcc" path="res://assets/Characters/Priestess/updated/standard/walk/right/2.png" id="60_wpryh"]
+[ext_resource type="Texture2D" uid="uid://b45atp2ilypo" path="res://assets/Characters/Priestess/updated/standard/walk/right/3.png" id="61_7utc0"]
+[ext_resource type="Texture2D" uid="uid://oyspm7lhgms4" path="res://assets/Characters/Priestess/updated/standard/walk/right/4.png" id="62_mkomo"]
+[ext_resource type="Texture2D" uid="uid://bqbwj7dhdwko" path="res://assets/Characters/Priestess/updated/standard/walk/right/5.png" id="63_6oayo"]
+[ext_resource type="Texture2D" uid="uid://c85qgg2sbhqh2" path="res://assets/Characters/Priestess/updated/standard/walk/right/6.png" id="64_j0uf7"]
+[ext_resource type="Texture2D" uid="uid://ctnuy83ehcu4d" path="res://assets/Characters/Priestess/updated/standard/walk/right/7.png" id="65_qrfuo"]
+[ext_resource type="Texture2D" uid="uid://c85o50iejnk73" path="res://assets/Characters/Priestess/updated/standard/walk/right/8.png" id="66_8mb80"]
+[ext_resource type="Texture2D" uid="uid://evi5xvminw56" path="res://assets/Characters/Priestess/updated/standard/walk/right/9.png" id="67_2nidm"]
+[ext_resource type="Texture2D" uid="uid://cxtbhv06h6ejm" path="res://assets/Characters/Priestess/updated/standard/walk/up/1.png" id="68_r56js"]
+[ext_resource type="Texture2D" uid="uid://rrik1ev2whcn" path="res://assets/Characters/Priestess/updated/standard/walk/up/2.png" id="69_mxjjc"]
+[ext_resource type="Texture2D" uid="uid://b8agebgej5l7e" path="res://assets/Characters/Priestess/updated/standard/walk/up/3.png" id="70_xk3yu"]
+[ext_resource type="Texture2D" uid="uid://bt75treejjkpa" path="res://assets/Characters/Priestess/updated/standard/walk/up/4.png" id="71_gyksm"]
+[ext_resource type="Texture2D" uid="uid://bdsfaac3tmmyb" path="res://assets/Characters/Priestess/updated/standard/walk/up/5.png" id="72_6xl7h"]
+[ext_resource type="Texture2D" uid="uid://dsdj6umv1tqjf" path="res://assets/Characters/Priestess/updated/standard/walk/up/6.png" id="73_dx023"]
+[ext_resource type="Texture2D" uid="uid://drfey65g0fulp" path="res://assets/Characters/Priestess/updated/standard/walk/up/7.png" id="74_gjhbw"]
+[ext_resource type="Texture2D" uid="uid://s523fiw54qt4" path="res://assets/Characters/Priestess/updated/standard/walk/up/8.png" id="75_rg04w"]
+[ext_resource type="Texture2D" uid="uid://dceqi576pnk01" path="res://assets/Characters/Priestess/updated/standard/walk/up/9.png" id="76_pksdq"]
 
 [resource]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("1_14lhf")
+"texture": ExtResource("1_feujn")
 }, {
 "duration": 1.0,
-"texture": ExtResource("2_pxcu7")
+"texture": ExtResource("2_4kqrv")
 }, {
 "duration": 1.0,
-"texture": ExtResource("3_63755")
+"texture": ExtResource("3_h7sxx")
 }, {
 "duration": 1.0,
-"texture": ExtResource("4_3jfgr")
+"texture": ExtResource("4_756iy")
 }, {
 "duration": 1.0,
-"texture": ExtResource("5_6pw0q")
+"texture": ExtResource("5_0wr8q")
 }, {
 "duration": 1.0,
-"texture": ExtResource("6_4v2fm")
+"texture": ExtResource("6_7vnnx")
 }, {
 "duration": 1.0,
-"texture": ExtResource("7_ososn")
+"texture": ExtResource("7_qm67u")
 }, {
 "duration": 1.0,
-"texture": ExtResource("8_kvdys")
+"texture": ExtResource("8_g5f0b")
 }],
 "loop": 0,
 "name": &"heal_down",
@@ -110,28 +110,28 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("9_juff0")
+"texture": ExtResource("9_kdsxt")
 }, {
 "duration": 1.0,
-"texture": ExtResource("10_afyu0")
+"texture": ExtResource("10_5pdvv")
 }, {
 "duration": 1.0,
-"texture": ExtResource("11_rdv57")
+"texture": ExtResource("11_ss361")
 }, {
 "duration": 1.0,
-"texture": ExtResource("12_kmii6")
+"texture": ExtResource("12_luk2u")
 }, {
 "duration": 1.0,
-"texture": ExtResource("13_3rk0q")
+"texture": ExtResource("13_u6dsw")
 }, {
 "duration": 1.0,
-"texture": ExtResource("14_2bjba")
+"texture": ExtResource("14_nvy4g")
 }, {
 "duration": 1.0,
-"texture": ExtResource("15_fvno1")
+"texture": ExtResource("15_emp8l")
 }, {
 "duration": 1.0,
-"texture": ExtResource("16_rgheg")
+"texture": ExtResource("16_1fw03")
 }],
 "loop": 0,
 "name": &"heal_left",
@@ -139,28 +139,28 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("17_wxjed")
+"texture": ExtResource("17_0sahy")
 }, {
 "duration": 1.0,
-"texture": ExtResource("18_s02xi")
+"texture": ExtResource("18_ijft4")
 }, {
 "duration": 1.0,
-"texture": ExtResource("19_ya2ic")
+"texture": ExtResource("19_mvu4e")
 }, {
 "duration": 1.0,
-"texture": ExtResource("20_phqiv")
+"texture": ExtResource("20_v1udn")
 }, {
 "duration": 1.0,
-"texture": ExtResource("21_vftfv")
+"texture": ExtResource("21_oykiy")
 }, {
 "duration": 1.0,
-"texture": ExtResource("22_16yoi")
+"texture": ExtResource("22_k8ukq")
 }, {
 "duration": 1.0,
-"texture": ExtResource("23_nqi2i")
+"texture": ExtResource("23_4h2do")
 }, {
 "duration": 1.0,
-"texture": ExtResource("24_gioyj")
+"texture": ExtResource("24_c87d4")
 }],
 "loop": 0,
 "name": &"heal_right",
@@ -168,28 +168,28 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("25_b74nt")
+"texture": ExtResource("25_auveg")
 }, {
 "duration": 1.0,
-"texture": ExtResource("26_8dxv7")
+"texture": ExtResource("26_v3ydd")
 }, {
 "duration": 1.0,
-"texture": ExtResource("27_nsvyn")
+"texture": ExtResource("27_dfl4g")
 }, {
 "duration": 1.0,
-"texture": ExtResource("28_up31t")
+"texture": ExtResource("28_erbby")
 }, {
 "duration": 1.0,
-"texture": ExtResource("29_wb1sl")
+"texture": ExtResource("29_ur26x")
 }, {
 "duration": 1.0,
-"texture": ExtResource("30_3thod")
+"texture": ExtResource("30_o7xpy")
 }, {
 "duration": 1.0,
-"texture": ExtResource("31_bjkbk")
+"texture": ExtResource("31_wbyax")
 }, {
 "duration": 1.0,
-"texture": ExtResource("32_mvgbr")
+"texture": ExtResource("32_jbfmv")
 }],
 "loop": 0,
 "name": &"heal_up",
@@ -197,10 +197,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("33_1nqu1")
+"texture": ExtResource("33_tkq1e")
 }, {
 "duration": 1.0,
-"texture": ExtResource("34_0rg2y")
+"texture": ExtResource("34_hc34y")
 }],
 "loop": 1,
 "name": &"idle_down",
@@ -208,10 +208,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("35_wcyk0")
+"texture": ExtResource("35_0t7i5")
 }, {
 "duration": 1.0,
-"texture": ExtResource("36_710kf")
+"texture": ExtResource("36_lslip")
 }],
 "loop": 1,
 "name": &"idle_left",
@@ -219,10 +219,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("37_feujn")
+"texture": ExtResource("37_w4x0o")
 }, {
 "duration": 1.0,
-"texture": ExtResource("38_4kqrv")
+"texture": ExtResource("38_u7g2i")
 }],
 "loop": 1,
 "name": &"idle_right",
@@ -230,10 +230,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("39_h7sxx")
+"texture": ExtResource("39_780ir")
 }, {
 "duration": 1.0,
-"texture": ExtResource("40_756iy")
+"texture": ExtResource("40_cyc21")
 }],
 "loop": 1,
 "name": &"idle_up",
@@ -241,31 +241,31 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("41_feujn")
+"texture": ExtResource("41_cmo34")
 }, {
 "duration": 1.0,
-"texture": ExtResource("42_4kqrv")
+"texture": ExtResource("42_5k3wm")
 }, {
 "duration": 1.0,
-"texture": ExtResource("43_h7sxx")
+"texture": ExtResource("43_pct20")
 }, {
 "duration": 1.0,
-"texture": ExtResource("44_756iy")
+"texture": ExtResource("44_nxv0o")
 }, {
 "duration": 1.0,
-"texture": ExtResource("45_0wr8q")
+"texture": ExtResource("45_r4u5h")
 }, {
 "duration": 1.0,
-"texture": ExtResource("46_7vnnx")
+"texture": ExtResource("46_xb5et")
 }, {
 "duration": 1.0,
-"texture": ExtResource("47_qm67u")
+"texture": ExtResource("47_mbl0s")
 }, {
 "duration": 1.0,
-"texture": ExtResource("48_g5f0b")
+"texture": ExtResource("48_s1wtg")
 }, {
 "duration": 1.0,
-"texture": ExtResource("49_kdsxt")
+"texture": ExtResource("49_qfess")
 }],
 "loop": 1,
 "name": &"walk_down",
@@ -273,31 +273,31 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("50_5pdvv")
+"texture": ExtResource("50_tdfeq")
 }, {
 "duration": 1.0,
-"texture": ExtResource("51_ss361")
+"texture": ExtResource("51_x6snf")
 }, {
 "duration": 1.0,
-"texture": ExtResource("52_luk2u")
+"texture": ExtResource("52_m2wgq")
 }, {
 "duration": 1.0,
-"texture": ExtResource("53_u6dsw")
+"texture": ExtResource("53_dahqt")
 }, {
 "duration": 1.0,
-"texture": ExtResource("54_nvy4g")
+"texture": ExtResource("54_quo4o")
 }, {
 "duration": 1.0,
-"texture": ExtResource("55_emp8l")
+"texture": ExtResource("55_lr8ml")
 }, {
 "duration": 1.0,
-"texture": ExtResource("56_1fw03")
+"texture": ExtResource("56_j6uwc")
 }, {
 "duration": 1.0,
-"texture": ExtResource("57_0sahy")
+"texture": ExtResource("57_a5oo6")
 }, {
 "duration": 1.0,
-"texture": ExtResource("58_ijft4")
+"texture": ExtResource("58_en27h")
 }],
 "loop": 1,
 "name": &"walk_left",
@@ -305,31 +305,31 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("59_mvu4e")
+"texture": ExtResource("59_s1sb2")
 }, {
 "duration": 1.0,
-"texture": ExtResource("60_v1udn")
+"texture": ExtResource("60_wpryh")
 }, {
 "duration": 1.0,
-"texture": ExtResource("61_oykiy")
+"texture": ExtResource("61_7utc0")
 }, {
 "duration": 1.0,
-"texture": ExtResource("62_k8ukq")
+"texture": ExtResource("62_mkomo")
 }, {
 "duration": 1.0,
-"texture": ExtResource("63_4h2do")
+"texture": ExtResource("63_6oayo")
 }, {
 "duration": 1.0,
-"texture": ExtResource("64_c87d4")
+"texture": ExtResource("64_j0uf7")
 }, {
 "duration": 1.0,
-"texture": ExtResource("65_auveg")
+"texture": ExtResource("65_qrfuo")
 }, {
 "duration": 1.0,
-"texture": ExtResource("66_v3ydd")
+"texture": ExtResource("66_8mb80")
 }, {
 "duration": 1.0,
-"texture": ExtResource("67_dfl4g")
+"texture": ExtResource("67_2nidm")
 }],
 "loop": 1,
 "name": &"walk_right",
@@ -337,31 +337,31 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": ExtResource("68_erbby")
+"texture": ExtResource("68_r56js")
 }, {
 "duration": 1.0,
-"texture": ExtResource("69_ur26x")
+"texture": ExtResource("69_mxjjc")
 }, {
 "duration": 1.0,
-"texture": ExtResource("70_o7xpy")
+"texture": ExtResource("70_xk3yu")
 }, {
 "duration": 1.0,
-"texture": ExtResource("71_wbyax")
+"texture": ExtResource("71_gyksm")
 }, {
 "duration": 1.0,
-"texture": ExtResource("72_jbfmv")
+"texture": ExtResource("72_6xl7h")
 }, {
 "duration": 1.0,
-"texture": ExtResource("73_tkq1e")
+"texture": ExtResource("73_dx023")
 }, {
 "duration": 1.0,
-"texture": ExtResource("74_hc34y")
+"texture": ExtResource("74_gjhbw")
 }, {
 "duration": 1.0,
-"texture": ExtResource("75_0t7i5")
+"texture": ExtResource("75_rg04w")
 }, {
 "duration": 1.0,
-"texture": ExtResource("76_lslip")
+"texture": ExtResource("76_pksdq")
 }],
 "loop": 1,
 "name": &"walk_up",

@@ -297,7 +297,7 @@ func validate_checkpoint(data: Dictionary) -> bool:
 			return false
 
 	var character_class := str(data.get("character_class", ""))
-	if not ["Knight", "Mage", "Thief", "Archer"].has(character_class):
+	if not ["Knight", "Mage", "Archer"].has(character_class):
 		return false
 
 	var scene_path := PlayerData.normalize_scene_path(
@@ -407,8 +407,6 @@ func restore_checkpoint(data: Dictionary) -> bool:
 			PlayerData.selected_character = 1
 		"Mage":
 			PlayerData.selected_character = 2
-		"Thief":
-			PlayerData.selected_character = 3
 		"Archer":
 			PlayerData.selected_character = 4
 		_:

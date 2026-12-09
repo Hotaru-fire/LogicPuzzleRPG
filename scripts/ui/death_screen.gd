@@ -246,8 +246,6 @@ func _fallback_saved_checkpoint() -> Dictionary:
 				character_class = "Knight"
 			2:
 				character_class = "Mage"
-			3:
-				character_class = "Thief"
 			4:
 				character_class = "Archer"
 			_:

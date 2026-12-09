@@ -12,10 +12,11 @@
 [ext_resource type="Script" uid="uid://di75xhsdwt82i" path="res://scripts/dungeon/room_zone.gd" id="11_hme6k"]
 [ext_resource type="Script" uid="uid://cqmbpmsuvpr2w" path="res://scripts/dungeon/room_door.gd" id="13_door"]
 [ext_resource type="Script" uid="uid://7jxmf3hgbgag" path="res://scripts/dungeon/hell_layer_ending.gd" id="14_hell_end"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/hellboss.tscn" id="15_hellboss"]
-[ext_resource type="PackedScene" path="res://scenes/NPC/Princess.tscn" id="16_princess"]
-[ext_resource type="SpriteFrames" path="res://resources/mobs/Casiphia.tres" id="17_casiphia"]
-[ext_resource type="SpriteFrames" path="res://resources/mobs/Porcillion.tres" id="18_porcillion"]
+[ext_resource type="PackedScene" uid="uid://eoari106lkea" path="res://scenes/enemies/hellboss.tscn" id="15_hellboss"]
+[ext_resource type="PackedScene" uid="uid://chhpgk6mbmtsj" path="res://scenes/NPC/Princess.tscn" id="16_princess"]
+[ext_resource type="SpriteFrames" uid="uid://bud1184txua6s" path="res://resources/mobs/Casiphia.tres" id="17_casiphia"]
+[ext_resource type="SpriteFrames" uid="uid://b16l0r4dl0avc" path="res://resources/mobs/Porcillion.tres" id="18_porcillion"]
+[ext_resource type="Script" path="res://scripts/effects/fire_aura.gd" id="19_summon_aura"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_xixar")
@@ -1300,6 +1301,7 @@ music_id = &"boss"
 accent_color = Color(1, 0.35, 0.55, 1)
 
 [node name="ReturnToSanctum" type="Area2D" parent="." unique_id=616020181]
+visible = false
 position = Vector2(552, 552)
 collision_layer = 0
 script = ExtResource("13_door")
@@ -1341,7 +1343,6 @@ horizontal_alignment = 1
 [node name="Hellboss" parent="." unique_id=88985602 instance=ExtResource("15_hellboss")]
 position = Vector2(920, 365)
 intro_lines = ["Ah, the hero finally arrives at my catwalk. The Princess has been waiting.", "You crossed my dungeon and broke my toys. How rude of you.", "But this is MY stage, hero, and the final act belongs to me.", "Casiphia, Porcillion... shall we give him a proper farewell?"]
-defeat_lines = ["Impossible... the labyrinth has chosen you.", "Go, hero. The way forward is yours.", "...Forgive me, guardians. My watch is over."]
 
 [node name="Casiphia" type="AnimatedSprite2D" parent="." unique_id=501025383]
 modulate = Color(1, 0.72, 0.9, 1)
@@ -1352,6 +1353,12 @@ animation = &"idle"
 autoplay = "idle"
 flip_h = true
 
+[node name="Aura" type="Node2D" parent="Casiphia"]
+script = ExtResource("19_summon_aura")
+radius = 16.0
+ember_amount = 8
+tint = Color(1, 0.5, 0.15, 0.5)
+
 [node name="Porcillion" type="AnimatedSprite2D" parent="." unique_id=692259583]
 modulate = Color(1, 0.62, 0.52, 1)
 position = Vector2(916.00006, 427)
@@ -1360,6 +1367,12 @@ sprite_frames = ExtResource("18_porcillion")
 animation = &"idle"
 autoplay = "idle"
 flip_h = true
+
+[node name="Aura" type="Node2D" parent="Porcillion"]
+script = ExtResource("19_summon_aura")
+radius = 16.0
+ember_amount = 8
+tint = Color(1, 0.4, 0.7, 0.5)
 
 [node name="Princess" parent="." unique_id=2051507510 instance=ExtResource("16_princess")]
 position = Vector2(1033, 357)

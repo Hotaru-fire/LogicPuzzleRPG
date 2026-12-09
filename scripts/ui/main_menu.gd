@@ -115,8 +115,6 @@ func get_character_name(character_id: int) -> String:
 			return "Knight"
 		2:
 			return "Mage"
-		3:
-			return "Thief"
 		4:
 			return "Archer"
 		_:
@@ -294,12 +292,6 @@ func _on_character_1_pressed() -> void:
 func _on_character_2_pressed() -> void:
 	_set_selected_character(2)
 	print("Selected Mage")
-	print("Character value is now: ", selected_character)
-
-
-func _on_character_3_pressed() -> void:
-	_set_selected_character(3)
-	print("Selected Thief")
 	print("Character value is now: ", selected_character)
 
 
@@ -747,8 +739,6 @@ func match_character_id(character_name: String) -> int:
 			return 1
 		"Mage":
 			return 2
-		"Thief":
-			return 3
 		"Archer":
 			return 4
 		_:

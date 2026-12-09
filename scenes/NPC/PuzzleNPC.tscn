@@ -41,5 +41,6 @@ layer = 10
 [node name="DialogueBox" parent="CanvasLayer" unique_id=737193392 instance=ExtResource("1_kjj45")]
 
 [node name="MissingRunePuzzle" parent="CanvasLayer" unique_id=1144945966 instance=ExtResource("2_rune_puzzle")]
+visible = false
 
 [editable path="CanvasLayer/DialogueBox"]

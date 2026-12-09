@@ -9,6 +9,7 @@ script = ExtResource("1_7oucj")
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=85378888]
 sprite_frames = ExtResource("2_rbdsx")
 animation = &"walk_up"
+frame_progress = 0.021351412
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2127734593]
 

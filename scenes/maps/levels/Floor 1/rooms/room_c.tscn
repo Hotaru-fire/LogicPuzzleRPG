@@ -78,10 +78,10 @@ sprite_frames = SubResource("SpriteFrames_e5oij")
 
 [node name="DialogueBox" parent="." unique_id=737193392 instance=ExtResource("4_xa4e8")]
 
+[node name="OrcSpawner" parent="." unique_id=1611909292 instance=ExtResource("99_orc_spawner")]
+max_alive = 2
+total_to_spawn = 4
+puzzle_id = "orc_objective_floor1"
+
 [editable path="PuzzleNPC"]
 [editable path="PuzzleNPC/CanvasLayer/DialogueBox"]
-
-[node name="OrcSpawner" parent="." instance=ExtResource("99_orc_spawner")]
-total_to_spawn = 4
-max_alive = 2
-puzzle_id = "orc_objective_floor1"

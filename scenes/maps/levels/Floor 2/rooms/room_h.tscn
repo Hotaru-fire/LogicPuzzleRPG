@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://cm1nsp1tei873" path="res://assets/map tileset/dungeon/candleA_04.png" id="10_hap4f"]
 [ext_resource type="Script" uid="uid://di75xhsdwt82i" path="res://scripts/dungeon/room_zone.gd" id="11_hme6k"]
 [ext_resource type="Script" uid="uid://cqmbpmsuvpr2w" path="res://scripts/dungeon/room_door.gd" id="13_door"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/beelzebub.tscn" id="14_bee"]
+[ext_resource type="PackedScene" uid="uid://dqx8ffn7xdbvl" path="res://scenes/enemies/beelzebub.tscn" id="14_bee"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_xixar")
@@ -1241,7 +1241,7 @@ tile_map_data = PackedByteArray("AAAEAAUAAAAAAAEAAAAFAAMAAwAAAAAAAAA5AAMAAwAAAAA
 tile_set = SubResource("TileSet_yf5fn")
 
 [node name="RoomEntry" type="Marker2D" parent="." unique_id=1570377675]
-position = Vector2(552, 552)
+position = Vector2(262, 108)
 
 [node name="DungeonSpawn" type="Marker2D" parent="." unique_id=805598143]
 position = Vector2(552, 552)
@@ -1338,5 +1338,3 @@ position = Vector2(600, 552)
 
 [node name="Beelzebub" parent="." unique_id=1648563266 instance=ExtResource("14_bee")]
 position = Vector2(845, 347)
-intro_lines = ["So, you have completed the trials.", "No one leaves my labyrinth alive.", "Prepare yourself, hero!"]
-defeat_lines = ["Impossible... the labyrinth has chosen you.", "Go, hero. The way forward is yours.", "...Forgive me, guardians. My watch is over."]
