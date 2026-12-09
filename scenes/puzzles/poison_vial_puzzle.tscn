@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bvp008q7k1e4"]
 
 [ext_resource type="Script" uid="uid://biquyh6q7icqa" path="res://scripts/puzzles/poison_vial_puzzle.gd" id="1_poison"]
-[ext_resource type="FontFile" uid="uid://cyxjm36ca8e7y" path="res://assets/fonts/Nunito/Nunito-VariableFont_wght.ttf" id="2_nunito"]
-[ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="3_nunito_black"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="2_nunito"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="3_nunito_black"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_vial"]
 size = Vector2(44, 44)

@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/puzzles/chimp_memory_test.gd" id="1_script"]
-[ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="2_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="2_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.09019608, 0.050980393, 0.078431375, 0.98039216)

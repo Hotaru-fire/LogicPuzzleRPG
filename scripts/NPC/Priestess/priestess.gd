@@ -66,7 +66,12 @@ func _is_battle_scene() -> bool:
 
 
 func _update_scene_visibility() -> void:
-	visible = not _is_battle_scene()
+	var current_scene := get_tree().current_scene
+	if current_scene == null:
+		return
+	# She belongs to gameplay maps only: hide her during battles, in the
+	# main menu, on the death/respawn screen and during the credits.
+	visible = current_scene.scene_file_path.begins_with("res://scenes/maps/")
 
 
 func _physics_process(_delta: float) -> void:

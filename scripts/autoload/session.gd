@@ -15,11 +15,11 @@ const MAX_SAVED_INT := 9223372036854775807
 const MAX_COUNTER := 4294967295
 const MAX_SIGNED_COUNTER := 2147483647
 const MAX_DUNGEON_LEVEL := 10
+## Hard level cap shared by the player, enemies and bosses.
+const MAX_LEVEL := 15
 ## Every dungeon-level increase adds two levels to enemies/bosses.
 const ENEMY_LEVELS_PER_DUNGEON_LEVEL := 2
-const MAX_ENEMY_LEVEL := (
-	1 + (MAX_DUNGEON_LEVEL - 1) * ENEMY_LEVELS_PER_DUNGEON_LEVEL
-)
+const MAX_ENEMY_LEVEL := MAX_LEVEL
 const DUNGEON_STAT_INCREASE_PER_LEVEL := 0.1
 ## cleared_spawns key prefixes for room/floor clear tracking.
 const ROOM_CLEARED_PREFIX := "room_cleared:"
@@ -434,7 +434,7 @@ func restore_checkpoint(data: Dictionary) -> bool:
 	PlayerData.saved_boss_completed = bool(data.get("boss_completed", false))
 	PlayerData.has_save_data = true
 
-	level = clampi(int(data["level"]), 1, MAX_COUNTER)
+	level = clampi(int(data["level"]), 1, MAX_LEVEL)
 	player_exp = clampi(int(data["exp"]), 0, MAX_SAVED_INT)
 	gold = clampi(int(data["gold"]), 0, MAX_SAVED_INT)
 	score = clampi(int(data["score"]), 0, MAX_SAVED_INT)
@@ -485,7 +485,7 @@ func award_exp(amount: int) -> int:
 	print("EXP gained: ", gained, " (", player_exp, " toward next level)")
 
 	var levels_gained := 0
-	while level < MAX_COUNTER:
+	while level < MAX_LEVEL:
 		var requirement := exp_required_for_next_level(level)
 		if player_exp < requirement:
 			break

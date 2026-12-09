@@ -15,6 +15,8 @@ func _ready() -> void:
 	match style:
 		"satanic_cross":
 			_build_satanic_cross()
+		"slash":
+			_build_slash()
 		_:
 			_build_flaming_trident()
 
@@ -40,8 +42,72 @@ func _on_arrived() -> void:
 	has_hit = true
 	hit.emit()
 	_spawn_impact()
+	if style == "slash":
+		_play_impact_frames()
 	await get_tree().create_timer(0.12).timeout
 	queue_free()
+
+
+# ---------------------------------------------------------------------------
+# BIG SLASH
+# ---------------------------------------------------------------------------
+func _build_slash() -> void:
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+
+	var outer := Polygon2D.new()
+	outer.polygon = _crescent_points(46.0, 30.0, 18)
+	outer.color = Color(1.0, 0.95, 0.9, 0.95)
+	outer.material = material
+	add_child(outer)
+
+	var inner := Polygon2D.new()
+	inner.polygon = _crescent_points(34.0, 20.0, 18)
+	inner.color = Color(1.0, 0.3, 0.25, 0.9)
+	inner.material = material
+	add_child(inner)
+
+
+## Quick white slash frames on impact.
+func _play_impact_frames() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	for index in 3:
+		var frame := Polygon2D.new()
+		frame.polygon = _crescent_points(
+			52.0 + float(index) * 14.0, 34.0 + float(index) * 10.0, 16
+		)
+		frame.color = Color(1.0, 1.0, 1.0, 0.95 - float(index) * 0.25)
+		frame.rotation = randf_range(-0.4, 0.4)
+		var material := CanvasItemMaterial.new()
+		material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		frame.material = material
+		parent.add_child(frame)
+		frame.global_position = global_position
+		var tween := frame.create_tween()
+		tween.tween_property(frame, "scale", Vector2(1.3, 1.3), 0.06)
+		tween.tween_property(frame, "modulate:a", 0.0, 0.1)
+		tween.tween_callback(frame.queue_free)
+
+
+func _crescent_points(
+	outer_radius: float,
+	inner_radius: float,
+	segments: int
+) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for index in segments + 1:
+		var angle := lerpf(
+			-PI * 0.45, PI * 0.45, float(index) / float(segments)
+		)
+		points.append(Vector2(cos(angle), sin(angle)) * outer_radius)
+	for index in range(segments, -1, -1):
+		var angle := lerpf(
+			-PI * 0.45, PI * 0.45, float(index) / float(segments)
+		)
+		points.append(Vector2(cos(angle), sin(angle)) * inner_radius)
+	return points
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://deo3u3d4xo162"]
+
+[ext_resource type="Script" uid="uid://c8n8nplx4c1xk" path="res://scripts/cutscenes/princess_rescue.gd" id="1_rescue"]
+
+[node name="PrincessRescueCutscene" type="Control" unique_id=120452493]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_rescue")

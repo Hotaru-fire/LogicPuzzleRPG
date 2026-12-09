@@ -3,13 +3,14 @@
 [ext_resource type="Script" uid="uid://bmbmqmyc2vxux" path="res://scripts/enemies/enemy_battle.gd" id="1_cofk1"]
 [ext_resource type="SpriteFrames" uid="uid://juo88sjisghb" path="res://resources/mobs/orc.tres" id="2_ihyit"]
 [ext_resource type="Texture2D" uid="uid://b0n7q42qa6g13" path="res://assets/background/battle background/OldDungeon320X180.png" id="4_vdr03"]
-[ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="5_x5lu0"]
+[ext_resource type="FontFile" uid="uid://b7id4anlnws2" path="res://assets/fonts/upheaval/upheavtt.ttf" id="5_x5lu0"]
 [ext_resource type="SpriteFrames" uid="uid://t14vs6r1qqte" path="res://resources/player characters/Mage.tres" id="20_q4cpj"]
 [ext_resource type="PackedScene" uid="uid://xq30w1pjo3kk" path="res://scenes/battle/dodge_battle.tscn" id="34_8ha52"]
 [ext_resource type="Script" uid="uid://bjqvnjkuxcb6h" path="res://scripts/ui/player_panel_decor.gd" id="35_decor"]
-[ext_resource type="Script" path="res://scripts/ui/hellfire_overlay.gd" id="38_hellfire"]
 [ext_resource type="SpriteFrames" uid="uid://2ihdqb8kugum" path="res://resources/NPC/Priestess.tres" id="36_priestess"]
 [ext_resource type="Texture2D" uid="uid://8plfbch3ojy5" path="res://assets/Characters/Priestess/standard/idle/right/1.png" id="37_portrait"]
+[ext_resource type="Script" uid="uid://d1rm7bcsoeibn" path="res://scripts/ui/hellfire_overlay.gd" id="38_hellfire"]
+[ext_resource type="Script" uid="uid://4cau5oe6m1gk" path="res://scripts/ui/healing_overlay.gd" id="39_healing"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g4v7s"]
 content_margin_top = 3.0
@@ -69,6 +70,44 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rage_bg"]
+bg_color = Color(0.101960786, 0.02745098, 0.02745098, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4509804, 0.13725491, 0.078431375, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rage_fill"]
+bg_color = Color(1, 0.3529412, 0.078431375, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shield_bg"]
+bg_color = Color(0.02745098, 0.06666667, 0.101960786, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14901961, 0.3019608, 0.4509804, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shield_fill"]
+bg_color = Color(0.2509804, 0.7019608, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_speech"]
 content_margin_left = 12.0
@@ -177,25 +216,6 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rage_bg"]
-bg_color = Color(0.101960786, 0.02745098, 0.02745098, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.4509804, 0.13725491, 0.078431375, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rage_fill"]
-bg_color = Color(1, 0.3529412, 0.078431375, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
 
 [node name="EnemyBattle" type="Node2D" unique_id=1885786285]
 script = ExtResource("1_cofk1")
@@ -389,7 +409,7 @@ theme_override_font_sizes/font_size = 13
 text = "RAGE x1  (+7% DMG)"
 horizontal_alignment = 2
 
-[node name="BossRageBar" type="ProgressBar" parent="CanvasLayer/MarginContainerBoss/BossUI"]
+[node name="BossRageBar" type="ProgressBar" parent="CanvasLayer/MarginContainerBoss/BossUI" unique_id=656174902]
 visible = false
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
@@ -419,7 +439,7 @@ max_value = 200.0
 value = 200.0
 show_percentage = false
 
-[node name="HellfireOverlay" type="Control" parent="CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerHPBar"]
+[node name="HellfireOverlay" type="Control" parent="CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerHPBar" unique_id=2040866627]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -428,6 +448,25 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("38_hellfire")
+
+[node name="HealingOverlay" type="Control" parent="CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerHPBar" unique_id=48215177]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("39_healing")
+
+[node name="ShieldBar" type="ProgressBar" parent="CanvasLayer/MarginContainerPlayer/PlayerUI" unique_id=761733941]
+visible = false
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_shield_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_shield_fill")
+max_value = 200.0
+show_percentage = false
 
 [node name="PlayerNameLabel" type="Label" parent="CanvasLayer/MarginContainerPlayer/PlayerUI" unique_id=161163423]
 layout_mode = 2
@@ -457,7 +496,6 @@ text = "..."
 autowrap_mode = 3
 
 [node name="PriestessUI" type="PanelContainer" parent="CanvasLayer" unique_id=912518989]
-visible = false
 offset_left = 15.0
 offset_top = 78.0
 offset_right = 395.0
@@ -586,6 +624,27 @@ theme_override_colors/font_color = Color(0.9411765, 0.84313726, 0.77254903, 1)
 theme_override_fonts/font = ExtResource("5_x5lu0")
 text = "PLAYER TURN"
 
+[node name="TutorialSubtitle" type="Label" parent="CanvasLayer" unique_id=893405120]
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = -200.0
+offset_right = -80.0
+offset_bottom = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.93, 0.91, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("5_x5lu0")
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="Actions" type="PanelContainer" parent="CanvasLayer" unique_id=2130446611]
 anchors_preset = 7
 anchor_left = 0.5
@@ -636,7 +695,7 @@ text = "PUZZLE SKILL"
 [node name="UltimateButton" type="Button" parent="CanvasLayer/Actions/HBoxContainer" unique_id=1934857271]
 custom_minimum_size = Vector2(150, 40)
 layout_mode = 2
-tooltip_text = "Unleash a massive level-scaled strike. Recharges every 4 turns."
+tooltip_text = "Unleash a massive level-scaled strike. Recharges every 3 turns."
 theme_override_colors/font_color = Color(1, 0.8509804, 0.36078432, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9490196, 0.6, 1)
 theme_override_colors/font_hover_color = Color(1, 0.93333334, 0.75686276, 1)

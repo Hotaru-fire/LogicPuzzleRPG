@@ -163,6 +163,10 @@ func _run_tutorial() -> void:
 	)
 	await say(
 		"Priestess",
+		"The Princess is my dearest friend. We grew up together in the Sanctum's light."
+	)
+	await say(
+		"Priestess",
 		"I am glad you are here. Let me teach you how to survive what lies ahead."
 	)
 

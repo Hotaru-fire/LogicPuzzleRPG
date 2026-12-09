@@ -10,12 +10,12 @@
 [ext_resource type="Texture2D" uid="uid://cua1t2cc48yrm" path="res://assets/map tileset/dungeon/candleA_03.png" id="9_nn4un"]
 [ext_resource type="Texture2D" uid="uid://cm1nsp1tei873" path="res://assets/map tileset/dungeon/candleA_04.png" id="10_hap4f"]
 [ext_resource type="Script" uid="uid://di75xhsdwt82i" path="res://scripts/dungeon/room_zone.gd" id="11_hme6k"]
-[ext_resource type="Script" path="res://scripts/dungeon/room_door.gd" id="13_door"]
-[ext_resource type="Script" path="res://scripts/dungeon/hell_layer_ending.gd" id="14_hell_end"]
+[ext_resource type="Script" uid="uid://cqmbpmsuvpr2w" path="res://scripts/dungeon/room_door.gd" id="13_door"]
+[ext_resource type="Script" uid="uid://7jxmf3hgbgag" path="res://scripts/dungeon/hell_layer_ending.gd" id="14_hell_end"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/hellboss.tscn" id="15_hellboss"]
 [ext_resource type="PackedScene" path="res://scenes/NPC/Princess.tscn" id="16_princess"]
-[ext_resource type="Texture2D" path="res://assets/npc/pixel-npc/Clara.png" id="17_casiphia"]
-[ext_resource type="Texture2D" path="res://assets/npc/pixel-npc/Emma.png" id="18_porcillion"]
+[ext_resource type="SpriteFrames" path="res://resources/mobs/Casiphia.tres" id="17_casiphia"]
+[ext_resource type="SpriteFrames" path="res://resources/mobs/Porcillion.tres" id="18_porcillion"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rhv1u"]
 texture = ExtResource("2_xixar")
@@ -1226,94 +1226,94 @@ animations = [{
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_room_h_door"]
 size = Vector2(60, 80)
 
-[node name="HellbossLayer" type="Node2D"]
+[node name="HellbossLayer" type="Node2D" unique_id=994749588]
 y_sort_enabled = true
 
-[node name="TileMaps" parent="." instance=ExtResource("1_iksch")]
+[node name="TileMaps" parent="." unique_id=1992990750 instance=ExtResource("1_iksch")]
 modulate = Color(1.2, 0.5, 0.45, 1)
 
-[node name="Layout" type="Node2D" parent="."]
+[node name="Layout" type="Node2D" parent="." unique_id=1827079085]
 modulate = Color(1.2, 0.5, 0.45, 1)
 
-[node name="WallLayer" type="TileMapLayer" parent="Layout"]
+[node name="WallLayer" type="TileMapLayer" parent="Layout" unique_id=1637746873]
 tile_map_data = PackedByteArray("AAAFAAgAAAACAAMAAAAGAAgAAAAFAAMAAAAHAAgAAAAGAAMAAAAIAAgAAAAHAAMAAAAJAAgAAAAIAAMAAAAKAAgAAAANAAMAAAALAAgAAAAOAAMAAAAMAAgAAAARAAMAAAAFAAkAAAACAAcAAAAGAAkAAAAFAAcAAAAHAAkAAAAGAAcAAAAIAAkAAAAHAAcAAAAJAAkAAAAIAAcAAAAKAAkAAAAFAAcAAAALAAkAAAAFAAEAAAAMAAkAAAARAAQAAAAFAAoAAAACAAgAAAAGAAoAAAAFAAgAAAAHAAoAAAAGAAgAAAAIAAoAAAAHAAgAAAAJAAoAAAAIAAgAAAAKAAoAAAAIAAgAAAALAAoAAAACAAQAAAAMAAoAAAARAAUAAAAEAAsAAAABAAUAAAAFAAsAAAACAAkAAAAGAAsAAAAFAAkAAAAHAAsAAAAGAAkAAAAIAAsAAAAHAAkAAAAJAAsAAAAIAAkAAAAKAAsAAAAIAAkAAAALAAsAAAACAAUAAAAMAAsAAAARAAYAAAAEAAwAAAABAAYAAAAFAAwAAAACAAoAAAAGAAwAAAAFAAoAAAAHAAwAAAAGAAoAAAAIAAwAAAAHAAoAAAAJAAwAAAAIAAoAAAAKAAwAAAAIAAoAAAALAAwAAAACAAYAAAAMAAwAAAAPAAQAAAAEAA0AAAABAAsAAAAFAA0AAAACAAsAAAAGAA0AAAAFAAsAAAAHAA0AAAAGAAsAAAAIAA0AAAAHAAsAAAAJAA0AAAAIAAsAAAAKAA0AAAAIAAsAAAALAA0AAAACAAQAAAAMAA0AAAAPAAUAAAALAA4AAAACAAUAAAAMAA4AAAAPAAYAAAALAA8AAAACAAYAAAAMAA8AAAAPAAQAAAALABAAAAACAAUAAAAMABAAAAAPAAUAAAALABEAAAACAAYAAAAMABEAAAAPAAYAAAALABIAAAALAAEAAAAMABIAAAAIAAEAAAA7AAgAAAACAAMAAAA8AAgAAAAFAAMAAAA9AAgAAAAGAAMAAAA+AAgAAAAHAAMAAAA/AAgAAAAIAAMAAABAAAgAAAANAAMAAABBAAgAAAAOAAMAAABCAAgAAAARAAMAAAA7AAkAAAACAAcAAAA8AAkAAAAFAAcAAAA9AAkAAAAGAAcAAAA+AAkAAAAHAAcAAAA/AAkAAAAIAAcAAABAAAkAAAAFAAcAAABBAAkAAAAFAAEAAABCAAkAAAARAAQAAAA7AAoAAAACAAgAAAA8AAoAAAAFAAgAAAA9AAoAAAAGAAgAAAA+AAoAAAAHAAgAAAA/AAoAAAAIAAgAAABAAAoAAAAIAAgAAABBAAoAAAACAAQAAABCAAoAAAARAAUAAAA6AAsAAAABAAUAAAA7AAsAAAACAAkAAAA8AAsAAAAFAAkAAAA9AAsAAAAGAAkAAAA+AAsAAAAHAAkAAAA/AAsAAAAIAAkAAABAAAsAAAAIAAkAAABBAAsAAAACAAUAAABCAAsAAAARAAYAAAA6AAwAAAABAAYAAAA7AAwAAAACAAoAAAA8AAwAAAAFAAoAAAA9AAwAAAAGAAoAAAA+AAwAAAAHAAoAAAA/AAwAAAAIAAoAAABAAAwAAAAIAAoAAABBAAwAAAACAAYAAABCAAwAAAAPAAQAAAA6AA0AAAABAAsAAAA7AA0AAAACAAsAAAA8AA0AAAAFAAsAAAA9AA0AAAAGAAsAAAA+AA0AAAAHAAsAAAA/AA0AAAAIAAsAAABAAA0AAAAIAAsAAABBAA0AAAACAAQAAABCAA0AAAAPAAUAAABBAA4AAAACAAUAAABCAA4AAAAPAAYAAABBAA8AAAACAAYAAABCAA8AAAAPAAQAAABBABAAAAACAAUAAABCABAAAAAPAAUAAABBABEAAAACAAYAAABCABEAAAAPAAYAAABBABIAAAALAAEAAABCABIAAAAIAAEAAAAbAA4AAAACAAMAAAAcAA4AAAAFAAMAAAAdAA4AAAALAAMAAAAeAA4AAAAMAAMAAAAfAA4AAAANAAMAAAAgAA4AAAAOAAMAAAAhAA4AAAALAAEAAAAiAA4AAAAIAAEAAAAjAA4AAAAFAAMAAAAkAA4AAAAGAAMAAAAlAA4AAAAHAAMAAAAmAA4AAAAIAAMAAAAnAA4AAAAFAAMAAAAoAA4AAAAGAAMAAAApAA4AAAAHAAMAAAAqAA4AAAAIAAMAAAArAA4AAAARAAMAAAAbAA8AAAACAAcAAAAcAA8AAAAFAAcAAAAdAA8AAAAGAAcAAAAeAA8AAAALAAcAAAAfAA8AAAAMAAcAAAAgAA8AAAANAAcAAAAhAA8AAAAOAAcAAAAiAA8AAAAFAAcAAAAjAA8AAAAGAAcAAAAkAA8AAAAHAAcAAAAlAA8AAAAIAAcAAAAmAA8AAAAFAAcAAAAnAA8AAAAGAAcAAAAoAA8AAAAHAAcAAAApAA8AAAAIAAcAAAAqAA8AAAAIAAcAAAArAA8AAAARAAcAAAAbABAAAAACAAgAAAAcABAAAAAFAAgAAAAdABAAAAAGAAgAAAAeABAAAAAHAAgAAAAfABAAAAAIAAgAAAAgABAAAAAFAAgAAAAhABAAAAAGAAgAAAAiABAAAAAFAAgAAAAjABAAAAAGAAgAAAAkABAAAAAHAAgAAAAlABAAAAAIAAgAAAAmABAAAAAFAAgAAAAnABAAAAAGAAgAAAAoABAAAAAHAAgAAAApABAAAAAIAAgAAAAqABAAAAAIAAgAAAArABAAAAARAAgAAAAaABEAAAABAAUAAAAbABEAAAACAAkAAAAcABEAAAAFAAkAAAAdABEAAAAGAAkAAAAeABEAAAAHAAkAAAAfABEAAAAIAAkAAAAgABEAAAAFAAkAAAAhABEAAAAGAAkAAAAiABEAAAAFAAkAAAAjABEAAAAGAAkAAAAkABEAAAAHAAkAAAAlABEAAAAIAAkAAAAmABEAAAAFAAkAAAAnABEAAAAGAAkAAAAoABEAAAAHAAkAAAApABEAAAAIAAkAAAAqABEAAAAIAAkAAAArABEAAAARAAkAAAAsABEAAAASAAUAAAAaABIAAAABAAoAAAAbABIAAAACAAoAAAAcABIAAAAFAAoAAAAdABIAAAAGAAoAAAAeABIAAAAHAAoAAAAfABIAAAAIAAoAAAAgABIAAAAFAAoAAAAhABIAAAAGAAoAAAAiABIAAAAFAAoAAAAjABIAAAAGAAoAAAAkABIAAAAHAAoAAAAlABIAAAAIAAoAAAAmABIAAAAFAAoAAAAnABIAAAAGAAoAAAAoABIAAAAHAAoAAAApABIAAAAIAAoAAAAqABIAAAAIAAoAAAArABIAAAARAAoAAAAsABIAAAASAAoAAAAaABMAAAABAAsAAAAbABMAAAACAAsAAAAcABMAAAAFAAsAAAAdABMAAAAGAAsAAAAeABMAAAAHAAsAAAAfABMAAAAIAAsAAAAgABMAAAAFAAsAAAAhABMAAAAGAAsAAAAiABMAAAAFAAsAAAAjABMAAAAGAAsAAAAkABMAAAAHAAsAAAAlABMAAAAIAAsAAAAmABMAAAAFAAsAAAAnABMAAAAGAAsAAAAoABMAAAAHAAsAAAApABMAAAAIAAsAAAAqABMAAAAIAAsAAAArABMAAAARAAsAAAAsABMAAAASAAsAAAAbABgAAAACAAMAAAAcABgAAAAFAAMAAAAdABgAAAALAAMAAAAeABgAAAAMAAMAAAAfABgAAAANAAMAAAAgABgAAAAOAAMAAAAhABgAAAALAAEAAAAiABgAAAAIAAEAAAAjABgAAAAFAAMAAAAkABgAAAAGAAMAAAAlABgAAAAHAAMAAAAmABgAAAAIAAMAAAAnABgAAAAFAAMAAAAoABgAAAAGAAMAAAApABgAAAAHAAMAAAAqABgAAAAIAAMAAAArABgAAAARAAMAAAAbABkAAAACAAcAAAAcABkAAAAFAAcAAAAdABkAAAAGAAcAAAAeABkAAAALAAcAAAAfABkAAAAMAAcAAAAgABkAAAANAAcAAAAhABkAAAAOAAcAAAAiABkAAAAFAAcAAAAjABkAAAAGAAcAAAAkABkAAAAHAAcAAAAlABkAAAAIAAcAAAAmABkAAAAFAAcAAAAnABkAAAAGAAcAAAAoABkAAAAHAAcAAAApABkAAAAIAAcAAAAqABkAAAAIAAcAAAArABkAAAARAAcAAAAbABoAAAACAAgAAAAcABoAAAAFAAgAAAAdABoAAAAGAAgAAAAeABoAAAAHAAgAAAAfABoAAAAIAAgAAAAgABoAAAAFAAgAAAAhABoAAAAGAAgAAAAiABoAAAAFAAgAAAAjABoAAAAGAAgAAAAkABoAAAAHAAgAAAAlABoAAAAIAAgAAAAmABoAAAAFAAgAAAAnABoAAAAGAAgAAAAoABoAAAAHAAgAAAApABoAAAAIAAgAAAAqABoAAAAIAAgAAAArABoAAAARAAgAAAAaABsAAAABAAUAAAAbABsAAAACAAkAAAAcABsAAAAFAAkAAAAdABsAAAAGAAkAAAAeABsAAAAHAAkAAAAfABsAAAAIAAkAAAAgABsAAAAFAAkAAAAhABsAAAAGAAkAAAAiABsAAAAFAAkAAAAjABsAAAAGAAkAAAAkABsAAAAHAAkAAAAlABsAAAAIAAkAAAAmABsAAAAFAAkAAAAnABsAAAAGAAkAAAAoABsAAAAHAAkAAAApABsAAAAIAAkAAAAqABsAAAAIAAkAAAArABsAAAARAAkAAAAsABsAAAASAAUAAAAaABwAAAABAAoAAAAbABwAAAACAAoAAAAcABwAAAAFAAoAAAAdABwAAAAGAAoAAAAeABwAAAAHAAoAAAAfABwAAAAIAAoAAAAgABwAAAAFAAoAAAAhABwAAAAGAAoAAAAiABwAAAAFAAoAAAAjABwAAAAGAAoAAAAkABwAAAAHAAoAAAAlABwAAAAIAAoAAAAmABwAAAAFAAoAAAAnABwAAAAGAAoAAAAoABwAAAAHAAoAAAApABwAAAAIAAoAAAAqABwAAAAIAAoAAAArABwAAAARAAoAAAAsABwAAAASAAoAAAAaAB0AAAABAAsAAAAbAB0AAAACAAsAAAAcAB0AAAAFAAsAAAAdAB0AAAAGAAsAAAAeAB0AAAAHAAsAAAAfAB0AAAAIAAsAAAAgAB0AAAAFAAsAAAAhAB0AAAAGAAsAAAAiAB0AAAAFAAsAAAAjAB0AAAAGAAsAAAAkAB0AAAAHAAsAAAAlAB0AAAAIAAsAAAAmAB0AAAAFAAsAAAAnAB0AAAAGAAsAAAAoAB0AAAAHAAsAAAApAB0AAAAIAAsAAAAqAB0AAAAIAAsAAAArAB0AAAARAAsAAAAsAB0AAAASAAsAAAAWAAEAAAAFAAEAAAAXAAEAAAAOAAEAAAAWAAIAAAAEAAUAAAAXAAIAAAAPAAUAAAAWAAMAAAAEAAQAAAAXAAMAAAAPAAUAAAAWAAQAAAAEAAUAAAAXAAQAAAAPAAUAAAAWAAUAAAAEAAYAAAAXAAUAAAAPAAUAAAAYAAUAAAAQAAQAAAAWAAYAAAAEAAQAAAAXAAYAAAAPAAYAAAAYAAYAAAAQAAYAAAAWAAcAAAAEAAUAAAAXAAcAAAAPAAYAAAAYAAcAAAAQAAYAAAAWAAgAAAAEAAYAAAAXAAgAAAAPAAYAAAAYAAgAAAAQAAYAAAAWAAkAAAAEAAQAAAAXAAkAAAAPAAYAAAAYAAkAAAAQAAYAAAAWAAoAAAAEAAUAAAAXAAoAAAAPAAYAAAAYAAoAAAAQAAYAAAAWAAsAAAAEAAYAAAAXAAsAAAAPAAYAAAAYAAsAAAAQAAYAAAA=")
 tile_set = SubResource("TileSet_g4v7s")
 script = ExtResource("3_vk6u0")
 
-[node name="DecorLayer" type="TileMapLayer" parent="Layout"]
+[node name="DecorLayer" type="TileMapLayer" parent="Layout" unique_id=4381270]
 tile_map_data = PackedByteArray("AAAEAAUAAAAAAAEAAAAFAAMAAwAAAAAAAAA5AAMAAwAAAAAAAAA/AAMAAwAAAAAAAAAzAAMAAwAAAAAAAAAtAAMAAwAAAAAAAAAnAAMAAwAAAAAAAAAhAAMAAwAAAAAAAAAbAAMAAwAAAAAAAAAGAAsAAAAGAAEAAAAIAAsAAwAAAAAAAAAGAAwAAAAGAAIAAAA8AAsAAAAGAAEAAAA+AAsAAwAAAAAAAAA8AAwAAAAGAAIAAAAcABEAAwAAAAAAAAAqABEAAwAAAAAAAAAcABsAAwAAAAAAAAAqABsAAwAAAAAAAAA=")
 tile_set = SubResource("TileSet_yf5fn")
 
-[node name="RoomEntry" type="Marker2D" parent="."]
+[node name="RoomEntry" type="Marker2D" parent="." unique_id=793138707]
+position = Vector2(267, 107)
+
+[node name="DungeonSpawn" type="Marker2D" parent="." unique_id=1454269186]
 position = Vector2(552, 552)
 
-[node name="DungeonSpawn" type="Marker2D" parent="."]
-position = Vector2(552, 552)
+[node name="EnemySpawnPoints" type="Node2D" parent="." unique_id=267785178]
 
-[node name="EnemySpawnPoints" type="Node2D" parent="."]
+[node name="BossSpawnPoints" type="Node2D" parent="." unique_id=1286192900]
 
-[node name="BossSpawnPoints" type="Node2D" parent="."]
-
-[node name="BossSpawnPoint" type="Marker2D" parent="BossSpawnPoints"]
+[node name="BossSpawnPoint" type="Marker2D" parent="BossSpawnPoints" unique_id=38661746]
 position = Vector2(328, 296)
 
-[node name="Candle1" type="AnimatedSprite2D" parent="."]
+[node name="Candle1" type="AnimatedSprite2D" parent="." unique_id=1119321737]
 position = Vector2(248, 488)
 sprite_frames = SubResource("SpriteFrames_6ivgb")
 autoplay = "default"
 
-[node name="Candle2" type="AnimatedSprite2D" parent="."]
+[node name="Candle2" type="AnimatedSprite2D" parent="." unique_id=208622055]
 position = Vector2(824, 168)
 sprite_frames = SubResource("SpriteFrames_6ivgb")
 autoplay = "default"
 
-[node name="Candle3" type="AnimatedSprite2D" parent="."]
+[node name="Candle3" type="AnimatedSprite2D" parent="." unique_id=1619339152]
 position = Vector2(824, 440)
 sprite_frames = SubResource("SpriteFrames_6ivgb")
 autoplay = "default"
 
-[node name="Candle4" type="AnimatedSprite2D" parent="."]
+[node name="Candle4" type="AnimatedSprite2D" parent="." unique_id=661289850]
 position = Vector2(968, 488)
 sprite_frames = SubResource("SpriteFrames_6ivgb")
 autoplay = "default"
 
-[node name="Candle5" type="AnimatedSprite2D" parent="."]
+[node name="Candle5" type="AnimatedSprite2D" parent="." unique_id=800615786]
 position = Vector2(104, 296)
 sprite_frames = SubResource("SpriteFrames_6ivgb")
 autoplay = "default"
 
-[node name="Candle6" type="AnimatedSprite2D" parent="."]
+[node name="Candle6" type="AnimatedSprite2D" parent="." unique_id=861604092]
 position = Vector2(824, 568)
 sprite_frames = SubResource("SpriteFrames_6ivgb")
 autoplay = "default"
 
-[node name="Candle7" type="AnimatedSprite2D" parent="."]
+[node name="Candle7" type="AnimatedSprite2D" parent="." unique_id=1862853719]
 position = Vector2(72, 456)
 sprite_frames = SubResource("SpriteFrames_6ivgb")
 autoplay = "default"
 
-[node name="RoomZone" type="Node" parent="."]
+[node name="RoomZone" type="Node" parent="." unique_id=1017413457]
 script = ExtResource("11_hme6k")
 map_title = "Hellboss Layer"
 map_subtitle = "The catwalk of the damned. Nick Bielzabub holds the Princess here."
 music_id = &"boss"
 accent_color = Color(1, 0.35, 0.55, 1)
 
-[node name="ReturnToSanctum" type="Area2D" parent="."]
+[node name="ReturnToSanctum" type="Area2D" parent="." unique_id=616020181]
 position = Vector2(552, 552)
 collision_layer = 0
 script = ExtResource("13_door")
 target_room_path = "res://scenes/maps/levels/Floor 2/rooms/room_h.tscn"
 target_spawn_marker = NodePath("HellGateReturn")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnToSanctum"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnToSanctum" unique_id=1525380404]
 shape = SubResource("RectangleShape2D_room_h_door")
 
-[node name="DoorMarker" type="Polygon2D" parent="ReturnToSanctum"]
+[node name="DoorMarker" type="Polygon2D" parent="ReturnToSanctum" unique_id=1317916954]
 color = Color(1, 0.5, 0.3, 0.3)
 polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
 
-[node name="Label" type="Label" parent="ReturnToSanctum"]
+[node name="Label" type="Label" parent="ReturnToSanctum" unique_id=1401951194]
 offset_left = -120.0
 offset_top = -56.0
 offset_right = 120.0
@@ -1322,13 +1322,13 @@ theme_override_font_sizes/font_size = 12
 text = "Press F: return to the Sanctum"
 horizontal_alignment = 1
 
-[node name="FinalBossDais" type="Polygon2D" parent="."]
+[node name="FinalBossDais" type="Polygon2D" parent="." unique_id=233806770]
 z_index = -1
 position = Vector2(328, 296)
 color = Color(0.45, 0.08, 0.18, 0.6)
 polygon = PackedVector2Array(0, -56, 56, 0, 0, 56, -56, 0)
 
-[node name="FinalBossLabel" type="Label" parent="."]
+[node name="FinalBossLabel" type="Label" parent="." unique_id=763072723]
 offset_left = 178.0
 offset_top = 196.0
 offset_right = 478.0
@@ -1338,23 +1338,31 @@ theme_override_font_sizes/font_size = 12
 text = "NICK BIELZABUB, LORD OF THE CATWALK"
 horizontal_alignment = 1
 
-[node name="Hellboss" parent="." instance=ExtResource("15_hellboss")]
-position = Vector2(328, 296)
+[node name="Hellboss" parent="." unique_id=88985602 instance=ExtResource("15_hellboss")]
+position = Vector2(920, 365)
+intro_lines = ["Ah, the hero finally arrives at my catwalk. The Princess has been waiting.", "You crossed my dungeon and broke my toys. How rude of you.", "But this is MY stage, hero, and the final act belongs to me.", "Casiphia, Porcillion... shall we give him a proper farewell?"]
+defeat_lines = ["Impossible... the labyrinth has chosen you.", "Go, hero. The way forward is yours.", "...Forgive me, guardians. My watch is over."]
 
-[node name="Casiphia" type="Sprite2D" parent="."]
-position = Vector2(520, 300)
+[node name="Casiphia" type="AnimatedSprite2D" parent="." unique_id=501025383]
 modulate = Color(1, 0.72, 0.9, 1)
-scale = Vector2(1.3, 1.3)
-texture = ExtResource("17_casiphia")
+position = Vector2(911, 305.00003)
+scale = Vector2(0.9, 0.9)
+sprite_frames = ExtResource("17_casiphia")
+animation = &"idle"
+autoplay = "idle"
+flip_h = true
 
-[node name="Porcillion" type="Sprite2D" parent="."]
-position = Vector2(620, 340)
+[node name="Porcillion" type="AnimatedSprite2D" parent="." unique_id=692259583]
 modulate = Color(1, 0.62, 0.52, 1)
-scale = Vector2(1.3, 1.3)
-texture = ExtResource("18_porcillion")
+position = Vector2(916.00006, 427)
+scale = Vector2(0.9, 0.9)
+sprite_frames = ExtResource("18_porcillion")
+animation = &"idle"
+autoplay = "idle"
+flip_h = true
 
-[node name="Princess" parent="." instance=ExtResource("16_princess")]
-position = Vector2(168, 248)
+[node name="Princess" parent="." unique_id=2051507510 instance=ExtResource("16_princess")]
+position = Vector2(1033, 357)
 
-[node name="EndingWatcher" type="Node" parent="."]
+[node name="EndingWatcher" type="Node" parent="." unique_id=1204800581]
 script = ExtResource("14_hell_end")

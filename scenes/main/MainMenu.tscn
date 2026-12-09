@@ -26,7 +26,7 @@
 [ext_resource type="Texture2D" uid="uid://lww1ir0r316w" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/00_sky.png" id="28_urynj"]
 [ext_resource type="Texture2D" uid="uid://dymsnc4dreo12" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/01_clouds.png" id="29_etelj"]
 [ext_resource type="Texture2D" uid="uid://x6b4wqumwtar" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/02_mountains.png" id="30_g5fu4"]
-[ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="31_0nw6v"]
+[ext_resource type="FontFile" uid="uid://b7id4anlnws2" path="res://assets/fonts/upheaval/upheavtt.ttf" id="31_0nw6v"]
 [ext_resource type="Texture2D" uid="uid://c1fg1vwkjgirk" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/03_hills.png" id="31_oh1lj"]
 [ext_resource type="Texture2D" uid="uid://5wxlbt8pux2t" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/04_fog.png" id="32_2tudk"]
 [ext_resource type="SpriteFrames" uid="uid://7do7syl1lw2q" path="res://resources/player characters/Knight.tres" id="32_8w0bb"]
@@ -34,6 +34,13 @@
 [ext_resource type="Texture2D" uid="uid://dpvavrfdul33j" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/05_trees.png" id="33_hrioq"]
 [ext_resource type="Texture2D" uid="uid://c1xi11yv48uth" path="res://assets/Background animations/willosuna_parallax/x1/backgrounds/forest/night/layers/06_foreground.png" id="34_4vy6x"]
 [ext_resource type="SpriteFrames" uid="uid://bly16md8oi8pt" path="res://resources/player characters/Archer.tres" id="34_e7xy3"]
+
+[sub_resource type="FontVariation" id="FontVariation_stretch"]
+base_font = ExtResource("31_0nw6v")
+variation_transform = Transform2D(1, 0, 0, 1.3, 0, 0)
+
+[sub_resource type="Theme" id="Theme_stretch"]
+default_font = SubResource("FontVariation_stretch")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e7xy3"]
 bg_color = Color(0.7764706, 0.6509804, 0.41960785, 1)
@@ -124,6 +131,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = SubResource("Theme_stretch")
 script = ExtResource("1_yqorp")
 
 [node name="ParallaxBackground" type="Control" parent="." unique_id=1440117824]
@@ -1104,10 +1112,10 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -189.0
-offset_top = 143.0
-offset_right = 189.0
-offset_bottom = 210.0
+offset_left = -433.0
+offset_top = 71.0
+offset_right = 438.0
+offset_bottom = 211.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.84705883, 0.7882353, 0.654902, 1)
 theme_override_colors/font_shadow_color = Color(0.81960785, 0.5294118, 0, 1)
@@ -1116,8 +1124,8 @@ theme_override_constants/shadow_offset_x = 3
 theme_override_constants/shadow_offset_y = 3
 theme_override_constants/outline_size = 3
 theme_override_constants/shadow_outline_size = 3
-theme_override_fonts/font = ExtResource("31_0nw6v")
-theme_override_font_sizes/font_size = 48
+theme_override_fonts/font = SubResource("FontVariation_stretch")
+theme_override_font_sizes/font_size = 120
 text = "MEMORY QUEST"
 
 [node name="MenuButtons" type="VBoxContainer" parent="." unique_id=104099738]
@@ -1212,7 +1220,7 @@ offset_right = 400.0
 offset_bottom = 74.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.91, 0.82, 0.62, 1)
-theme_override_fonts/font = ExtResource("31_0nw6v")
+theme_override_fonts/font = SubResource("FontVariation_stretch")
 theme_override_font_sizes/font_size = 42
 text = "CHOOSE YOUR HERO"
 horizontal_alignment = 1

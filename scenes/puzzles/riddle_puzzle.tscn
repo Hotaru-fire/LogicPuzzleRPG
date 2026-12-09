@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://b5m6fxybqo5kr"]
 
 [ext_resource type="Script" uid="uid://bdpfqghlp7uj8" path="res://scripts/puzzles/riddle_puzzle.gd" id="1_51j5d"]
-[ext_resource type="FontFile" uid="uid://bari5mxb664nv" path="res://assets/fonts/Nunito/static/Nunito-Black.ttf" id="2_e1pyx"]
-[ext_resource type="FontFile" uid="uid://dces18xkkeklk" path="res://assets/fonts/Nunito/Nunito-Italic-VariableFont_wght.ttf" id="3_33woq"]
-[ext_resource type="FontFile" path="res://assets/fonts/Cinzel/static/Cinzel-SemiBold.ttf" id="4_riddle_cinzel"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="2_e1pyx"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="3_33woq"]
+[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="4_riddle_cinzel"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qcjgg"]
 content_margin_left = 34.0

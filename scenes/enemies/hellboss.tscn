@@ -1,6 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://eoari106lkea"]
 
-[ext_resource type="Script" path="res://scripts/enemies/boss/hellboss.gd" id="1_hell"]
+[ext_resource type="Script" uid="uid://xn7cngssqfjl" path="res://scripts/enemies/boss/hellboss.gd" id="1_hell"]
 [ext_resource type="SpriteFrames" path="res://resources/mobs/NickBielzabub.tres" id="2_frames"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hell"]
@@ -10,7 +10,7 @@ height = 54.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_hell"]
 radius = 110.0
 
-[node name="Hellboss" type="CharacterBody2D"]
+[node name="Hellboss" type="CharacterBody2D" unique_id=1263669280]
 script = ExtResource("1_hell")
 boss_id = "hellboss"
 boss_name = "Nick Bielzabub, Lord of the Catwalk"
@@ -19,23 +19,22 @@ damage = 34
 exp_reward = 1200
 gold_reward = 800
 score_reward = 2000
-dungeon_scale = Vector2(1.4, 1.4)
-battle_scale = Vector2(4.5, 4.5)
-battle_position = Vector2(924, 182)
-intro_lines = PackedStringArray("Ah, the hero arrives. Welcome to the Hellboss Layer, darling.", "I am Nick Bielzabub, Lord of the Catwalk. Hell is my runway.", "The Princess is in the VIP lounge. You are not on the list.", "Casiphia, Porcillion... warm him up for me.")
-defeat_lines = PackedStringArray("My... my spotlight... it is fading...", "You win this round, hero. Take her... take the Princess...", "Remember me as beautiful...", "Casiphia... Porcillion... cancel my encore...")
+dungeon_scale = Vector2(0.9, 0.9)
+battle_scale = Vector2(3, 3)
+showdown_intro = true
+defeated_spawn_id = "hellboss_defeated"
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2082192292]
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1034944158]
 position = Vector2(0, 5)
 shape = SubResource("CapsuleShape2D_hell")
 
-[node name="DetectionArea" type="Area2D" parent="."]
+[node name="DetectionArea" type="Area2D" parent="." unique_id=1177741692]
 collision_layer = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=925009148]
 position = Vector2(0, 5)
 shape = SubResource("CircleShape2D_hell")

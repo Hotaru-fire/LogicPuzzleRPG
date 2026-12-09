@@ -53,6 +53,25 @@ const FIRE_AURA_SCRIPT = preload("res://scripts/effects/fire_aura.gd")
 @export var boss_walk_animation: StringName = &"walk"
 @export var boss_attack_animation: StringName = &"attack"
 
+@export_group("Return Mode")
+## When true this scene is recycled as the throne-room homecoming after the
+## rescue: no kidnap, just the three heroes gathered before the credits.
+@export var return_mode := false
+@export var return_fade_in_time := 0.8
+@export var return_fade_out_time := 1.2
+@export var return_hold := 2.0
+@export_multiline var return_line_1 := "The throne room, at last."
+@export_multiline var return_line_2 := (
+	"The dungeon is quiet. The Princess is home."
+)
+@export_multiline var return_line_3 := (
+	"Priestess: I believe a royal celebration is in order."
+)
+@export_multiline var return_line_4 := (
+	"Princess: Only if you two stop flirting long enough to join me."
+)
+@export_multiline var return_line_5 := "Hero: ...I make no promises."
+
 @onready var _princess: AnimatedSprite2D = $Princess
 @onready var _boss: AnimatedSprite2D = $Boss
 @onready var _caption: Label = $Caption
@@ -67,6 +86,9 @@ var _skip_requested := false
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if return_mode:
+		call_deferred("_run_return")
+		return
 	_setup_aura()
 	_play_boss_animation(boss_idle_animation)
 	_run()
@@ -100,6 +122,73 @@ func _play_boss_animation(animation: StringName) -> void:
 # ---------------------------------------------------------------------------
 # SEQUENCE
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# RETURN MODE (throne room homecoming)
+# ---------------------------------------------------------------------------
+## Recycles the castle backdrop for the return: the demon is gone, the
+## Princess is home, and the hero and Priestess stand beside her.
+func _run_return() -> void:
+	if is_instance_valid(_boss):
+		_boss.visible = false
+	_princess.position = Vector2(640.0, 470.0)
+	if (
+		_princess.sprite_frames != null
+		and _princess.sprite_frames.has_animation("idle_down")
+	):
+		_princess.play("idle_down")
+	_add_companion_sprite("Knight", Vector2(500.0, 470.0), &"idle_right")
+	_add_companion_sprite("Priestess", Vector2(780.0, 470.0), &"idle_left")
+
+	await _fade_to(0.0, return_fade_in_time)
+	if _skip_requested:
+		return
+	for line in [
+		return_line_1,
+		return_line_2,
+		return_line_3,
+		return_line_4,
+		return_line_5,
+	]:
+		await _say(line, return_hold)
+		if _skip_requested:
+			return
+	await _fade_to(1.0, return_fade_out_time)
+	_finish()
+
+
+## Copies the hero's or Priestess' animation frames into this cutscene.
+func _add_companion_sprite(
+	kind: String,
+	at: Vector2,
+	animation: StringName
+) -> void:
+	var source: AnimatedSprite2D = null
+	if kind == "Knight":
+		var player := get_tree().get_first_node_in_group("player")
+		if player != null:
+			source = player.get_node_or_null("Knight") as AnimatedSprite2D
+	else:
+		var priestess := get_tree().get_first_node_in_group(
+			"priestess_companion"
+		)
+		if priestess != null:
+			source = priestess.get_node_or_null(
+				"AnimatedSprite2D"
+			) as AnimatedSprite2D
+	if source == null or source.sprite_frames == null:
+		return
+
+	var sprite := AnimatedSprite2D.new()
+	sprite.sprite_frames = source.sprite_frames
+	sprite.position = at
+	sprite.scale = Vector2(4.0, 4.0)
+	add_child(sprite)
+	if sprite.sprite_frames.has_animation(animation):
+		sprite.play(animation)
+	elif sprite.sprite_frames.get_animation_names().size() > 0:
+		sprite.play(sprite.sprite_frames.get_animation_names()[0])
+
+
 func _run() -> void:
 	await _fade_to(0.0, fade_in_time)
 	if _skip_requested:

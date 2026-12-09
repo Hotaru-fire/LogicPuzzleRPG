@@ -15,7 +15,7 @@ script = ExtResource("1_bee")
 boss_id = "beelzebub"
 boss_name = "Nick Beelzebub"
 hp = 650
-damage = 38
+damage = 20
 exp_reward = 1500
 gold_reward = 900
 score_reward = 2500
@@ -24,7 +24,9 @@ battle_scale = Vector2(3, 3)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1544362639]
 sprite_frames = ExtResource("2_frames")
-animation = &"idle"
+animation = &"attack"
+frame = 7
+frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1452079374]
 position = Vector2(0, 5)

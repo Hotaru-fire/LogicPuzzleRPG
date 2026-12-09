@@ -3,9 +3,9 @@ extends Control
 ## Princess is rescued.
 
 const MAIN_MENU_SCENE := "res://scenes/main/MainMenu.tscn"
-const TITLE_FONT = preload("res://assets/fonts/Nunito/static/Nunito-Black.ttf")
-const BODY_FONT = preload("res://assets/fonts/Nunito/static/Nunito-Regular.ttf")
-const BOLD_FONT = preload("res://assets/fonts/Nunito/static/Nunito-Bold.ttf")
+const TITLE_FONT = preload("res://assets/fonts/upheaval/upheavtt.ttf")
+const BODY_FONT = preload("res://assets/fonts/upheaval/upheavtt.ttf")
+const BOLD_FONT = preload("res://assets/fonts/upheaval/upheavtt.ttf")
 
 const CREDITS := [
 	"A LOGICAL PUZZLER RPG",
