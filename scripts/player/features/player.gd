@@ -542,6 +542,14 @@ func die() -> void:
 )
 
 
+func _refresh_equipment_panel() -> void:
+	if not is_instance_valid(stats_panel):
+		return
+	var section := stats_panel.find_child("EquipmentSection", true, false)
+	if section != null and section.has_method("refresh"):
+		section.call("refresh")
+
+
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("basic_attack"):
 		basic_attack()
@@ -549,6 +557,26 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("open_stats"):
 		if is_instance_valid(stats_panel):
 			stats_panel.visible = not stats_panel.visible
+			if stats_panel.visible:
+				_refresh_equipment_panel()
+
+	# Debug cheats (Ctrl+Shift): G = gold, A = gold + every accessory.
+	if (
+		event is InputEventKey
+		and event.pressed
+		and not event.echo
+		and event.ctrl_pressed
+		and event.shift_pressed
+	):
+		match event.keycode:
+			KEY_G:
+				Session.award_gold(1000)
+				print("DEBUG: +1000 gold (total ", Session.gold, ").")
+			KEY_A:
+				Session.award_gold(1000)
+				for item_id in PlayerData.EQUIPMENT_CATALOG.all_items():
+					PlayerData.add_to_inventory(str(item_id))
+				print("DEBUG: +1000 gold and one of every accessory.")
 
 
 func basic_attack() -> void:

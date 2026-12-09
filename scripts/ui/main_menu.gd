@@ -609,6 +609,8 @@ func _on_game_api_response_received(
 			PlayerData.saved_equipment = str(
 				data.get("equipment", "{}")
 			)
+			# The saved stats already include these bonuses.
+			PlayerData.prime_equipment_bonus()
 
 			# Restore boss completion.
 			PlayerData.saved_boss_completed = bool(

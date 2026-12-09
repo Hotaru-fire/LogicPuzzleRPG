@@ -1,8 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://tf4d3xwlk5fk"]
 
-[ext_resource type="Script" path="res://scripts/ui/ending.gd" id="1_ending"]
+[ext_resource type="Script" uid="uid://2si3d72q5sn7" path="res://scripts/ui/ending.gd" id="1_ending"]
+[ext_resource type="FontFile" uid="uid://b7id4anlnws2" path="res://assets/fonts/upheaval/upheavtt.ttf" id="2_font"]
+[ext_resource type="Texture2D" uid="uid://d27habibmakd4" path="res://assets/background/castle/castle.png" id="3_castle"]
 
-[node name="Ending" type="Control"]
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_gold"]
+color = Color(0.8509804, 0.7058824, 0.427451, 0.6)
+
+[node name="Ending" type="Control" unique_id=203598845]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,3 +15,400 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ending")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1781651022]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.01, 0.04, 1)
+
+[node name="CastleBackdrop" type="TextureRect" parent="." unique_id=402479843]
+modulate = Color(0.5, 0.4, 0.55, 0.55)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_castle")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Glow" type="TextureRect" parent="." unique_id=1903287665]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Vignette" type="TextureRect" parent="." unique_id=1669161408]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1232216369]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Center" unique_id=142188856]
+custom_minimum_size = Vector2(780, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Column" unique_id=1021180717]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.16, 0.02, 0.08, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 46
+text = "CREDITS"
+horizontal_alignment = 1
+
+[node name="TitleDivider" type="HSeparator" parent="Center/Column" unique_id=534870254]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_gold")
+
+[node name="Story" type="Label" parent="Center/Column" unique_id=172608995]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.82, 0.95, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "Nick Bielzabub's catwalk goes dark. The Hellboss Layer falls silent,
+and the Princess walks free at last."
+horizontal_alignment = 1
+
+[node name="CreditsHeading" type="Label" parent="Center/Column" unique_id=1593912710]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.5, 0.95, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+text = "CREDITS"
+horizontal_alignment = 1
+
+[node name="CreditsMargin" type="MarginContainer" parent="Center/Column" unique_id=2089722384]
+custom_minimum_size = Vector2(0, 330)
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_right = 40
+
+[node name="CreditsScroll" type="ScrollContainer" parent="Center/Column/CreditsMargin" unique_id=68828185]
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="CreditsBox" type="VBoxContainer" parent="Center/Column/CreditsMargin/CreditsScroll" unique_id=1617417048]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="CreditLine01" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1581014041]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "A LOGICAL PUZZLER RPG"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine02" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1962088546]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine03" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1325350863]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "STARRING"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine04" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1042584899]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "The Hero  ·  The Priestess  ·  The Princess"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine05" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1627863661]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine06" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=511759889]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "VILLAINS"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine07" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1839102684]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "Juhantor, The Bison Guardian"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine08" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1737795090]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "Antichristos Petros Kapunis"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine09" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1139164578]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "Nick Bielzabub, Lord of the Catwalk"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine10" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1143559874]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine11" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1442868473]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "WITH"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine12" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=487028437]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "Casiphia  ·  Porcillion  ·  the denizens of the dungeon"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine13" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1606578525]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine14" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1500195382]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "MADE WITH"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine15" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=881098583]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "Godot Engine"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine16" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=496329671]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine17" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=197386513]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "MUSIC & SOUND"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine18" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1931134677]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "The AudioManager library"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine19" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=846281886]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine20" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=661199745]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "ART & CHARACTERS"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine21" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1208772675]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "The project character packs"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine22" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=736598592]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine23" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1365675315]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "DESIGN & CODE"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine24" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=2103881951]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "The LogicalPuzzlerpg team"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine25" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=2044574265]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine26" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1779296892]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "SPECIAL THANKS"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine27" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=858748959]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "Every hero who kept dodging."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine28" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1361469188]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine29" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=2063220899]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 17
+text = "THE END"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ButtonRow" type="HBoxContainer" parent="Center/Column" unique_id=1036042057]
+layout_mode = 2
+alignment = 1
+
+[node name="ReturnButton" type="Button" parent="Center/Column/ButtonRow" unique_id=693704002]
+custom_minimum_size = Vector2(260, 46)
+layout_mode = 2
+text = "Return to Main Menu"

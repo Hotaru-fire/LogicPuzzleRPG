@@ -324,6 +324,8 @@ var _beelzebub_max_hp := 0
 var _beelzebub_revived := false
 var _beelzebub_phase2 := false
 var _beelzebub_turn := 0
+## The Minotaur rises once at half HP and fights enraged.
+var _minotaur_enraged := false
 var _beelzebub_rage := 0
 var _beelzebub_rage_turns := 0
 ## Hits taken since the last Hellfire burst.
@@ -398,6 +400,14 @@ var ultimate_cooldown := ULTIMATE_STARTING_COOLDOWN
 var _run_button_broken := false
 ## Timestamp until which the hero ignores further hits (i-frames).
 var _invulnerable_until_msec := 0
+## Aggregated equipment passives for this battle (reset each battle).
+var _passives: Dictionary = {}
+var _first_hit_mitigated := false
+var _wounded_locket_used := false
+var _sanctum_flame_turns_left := 0
+## Cached status-bar text so labels only update when something changes.
+var _last_player_status := ""
+var _last_enemy_status := ""
 var _spark_texture: GradientTexture2D = null
 
 @onready var boss_hp_bar: ProgressBar = \
@@ -406,6 +416,10 @@ var _spark_texture: GradientTexture2D = null
 	$CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerHPBar
 @onready var _hellfire_overlay: Control = \
 	$CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerHPBar/HellfireOverlay
+@onready var _player_status_label: Label = \
+	$CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerStatusLabel
+@onready var _enemy_status_label: Label = \
+	$CanvasLayer/MarginContainerBoss/BossUI/EnemyStatusLabel
 @onready var _healing_overlay: Control = \
 	$CanvasLayer/MarginContainerPlayer/PlayerUI/PlayerHPBar/HealingOverlay
 @onready var _shield_bar: ProgressBar = \
@@ -460,6 +474,8 @@ var _spark_texture: GradientTexture2D = null
 
 func _ready() -> void:
 	enemy_type = _resolve_enemy_type()
+	# Passives come from the equipped equipment, so a new battle re-reads them.
+	_passives = PlayerData.get_passive_totals()
 	if not _load_enemy_sprite_frames():
 		attack_button.disabled = true
 		skill_button.disabled = true
@@ -860,6 +876,27 @@ func _casiphia_resurrect() -> void:
 	await get_tree().create_timer(1.2).timeout
 
 
+## The Minotaur's second phase: he heals to half HP and becomes enraged.
+func _minotaur_enrage() -> void:
+	_minotaur_enraged = true
+	var maximum := maxi(int(round(boss_hp_bar.max_value)), 1)
+	enemy_hp = maxi(int(round(float(maximum) * 0.5)), 1)
+	boss_hp_bar.value = enemy_hp
+	_spawn_screen_flash(Color(1.0, 0.25, 0.1), 0.8, 0.8)
+	_shake_screen(24.0, 0.6)
+	_spawn_floating_text(
+		"ENRAGED!",
+		enemy_sprite.global_position,
+		Color(1.0, 0.35, 0.15),
+		46,
+		100.0,
+		1.2
+	)
+	AudioManager.play_sfx(&"level_up", -3.0)
+	_show_boss_speech("Enough! Now you face the beast!", 3.0)
+	await get_tree().create_timer(1.2).timeout
+
+
 ## Beelzebub's one-time comeback: he returns at FULL health in a pillar of
 ## fire, then the fight continues.
 func _beelzebub_revive() -> void:
@@ -1112,6 +1149,60 @@ func _play_enemy_idle() -> void:
 	enemy_sprite.stop()
 
 
+func _process(_delta: float) -> void:
+	_refresh_status_labels()
+
+
+## Compact buff / debuff readout under both health bars.
+func _refresh_status_labels() -> void:
+	if is_instance_valid(_player_status_label):
+		var player_parts: PackedStringArray = []
+		if _priestess_shield > 0:
+			player_parts.append("SHIELD %d" % _priestess_shield)
+		if _priestess_buff_turns > 0:
+			player_parts.append(
+				"ATK +%d%% (%dT)"
+				% [
+					int(round(_priestess_buff_bonus * 100.0)),
+					_priestess_buff_turns,
+				]
+			)
+		if _hellfire_damage_left > 0:
+			player_parts.append("HELLFIRE %d" % _hellfire_damage_left)
+		if _wounded_locket_used:
+			player_parts.append("LOCKET SPENT")
+		var player_text := "  ·  ".join(player_parts)
+		if player_text != _last_player_status:
+			_last_player_status = player_text
+			_player_status_label.text = player_text
+
+	if is_instance_valid(_enemy_status_label):
+		var enemy_parts: PackedStringArray = []
+		if boss_rage > 0:
+			enemy_parts.append("RAGE x%d" % boss_rage)
+		if _beelzebub_rage > 0:
+			enemy_parts.append(
+				"RAGE x%d (%dT)"
+				% [_beelzebub_rage, _beelzebub_rage_turns]
+			)
+		if _porcillion_heat > 0:
+			enemy_parts.append("HEAT %d" % _porcillion_heat)
+		if _imp_boost_turns > 0:
+			enemy_parts.append("ATK +15%% (%dT)" % _imp_boost_turns)
+		if _sanctum_flame_turns_left > 0:
+			enemy_parts.append("FLAME %dT" % _sanctum_flame_turns_left)
+		if _minotaur_enraged:
+			enemy_parts.append("ENRAGED")
+		if _hellboss_revived:
+			enemy_parts.append("REVIVE SPENT")
+		if _beelzebub_revived:
+			enemy_parts.append("REBORN SPENT")
+		var enemy_text := "  ·  ".join(enemy_parts)
+		if enemy_text != _last_enemy_status:
+			_last_enemy_status = enemy_text
+			_enemy_status_label.text = enemy_text
+
+
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or not event.pressed:
 		return
@@ -1295,6 +1386,25 @@ func _on_attack_button_pressed() -> void:
 ## Opens the Puzzle Skill (Rune Combo). Every use rolls a fresh difficulty.
 ## The skill is always a memory test: the rune sequence is shown briefly,
 ## disappears, and the player has to recreate it from memory.
+## Rune combo timer after equipment passives (never below 1 second).
+func _rune_combo_time_limit(base: float) -> float:
+	return maxf(base + float(_passives.get("timer_bonus", 0.0)), 1.0)
+
+
+## Never Cools: bonus multiplier when the combo ends with time to spare.
+func _apply_never_cools(
+	multiplier: float, cleared: bool, time_left: float
+) -> float:
+	var bonus := float(_passives.get("never_cools_bonus", 0.0))
+	if (
+		not cleared
+		or bonus <= 0.0
+		or time_left < float(_passives.get("never_cools_min_time", 2.0))
+	):
+		return multiplier
+	return multiplier * (1.0 + bonus)
+
+
 func _open_rune_combo() -> void:
 	_rune_combo_uses += 1
 	var difficulty := randi_range(0, 2)
@@ -1317,6 +1427,9 @@ func _open_rune_combo() -> void:
 	# Longer sequences get more viewing time, since memorizing them is the
 	# actual challenge (the countdown only starts after the preview).
 	var preview := 1.4 + float(length) * 0.4
+
+	# Equipment passives can lengthen or shorten the timer, never below 1s.
+	time_limit = _rune_combo_time_limit(time_limit)
 
 	var combo_id := "rune_combo_%s_skill_%d" % [enemy_type, _rune_combo_uses]
 	print(
@@ -1346,7 +1459,27 @@ func _on_rune_combo_finished(
 		"Rune Combo finished: cleared=", cleared,
 		" time=", clear_time, "s multiplier=", multiplier
 	)
+	# Never Cools checks how much of the clock was left on a clear.
+	var time_left := 0.0
+	if is_instance_valid(current_rune_combo):
+		time_left = maxf(
+			float(current_rune_combo._time_limit) - clear_time, 0.0
+		)
 	current_rune_combo = null
+
+	var never_cools := float(_passives.get("never_cools_bonus", 0.0))
+	multiplier = _apply_never_cools(multiplier, cleared, time_left)
+	if (
+		cleared
+		and never_cools > 0.0
+		and time_left >= float(_passives.get("never_cools_min_time", 2.0))
+		and is_instance_valid(player_sprite)
+	):
+		_passive_message(
+			"NEVER COOLS +%d%%" % int(round(never_cools * 100.0)),
+			player_sprite.global_position,
+			Color(1.0, 0.6, 0.2)
+		)
 
 	if multiplier > 0.0:
 		_rune_combo_multiplier = multiplier
@@ -2219,6 +2352,8 @@ func damage_boss(amount: int, is_ultimate := false) -> void:
 		")"
 	)
 	_priestess_on_player_damage_dealt(final_amount)
+	_apply_lifesteal(final_amount)
+	_arm_sanctum_flame()
 
 	if _is_antichristos() and enemy_hp > 0 and randf() < 0.35:
 		_show_boss_speech(_random_line(ANTICHRISTOS_HURT_LINES))
@@ -2275,6 +2410,11 @@ func damage_boss(amount: int, is_ultimate := false) -> void:
 	if _is_beelzebub() and enemy_hp <= 0 and not _beelzebub_revived:
 		await _beelzebub_revive()
 
+	# The Minotaur refuses to fall: once at 0 HP he rises at half health,
+	# enraged.
+	if _is_minotaur() and enemy_hp <= 0 and not _minotaur_enraged:
+		await _minotaur_enrage()
+
 	if enemy_hp <= 0:
 		enemy_hp = 0
 		boss_hp_bar.value = 0
@@ -2308,6 +2448,8 @@ func boss_turn() -> void:
 		return
 
 	print(enemy_type.to_upper(), " TURN")
+	# Sanctum Flame burns before the enemy acts.
+	_tick_sanctum_flame()
 	if _is_antichristos():
 		_show_boss_speech(_random_line(ANTICHRISTOS_TURN_LINES))
 	elif _is_hellboss():
@@ -2371,7 +2513,7 @@ func start_dodge_phase() -> void:
 					pattern = 1 if _beelzebub_turn % 2 == 0 else 0
 				dodge_battle.start_beelzebub_dodge(pattern, _beelzebub_rage)
 			else:
-				dodge_battle.start_boss_dodge(boss_rage)
+				dodge_battle.start_boss_dodge(boss_rage, _minotaur_enraged)
 
 	await dodge_battle.dodge_finished
 	if battle_ended:
@@ -2441,8 +2583,10 @@ func _run_cup_puzzle() -> void:
 	# A failed cup puzzle hurts a lot.
 	var incoming := CUP_FAIL_DAMAGE
 	var unblocked := _priestess_absorb_damage(incoming)
+	unblocked = _apply_first_hit_reduction(unblocked)
 	player_hp = maxi(player_hp - unblocked, 0)
 	_invulnerable_until_msec = Time.get_ticks_msec() + PLAYER_INVULNERABLE_MSEC
+	_maybe_trigger_wounded_locket()
 	if unblocked > 0:
 		_shake_screen(14.0, 0.35)
 		AudioManager.play_sfx(&"hurt", -2.0, 0.06)
@@ -2482,6 +2626,111 @@ func _shake_canvas_item(
 		)
 		tween.tween_property(target, property, original + offset, duration / steps)
 	tween.tween_property(target, property, original, duration / steps)
+
+
+# ---------------------------------------------------------------------------
+# EQUIPMENT PASSIVES
+# Values live in equipment_catalog.gd; this only reacts to them.
+# ---------------------------------------------------------------------------
+## Short battle message for a triggered passive.
+func _passive_message(text: String, at: Vector2, color: Color) -> void:
+	_spawn_floating_text(text, at, color, 24, 56.0, 0.9)
+
+
+## Careless Blows: the first hit of the battle is reduced.
+func _apply_first_hit_reduction(damage: int) -> int:
+	var reduction := float(_passives.get("first_hit_reduction", 0.0))
+	if _first_hit_mitigated or reduction <= 0.0:
+		return damage
+	_first_hit_mitigated = true
+	var reduced := maxi(int(round(float(damage) * (1.0 - reduction))), 1)
+	if is_instance_valid(player_sprite):
+		_passive_message(
+			"CARELESS BLOWS -%d" % (damage - reduced),
+			player_sprite.global_position,
+			Color(0.6, 0.85, 1.0)
+		)
+	return reduced
+
+
+## Between Torchlight: chance to avoid an attack completely.
+func _try_passive_dodge() -> bool:
+	var chance := float(_passives.get("dodge_chance", 0.0))
+	if chance <= 0.0 or randf() >= chance:
+		return false
+	if is_instance_valid(player_sprite):
+		_passive_message(
+			"DODGED!", player_sprite.global_position, Color(0.75, 0.95, 1.0)
+		)
+	AudioManager.play_sfx(&"whoosh", -4.0, 0.05)
+	return true
+
+
+## Beats When Wounded: one emergency heal per battle.
+func _maybe_trigger_wounded_locket() -> void:
+	var heal_ratio := float(_passives.get("wounded_heal", 0.0))
+	if _wounded_locket_used or heal_ratio <= 0.0 or player_hp <= 0:
+		return
+	var threshold := float(_passives.get("wounded_threshold", 0.3))
+	if float(player_hp) / float(maxi(player_max_hp, 1)) > threshold:
+		return
+	_wounded_locket_used = true
+	var heal := maxi(int(round(float(player_max_hp) * heal_ratio)), 1)
+	player_hp = mini(player_hp + heal, player_max_hp)
+	if is_instance_valid(player_sprite):
+		_passive_message(
+			"HEART LOCKET +%d" % heal,
+			player_sprite.global_position,
+			Color(1.0, 0.6, 0.8)
+		)
+		_spawn_heal_sparks(player_sprite.global_position)
+
+
+## Hungry Edge: heal a share of the damage the hero deals.
+func _apply_lifesteal(damage: int) -> void:
+	var ratio := float(_passives.get("lifesteal", 0.0))
+	if ratio <= 0.0 or damage <= 0:
+		return
+	var before := player_hp
+	player_hp = mini(
+		player_hp + maxi(int(round(float(damage) * ratio)), 1),
+		player_max_hp
+	)
+	var healed := player_hp - before
+	if healed > 0 and is_instance_valid(player_sprite):
+		_passive_message(
+			"+%d" % healed, player_sprite.global_position, Color(1.0, 0.7, 0.5)
+		)
+
+
+## Sanctum Flame: arms / refreshes the burn on a player attack.
+func _arm_sanctum_flame() -> void:
+	var turns := int(_passives.get("sanctum_flame_turns", 0))
+	if turns > 0 and float(_passives.get("sanctum_flame", 0.0)) > 0.0:
+		_sanctum_flame_turns_left = turns
+
+
+## Ticks the burn at the start of the enemy's turn.
+func _tick_sanctum_flame() -> void:
+	if _sanctum_flame_turns_left <= 0 or enemy_hp <= 1:
+		return
+	var ratio := float(_passives.get("sanctum_flame", 0.0))
+	if ratio <= 0.0:
+		return
+	var burn := maxi(int(round(float(PlayerData.saved_attack) * ratio)), 1)
+	# The burn never lands the killing blow.
+	burn = mini(burn, enemy_hp - 1)
+	enemy_hp -= burn
+	boss_hp_bar.value = enemy_hp
+	_sanctum_flame_turns_left -= 1
+	_spawn_damage_popup(
+		burn, enemy_sprite.global_position, Color(1.0, 0.5, 0.15), 34, 70.0, 0.7
+	)
+	_passive_message(
+		"SANCTUM FLAME",
+		enemy_sprite.global_position + Vector2(0.0, -30.0),
+		Color(1.0, 0.55, 0.2)
+	)
 
 
 func _on_dodge_player_hit() -> void:
@@ -2526,10 +2775,17 @@ func _on_dodge_player_hit() -> void:
 			int(round(float(incoming_damage) * hit_damage_multiplier)),
 			1
 		)
+	# Between Torchlight can avoid the hit entirely, then Careless Blows
+	# softens the first one that does land.
+	if _try_passive_dodge():
+		incoming_damage = 0
+	else:
+		incoming_damage = _apply_first_hit_reduction(incoming_damage)
 	# Spear projectiles punch straight through the Priestess's shield.
 	player_hp = maxi(player_hp - incoming_damage, 0)
 	# Half a second of immunity after taking a hit.
 	_invulnerable_until_msec = Time.get_ticks_msec() + PLAYER_INVULNERABLE_MSEC
+	_maybe_trigger_wounded_locket()
 	print("Player HP: ", player_hp, " (-", incoming_damage, ")")
 	if incoming_damage > 0:
 		_shake_screen(16.0, 0.35)
@@ -2720,6 +2976,40 @@ func _record_orc_objective_kill() -> void:
 	)
 
 
+## Gold dropped by the defeated boss as coins.
+func _boss_gold_drop() -> int:
+	# The Minotaur and Antichristos both drop a fixed 600.
+	if BattleData.boss_id in ["minotaur", "antichristos"]:
+		return 600
+	return maxi(BattleData.enemy_gold_reward, Session.BOSS_GOLD) * 2
+
+
+## Hands gold to the dungeon as coin pickups. Falls back to awarding it
+## directly when there is no dungeon (e.g. the tutorial battle).
+func _drop_gold(amount: int) -> void:
+	if amount <= 0:
+		return
+	var drop_position := BattleData.return_position
+	if is_instance_valid(BattleData.enemy) and BattleData.enemy is Node2D:
+		drop_position = (BattleData.enemy as Node2D).global_position
+
+	var dungeon_manager := get_tree().get_first_node_in_group("dungeon_manager")
+	if (
+		dungeon_manager == null
+		or not dungeon_manager.has_method("drop_gold")
+		or not dungeon_manager.is_inside_tree()
+	):
+		# The dungeon is stashed while a battle overlay runs: the manager
+		# drops these coins as soon as it is back in the tree.
+		if BattleData.battle_overlay_active:
+			BattleData.pending_gold_drop += amount
+			BattleData.pending_gold_drop_position = drop_position
+		else:
+			Session.award_gold(amount)
+		return
+	dungeon_manager.call("drop_gold", amount, drop_position)
+
+
 func enemy_defeated() -> void:
 	if battle_ended:
 		return
@@ -2755,9 +3045,10 @@ func enemy_defeated() -> void:
 		kill_recorded = true
 		_record_orc_objective_kill()
 		if _counts_as_dungeon_enemy():
+			# Gold is dropped as coins in the dungeon instead of awarded here.
 			Session.record_dungeon_enemy_kill(
 				BattleData.enemy_exp_reward,
-				BattleData.enemy_gold_reward,
+				0,
 				BattleData.enemy_score_reward
 			)
 			print(
@@ -2768,9 +3059,12 @@ func enemy_defeated() -> void:
 		else:
 			Session.record_normal_mob_kill(
 				BattleData.enemy_exp_reward,
-				BattleData.enemy_gold_reward,
+				0,
 				BattleData.enemy_score_reward
 			)
+		_drop_gold(
+			BattleData.enemy_gold_reward * Session.GOLD_DROP_MULTIPLIER
+		)
 		should_save_progress = true
 
 	if should_save_progress and not BattleData.battle_overlay_active:
@@ -2823,7 +3117,9 @@ func boss_defeated() -> void:
 	PlayerData.saved_hp = player_hp
 	PlayerData.saved_current_scene = BattleData.return_scene
 	PlayerData.saved_position = BattleData.return_position
-	Session.record_boss_kill()
+	# Boss gold is dropped as a big pile of coins.
+	Session.record_boss_kill(Session.BOSS_EXP, 0, Session.BOSS_SCORE)
+	_drop_gold(_boss_gold_drop())
 
 	print("TOTAL BOSSES KILLED: ", Session.bosses_killed)
 	print("TOTAL MOBS DEFEATED: ", Session.mobs_defeated)

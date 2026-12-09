@@ -20,6 +20,9 @@ var enemy_score_reward := 10
 var enemy_defeated := false
 var kill_counted := false
 var enemy_is_dungeon := false
+## Gold waiting to be dropped once the dungeon scene is back (battles stash it).
+var pending_gold_drop := 0
+var pending_gold_drop_position := Vector2.ZERO
 
 var return_position := Vector2.ZERO
 var return_scene := ""
@@ -52,6 +55,8 @@ func reset_runtime_state() -> void:
 	enemy_defeated = false
 	kill_counted = false
 	enemy_is_dungeon = false
+	pending_gold_drop = 0
+	pending_gold_drop_position = Vector2.ZERO
 
 	return_position = Vector2.ZERO
 	return_scene = ""

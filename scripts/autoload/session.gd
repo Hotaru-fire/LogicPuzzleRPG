@@ -36,10 +36,10 @@ const DUNGEON_ENEMY_EXP := 35
 const DUNGEON_ENEMY_GOLD := 10
 const DUNGEON_ENEMY_SCORE := 15
 ## Regular enemies (normal mobs and dungeon enemies) award this many times
-## their base EXP. Tuned so a full run through the dungeon reaches roughly
-## level 10 by the time the hero meets Nick Beelzebub in the Sanctum.
-## Bosses are not affected: they already use BOSS_EXP_MULTIPLIER below.
+## their base EXP.
 const ENEMY_EXP_MULTIPLIER := 7
+## Enemies drop this many times their gold reward as coins on the floor.
+const GOLD_DROP_MULTIPLIER := 3
 const BOSS_EXP := 150
 ## Bosses are worth twice the normal boss EXP.
 const BOSS_EXP_MULTIPLIER := 2
@@ -429,6 +429,8 @@ func restore_checkpoint(data: Dictionary) -> bool:
 	PlayerData.saved_defense = int(data["defense"])
 	PlayerData.saved_inventory = str(data["inventory"])
 	PlayerData.saved_equipment = str(data["equipment"])
+	# The checkpoint stats already include these bonuses.
+	PlayerData.prime_equipment_bonus()
 	PlayerData.saved_boss_completed = bool(data.get("boss_completed", false))
 	PlayerData.has_save_data = true
 

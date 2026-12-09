@@ -1033,7 +1033,7 @@ func pattern_center_burst():
 
 
 
-func start_boss_dodge(rage := 0):
+func start_boss_dodge(rage := 0, enraged := false):
 	clear_attacks()
 	dodge_active = true
 	hit_cooldown = false
@@ -1069,10 +1069,86 @@ func start_boss_dodge(rage := 0):
 
 		_spawn_boss_rage_axes(pattern_count)
 
+		# Enraged Minotaur: random ground stomps.
+		if enraged and dodge_timer > 0 and randf() < 0.55:
+			await pattern_minotaur_stomp()
+
 		if dodge_timer > 0:
 			await get_tree().create_timer(0.3).timeout
 
 	finish_dodge()
+
+
+## Phase 2 Minotaur stomp: the arena shakes, the hero is pinned to the very
+## bottom of the dodge area, and axes are thrown at wherever he stands.
+func pattern_minotaur_stomp() -> void:
+	var bounds := get_battle_bounds()
+	var player := $BattleBox/Player as Node2D
+	var arena := $BattleBox as Control
+
+	# Ground-shake.
+	var original := arena.position
+	var shake := create_tween()
+	for step in 5:
+		shake.tween_property(
+			arena,
+			"position",
+			original + Vector2(
+				randf_range(-8.0, 8.0), randf_range(-4.0, 4.0)
+			),
+			0.04
+		)
+	shake.tween_property(arena, "position", original, 0.05)
+
+	# Stomp shockwave at the bottom.
+	var stomp_position := Vector2(425.0, bounds.size.y - 12.0)
+	var ring := Line2D.new()
+	ring.width = 5.0
+	ring.default_color = Color(1.0, 0.6, 0.2, 0.9)
+	ring.closed = true
+	var ring_points := PackedVector2Array()
+	for index in 24:
+		var angle := TAU * float(index) / 24.0
+		ring_points.append(Vector2(cos(angle), sin(angle) * 0.35) * 14.0)
+	ring.points = ring_points
+	ring.position = stomp_position
+	var ring_material := CanvasItemMaterial.new()
+	ring_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	ring.material = ring_material
+	$BattleBox/AttackContainer.add_child(ring)
+	var ring_tween := ring.create_tween().set_parallel(true)
+	ring_tween.tween_property(ring, "scale", Vector2(9.0, 9.0), 0.4)
+	ring_tween.tween_property(ring, "modulate:a", 0.0, 0.4)
+	ring_tween.finished.connect(ring.queue_free)
+
+	await get_tree().create_timer(0.2).timeout
+
+	# Pin the hero to the very bottom of the arena.
+	if is_instance_valid(player):
+		player.position = Vector2(
+			clampf(player.position.x, 30.0, bounds.size.x - 30.0),
+			bounds.size.y - 24.0
+		)
+
+	# Axes thrown at the pinned hero's location.
+	for index in 4:
+		if dodge_timer <= 0:
+			return
+		var target: Vector2 = (
+			player.position if is_instance_valid(player) else Vector2(425, 200)
+		)
+		var origin := Vector2(
+			randf_range(80.0, bounds.size.x - 80.0), 20.0
+		)
+		spawn_attack(
+			origin,
+			(target - origin).normalized(),
+			240.0,
+			Color(0.85, 0.72, 0.55),
+			20.0,
+			"axe"
+		)
+		await get_tree().create_timer(0.28).timeout
 
 
 ## Rage adds extra thrown axes, keeping each volley at 10 projectiles max.
