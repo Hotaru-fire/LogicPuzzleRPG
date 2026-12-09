@@ -158,7 +158,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 15
-text = "The Hero  ·  The Priestess  ·  The Princess"
+text = "Juhan Bison · The Hero  ·  The Priestess  ·  The Princess"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -294,7 +294,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 15
-text = "The AudioManager library"
+text = "Juhan Bison with SoundLab"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -356,7 +356,29 @@ text = "The LogicalPuzzlerpg team"
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="CreditLine31" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=1331988034]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="CreditLine25" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=2044574265]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 15
+text = "Cyemon Jecino - UI Design, Back End, and Front End Developer
+Juhan Bison - UI & SFX Design, and Script Development
+Christian Peter Capunitan - UI & SFX Design
+Nick Bielza - Psychologist"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CreditLine30" type="Label" parent="Center/Column/CreditsMargin/CreditsScroll/CreditsBox" unique_id=607529448]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.86, 0.84, 0.92, 1)
