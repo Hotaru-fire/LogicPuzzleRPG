@@ -19,8 +19,10 @@ damage = 34
 exp_reward = 1200
 gold_reward = 800
 score_reward = 2000
-dungeon_scale = Vector2(1.4, 1.4)
-battle_scale = Vector2(4.5, 4.5)
+dungeon_scale = Vector2(0.9, 0.9)
+battle_scale = Vector2(3, 3)
+showdown_intro = true
+defeated_spawn_id = "hellboss_defeated"
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=2082192292]
 sprite_frames = ExtResource("2_frames")

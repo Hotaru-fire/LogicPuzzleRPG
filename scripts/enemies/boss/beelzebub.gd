@@ -1,15 +1,36 @@
 extends "res://scripts/enemies/boss/boss.gd"
-## Nick Beelzebub: the trident-wielding demon prince who guards the Sanctum
-## of the Stolen Princess in Room H. Approaching him forces a taunting
-## dialogue and then a boss battle. He burns with a permanent fire aura.
+## Nick Beelzebub: the trident-wielding demon prince.
+## This one script drives BOTH encounters:
+## - the Sanctum guard in Room H (Floor 2)
+## - the final showdown in the Hellboss Layer (Floor 3), via hellboss.gd
+## Approaching him walks the hero over, plays a dialogue then starts battle.
 
 const DIALOGUE_BOX_SCENE = preload("res://scenes/dialogue/DialogueBox.tscn")
 const FIRE_AURA_SCRIPT = preload("res://scripts/effects/fire_aura.gd")
-## Cleared-spawn key written by the battle when he retreats to Hell.
-const DEFEATED_SPAWN_ID = "beelzebub_retreated"
 const APPROACH_SPEED := 80.0
 ## How close the hero walks before the dialogue starts.
-const APPROACH_DISTANCE := 110.0
+const APPROACH_DISTANCE := 70.0
+const SHOWDOWN_SPEAKER := "Nick Beelzebub"
+
+## Cleared-spawn key written by the battle when this encounter ends.
+## Room H uses "beelzebub_retreated"; the Hell Layer uses "hellboss_defeated".
+@export var defeated_spawn_id := "beelzebub_retreated"
+## When true the intro is the three-way final-showdown conversation.
+@export var showdown_intro := false
+
+## Final-showdown dialogue: Nick opens, his wives chime in, the hero answers.
+const CASIPHIA_INTRO_LINES := [
+	"Nicky, darling, the little hero is here. He looks so... breakable.",
+	"You will have to go through us first, sweetheart.",
+]
+const PORCILLION_INTRO_LINES := [
+	"Mmm, I like this one. Can we keep him after you crush him?",
+	"And I am SO looking forward to it.",
+]
+const HERO_INTRO_LINES := [
+	"I am not here for your show. Release the Princess.",
+	"Then this ends tonight.",
+]
 
 var _intro_started := false
 var _intro_box: Control = null
@@ -17,8 +38,11 @@ var _intro_box: Control = null
 
 func _ready() -> void:
 	super._ready()
-	if Session.cleared_spawns.has(DEFEATED_SPAWN_ID):
-		# He stays dead once the hero has beaten him in this save.
+	if (
+		not defeated_spawn_id.is_empty()
+		and Session.cleared_spawns.has(defeated_spawn_id)
+	):
+		# This encounter is done for good in this save.
 		passive = true
 		battle_started = true
 		queue_free()
@@ -61,8 +85,8 @@ func _play_forced_intro(body: Node2D) -> void:
 		start_battle(body)
 
 
-## Walks the hero toward Beelzebub before the intro dialogue, keeping the
-## distance he stops at so the two are face to face.
+## Walks the hero toward Nick before the intro dialogue, stopping at a close
+## distance so the two are face to face.
 func _walk_player_to_boss(body: Node2D) -> void:
 	if not is_instance_valid(body):
 		return
@@ -120,9 +144,7 @@ func _run_intro_dialogue() -> void:
 		await get_tree().create_timer(1.0).timeout
 		return
 
-	var lines: Array = []
-	for line in intro_lines:
-		lines.append({"speaker": boss_name, "text": line})
+	var lines := _build_showdown_lines() if showdown_intro else _build_intro_lines()
 
 	if lines.is_empty():
 		if is_instance_valid(_intro_box):
@@ -136,6 +158,71 @@ func _run_intro_dialogue() -> void:
 	if is_instance_valid(_intro_box):
 		_intro_box.queue_free()
 		_intro_box = null
+
+
+## Room H intro: Nick speaks his exported intro lines.
+func _build_intro_lines() -> Array:
+	var lines: Array = []
+	for line in intro_lines:
+		lines.append({"speaker": boss_name, "text": line})
+	return lines
+
+
+## Hell Layer intro: Nick, his two wives and the hero trade words before the
+## final battle. Nick's lines come from the exported intro_lines.
+func _build_showdown_lines() -> Array:
+	var lines: Array = []
+	var nick_lines: Array = []
+	for line in intro_lines:
+		nick_lines.append(str(line))
+
+	var hero_name := Session.username.strip_edges()
+	if hero_name.is_empty():
+		hero_name = "Hero"
+
+	if nick_lines.size() > 0:
+		lines.append({"speaker": SHOWDOWN_SPEAKER, "text": nick_lines[0]})
+	lines.append({
+		"speaker": "Casiphia",
+		"text": _intro_line(CASIPHIA_INTRO_LINES, 0),
+	})
+	lines.append({
+		"speaker": "Porcillion",
+		"text": _intro_line(PORCILLION_INTRO_LINES, 0),
+	})
+	if nick_lines.size() > 1:
+		lines.append({"speaker": SHOWDOWN_SPEAKER, "text": nick_lines[1]})
+	lines.append({
+		"speaker": hero_name,
+		"text": _intro_line(HERO_INTRO_LINES, 0),
+	})
+	if nick_lines.size() > 2:
+		lines.append({"speaker": SHOWDOWN_SPEAKER, "text": nick_lines[2]})
+	lines.append({
+		"speaker": "Casiphia",
+		"text": _intro_line(CASIPHIA_INTRO_LINES, 1),
+	})
+	lines.append({
+		"speaker": "Porcillion",
+		"text": _intro_line(PORCILLION_INTRO_LINES, 1),
+	})
+	if nick_lines.size() > 3:
+		lines.append({"speaker": SHOWDOWN_SPEAKER, "text": nick_lines[3]})
+	lines.append({
+		"speaker": hero_name,
+		"text": _intro_line(HERO_INTRO_LINES, 1),
+	})
+	lines.append({
+		"speaker": SHOWDOWN_SPEAKER,
+		"text": "Yes... let the final act begin!",
+	})
+	return lines
+
+
+func _intro_line(lines: Array, index: int) -> String:
+	if index < 0 or index >= lines.size():
+		return ""
+	return str(lines[index])
 
 
 func _get_dialogue_box() -> Control:
@@ -163,8 +250,7 @@ func _get_dialogue_box() -> Control:
 	return _intro_box
 
 
-## Permanent fire aura in the dungeon: animated flame tongues, a breathing
-## core glow, rising embers and a pulsing ring at his feet.
+## Permanent fire aura in the dungeon: a breathing glow with drifting embers.
 func _setup_fire_aura() -> void:
 	var aura := FIRE_AURA_SCRIPT.new()
 	aura.name = "FireAura"

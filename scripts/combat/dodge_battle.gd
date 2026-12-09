@@ -6,6 +6,10 @@ signal player_hit
 var attacks := []
 var antichristos_rage := 0
 var beelzebub_rage := 0
+## Damage multiplier of the last projectile that hit the player.
+var last_hit_damage_multiplier := 1.0
+## Flat damage override of the last projectile (0 = use the normal damage).
+var last_hit_flat_damage := 0
 ## When true (first tutorial battle), only the slowest and sparsest
 ## patterns run so the player can learn to dodge without pressure.
 var tutorial_mode := false
@@ -19,6 +23,9 @@ var hit_cooldown := false
 
 const PROJECTILE_RADIUS := 10.0
 const FALLBACK_BOX_SIZE := Vector2(850.0, 280.0)
+## Summon attacks (imp fire, succubus heart) hit for a fraction of the boss's
+## normal damage so their easy patterns stay fair.
+const SUMMON_DAMAGE_MULTIPLIER := 0.35
 
 
 func clear_attacks() -> void:
@@ -56,12 +63,28 @@ func finish_dodge():
 	dodge_finished.emit()
 
 
-func _on_attack_body_entered(body):
+func _on_attack_body_entered(body, attack):
 	if not dodge_active or hit_cooldown:
 		return
 	if body.name == "Player":
 		print("HEART HIT!")
 		hit_cooldown = true
+		last_hit_damage_multiplier = 1.0
+		last_hit_flat_damage = 0
+		if attack != null and is_instance_valid(attack):
+			last_hit_damage_multiplier = float(
+				attack.get_meta("damage_multiplier", 1.0)
+			)
+			last_hit_flat_damage = int(attack.get_meta("flat_damage", 0))
+			var slow_duration := float(attack.get_meta("slow_duration", 0.0))
+			if slow_duration > 0.0:
+				var dodge_player := $BattleBox/Player
+				if dodge_player.has_method("apply_slow"):
+					dodge_player.call(
+						"apply_slow",
+						slow_duration,
+						float(attack.get_meta("slow_factor", 0.5))
+					)
 		player_hit.emit()
 		await get_tree().create_timer(0.8).timeout
 		hit_cooldown = false
@@ -97,7 +120,8 @@ func spawn_attack(
 	color := Color.WHITE,
 	attack_size := 20.0,
 	style := "square",
-	lifetime := -1.0
+	lifetime := -1.0,
+	damage_multiplier := 1.0
 ):
 	var attack = Area2D.new()
 
@@ -112,7 +136,7 @@ func spawn_attack(
 
 	attack.add_child(collision)
 
-	attack.body_entered.connect(_on_attack_body_entered)
+	attack.body_entered.connect(_on_attack_body_entered.bind(attack))
 
 	match style:
 		"trident":
@@ -127,6 +151,10 @@ func spawn_attack(
 			_add_dagger_visual(attack, attack_size, color)
 			if direction != Vector2.ZERO:
 				attack.rotation = direction.angle()
+		"imp_fire":
+			_add_imp_fire_visual(attack, attack_size, color)
+		"succubus_heart":
+			_add_succubus_heart_visual(attack, attack_size, color)
 		_:
 			var visual = Polygon2D.new()
 			var half := attack_size * 0.5
@@ -146,6 +174,7 @@ func spawn_attack(
 	attack.position = _clamp_spawn_position(start_position)
 	attack.set_meta("direction", direction)
 	attack.set_meta("speed", speed)
+	attack.set_meta("damage_multiplier", damage_multiplier)
 	# Tridents are shown first and only fly one second later.
 	if style == "trident":
 		attack.set_meta("launch_delay", 1.0)
@@ -164,6 +193,31 @@ func _poly(points: Array, scale_factor: float) -> PackedVector2Array:
 	for point in points:
 		out.append((point as Vector2) * scale_factor)
 	return out
+
+
+## Soft radial sprite shared by glows and ember particles.
+func _make_radial_texture(
+	inner := Color(1.0, 0.9, 0.6, 1.0),
+	outer := Color(1.0, 0.3, 0.05, 0.0)
+) -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, inner)
+	gradient.set_color(1, outer)
+
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 64
+	texture.height = 64
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	return texture
+
+
+func _additive_material() -> CanvasItemMaterial:
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return material
 
 
 ## A three-pronged spear pointing right (+X). The Area2D itself is rotated to
@@ -211,6 +265,32 @@ func _add_trident_visual(
 		)
 		attack.add_child(prong)
 
+	# Burning tip and a trail of flame, so it reads as Nick's own trident.
+	var tip_glow := Sprite2D.new()
+	tip_glow.texture = _make_radial_texture()
+	tip_glow.position = Vector2(22, 0) * s
+	tip_glow.scale = Vector2(0.7, 0.7) * s
+	tip_glow.modulate = Color(1.0, 0.65, 0.25, 0.9)
+	tip_glow.material = _additive_material()
+	attack.add_child(tip_glow)
+
+	var flame_trail := CPUParticles2D.new()
+	flame_trail.amount = 12
+	flame_trail.lifetime = 0.35
+	flame_trail.preprocess = 0.2
+	flame_trail.direction = Vector2.LEFT
+	flame_trail.spread = 25.0
+	flame_trail.gravity = Vector2(0.0, -20.0)
+	flame_trail.initial_velocity_min = 20.0
+	flame_trail.initial_velocity_max = 60.0
+	flame_trail.scale_amount_min = 0.12
+	flame_trail.scale_amount_max = 0.3
+	flame_trail.color = Color(1.0, 0.5, 0.12, 0.75)
+	flame_trail.texture = _make_radial_texture()
+	flame_trail.position = Vector2(-26, 0) * s
+	flame_trail.material = _additive_material()
+	attack.add_child(flame_trail)
+
 
 ## A jagged flame silhouette with a brighter core.
 func _add_fire_visual(
@@ -219,6 +299,14 @@ func _add_fire_visual(
 	color: Color
 ) -> void:
 	var s := attack_size / 20.0
+
+	var glow := Sprite2D.new()
+	glow.texture = _make_radial_texture(
+		Color(1.0, 0.7, 0.3, 0.7), Color(1.0, 0.25, 0.05, 0.0)
+	)
+	glow.scale = Vector2(1.3, 1.3) * s
+	glow.material = _additive_material()
+	attack.add_child(glow)
 
 	var outer := Polygon2D.new()
 	outer.polygon = _poly([
@@ -312,6 +400,207 @@ func _add_dagger_visual(
 	attack.add_child(pommel)
 
 
+## Small horned fireball for the imp summon: a layered ember orb with a hot
+## core, devil horns and a soft additive glow.
+func _add_imp_fire_visual(
+	attack: Area2D,
+	attack_size: float,
+	color: Color
+) -> void:
+	var s := attack_size / 20.0
+
+	var glow := Sprite2D.new()
+	glow.texture = _make_radial_texture(
+		Color(1.0, 0.65, 0.25, 0.85), Color(1.0, 0.2, 0.05, 0.0)
+	)
+	glow.scale = Vector2(1.2, 1.2) * s
+	glow.modulate = Color(1.0, 0.7, 0.35, 0.8)
+	glow.material = _additive_material()
+	attack.add_child(glow)
+
+	var outer := Polygon2D.new()
+	outer.polygon = _poly([
+		Vector2(-11, 0), Vector2(-7, 8), Vector2(0, 11), Vector2(7, 8),
+		Vector2(11, 0), Vector2(7, -8), Vector2(0, -11), Vector2(-7, -8)
+	], s)
+	outer.color = Color(color.r, color.g * 0.5, color.b * 0.4, 0.95)
+	attack.add_child(outer)
+
+	var mid := Polygon2D.new()
+	mid.polygon = _poly([
+		Vector2(-7, 0), Vector2(-4, 6), Vector2(0, 7), Vector2(4, 6),
+		Vector2(7, 0), Vector2(4, -6), Vector2(0, -7), Vector2(-4, -6)
+	], s)
+	mid.color = color
+	attack.add_child(mid)
+
+	var core := Polygon2D.new()
+	core.polygon = _poly([
+		Vector2(-4, 0), Vector2(-2, 4), Vector2(0, 5), Vector2(2, 4),
+		Vector2(4, 0), Vector2(2, -4), Vector2(0, -5), Vector2(-2, -4)
+	], s)
+	core.color = Color(1.0, 0.92, 0.5, 0.95)
+	attack.add_child(core)
+
+	for side in [-1.0, 1.0]:
+		var horn := Polygon2D.new()
+		horn.polygon = _poly([
+			Vector2(-7, 6.0 * side), Vector2(-3, 11.0 * side),
+			Vector2(0, 6.0 * side)
+		], s)
+		horn.color = Color(0.35, 0.05, 0.02)
+		attack.add_child(horn)
+
+		var horn_tip := Polygon2D.new()
+		horn_tip.polygon = _poly([
+			Vector2(-4.5, 8.0 * side), Vector2(-3, 11.0 * side),
+			Vector2(-1.5, 8.0 * side)
+		], s)
+		horn_tip.color = Color(0.95, 0.6, 0.22)
+		attack.add_child(horn_tip)
+
+	var embers := CPUParticles2D.new()
+	embers.amount = 10
+	embers.lifetime = 0.45
+	embers.preprocess = 0.2
+	embers.spread = 180.0
+	embers.gravity = Vector2(0.0, -18.0)
+	embers.initial_velocity_min = 8.0
+	embers.initial_velocity_max = 30.0
+	embers.scale_amount_min = 0.1
+	embers.scale_amount_max = 0.28
+	embers.color = Color(1.0, 0.55, 0.15, 0.7)
+	embers.texture = _make_radial_texture()
+	embers.material = _additive_material()
+	attack.add_child(embers)
+
+
+## A glowing pink heart for the succubus summon: layered heart, a bright
+## shine and drifting sparkles.
+func _add_succubus_heart_visual(
+	attack: Area2D,
+	attack_size: float,
+	color: Color
+) -> void:
+	var s := attack_size / 20.0
+
+	var glow := Sprite2D.new()
+	glow.texture = _make_radial_texture(
+		Color(1.0, 0.5, 0.85, 0.8), Color(0.5, 0.0, 0.3, 0.0)
+	)
+	glow.scale = Vector2(1.1, 1.1) * s
+	glow.material = _additive_material()
+	attack.add_child(glow)
+
+	var heart := Polygon2D.new()
+	heart.polygon = _poly([
+		Vector2(0, 10), Vector2(-9, 2), Vector2(-10, -4), Vector2(-6, -9),
+		Vector2(0, -5), Vector2(6, -9), Vector2(10, -4), Vector2(9, 2)
+	], s)
+	heart.color = Color(color.r * 0.65, color.g * 0.35, color.b * 0.55, 0.95)
+	attack.add_child(heart)
+
+	var inner := Polygon2D.new()
+	inner.polygon = _poly([
+		Vector2(0, 7), Vector2(-6, 1), Vector2(-6.5, -3), Vector2(-4, -6),
+		Vector2(0, -3), Vector2(4, -6), Vector2(6.5, -3), Vector2(6, 1)
+	], s)
+	inner.color = color
+	attack.add_child(inner)
+
+	var shine := Polygon2D.new()
+	shine.polygon = _poly([
+		Vector2(-5, -5), Vector2(-2, -7), Vector2(-1, -4), Vector2(-4, -2)
+	], s)
+	shine.color = Color(1.0, 0.85, 0.95, 0.9)
+	attack.add_child(shine)
+
+	var sparkles := CPUParticles2D.new()
+	sparkles.amount = 8
+	sparkles.lifetime = 0.6
+	sparkles.preprocess = 0.3
+	sparkles.spread = 180.0
+	sparkles.gravity = Vector2(0.0, -10.0)
+	sparkles.initial_velocity_min = 5.0
+	sparkles.initial_velocity_max = 22.0
+	sparkles.scale_amount_min = 0.08
+	sparkles.scale_amount_max = 0.2
+	sparkles.color = Color(1.0, 0.6, 0.9, 0.8)
+	sparkles.texture = _make_radial_texture()
+	sparkles.material = _additive_material()
+	attack.add_child(sparkles)
+
+
+## A thrown axe: wooden handle, twin glowing blades and a bright tip.
+func _add_axe_visual(
+	attack: Area2D,
+	attack_size: float,
+	color: Color
+) -> void:
+	var s := attack_size / 20.0
+
+	var handle := Polygon2D.new()
+	handle.polygon = _poly([
+		Vector2(-20, -1.6), Vector2(16, -1.6), Vector2(16, 1.6),
+		Vector2(-20, 1.6)
+	], s)
+	handle.color = Color(0.45, 0.28, 0.12)
+	attack.add_child(handle)
+
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+
+	for side in [-1.0, 1.0]:
+		var blade := Polygon2D.new()
+		blade.polygon = _poly([
+			Vector2(10, 2.0 * side), Vector2(15, 9.0 * side),
+			Vector2(22, 12.0 * side), Vector2(20, 4.0 * side),
+			Vector2(14, 1.0 * side)
+		], s)
+		blade.color = color
+		blade.material = material
+		attack.add_child(blade)
+
+	var tip := Polygon2D.new()
+	tip.polygon = _poly([
+		Vector2(14, -2.0), Vector2(25, 0.0), Vector2(14, 2.0)
+	], s)
+	tip.color = color.lightened(0.25)
+	tip.material = material
+	attack.add_child(tip)
+
+
+## A spear: wooden shaft, steel guard and a bright leaf head.
+func _add_spear_visual(
+	attack: Area2D,
+	attack_size: float,
+	color: Color
+) -> void:
+	var s := attack_size / 20.0
+
+	var shaft := Polygon2D.new()
+	shaft.polygon = _poly([
+		Vector2(-28, -1.4), Vector2(10, -1.4), Vector2(10, 1.4),
+		Vector2(-28, 1.4)
+	], s)
+	shaft.color = Color(0.5, 0.35, 0.2)
+	attack.add_child(shaft)
+
+	var head := Polygon2D.new()
+	head.polygon = _poly([
+		Vector2(8, -5), Vector2(26, 0), Vector2(8, 5)
+	], s)
+	head.color = color
+	attack.add_child(head)
+
+	var guard := Polygon2D.new()
+	guard.polygon = _poly([
+		Vector2(6, -7), Vector2(9, -7), Vector2(9, 7), Vector2(6, 7)
+	], s)
+	guard.color = Color(0.65, 0.55, 0.35)
+	attack.add_child(guard)
+
+
 func _physics_process(delta):
 	var despawn_bounds := get_battle_bounds()
 
@@ -356,12 +645,25 @@ func _physics_process(delta):
 						attack.get_meta("homing_speed", 150.0)
 					)
 					attack.position += homing_direction * homing_speed * delta
-					attack.rotation = homing_direction.angle()
+					if not attack.has_meta("no_rotation"):
+						attack.rotation = homing_direction.angle()
 				attack.set_meta("homing_time", homing_time - delta)
 			continue
 
 		var direction = attack.get_meta("direction")
 		var speed = attack.get_meta("speed", 200.0)
+
+		# Wavy projectiles drift sideways as they fly (imp fireballs).
+		if attack.has_meta("wave_amplitude"):
+			var age: float = attack.get_meta("wave_age", 0.0) + delta
+			attack.set_meta("wave_age", age)
+			var amplitude: float = attack.get_meta("wave_amplitude")
+			var frequency: float = attack.get_meta("wave_frequency", 5.0)
+			var perpendicular := Vector2(-direction.y, direction.x)
+			attack.position += (
+				perpendicular * cos(age * frequency) * amplitude * delta
+			)
+
 		attack.position += direction * speed * delta
 
 		# Projectiles live only inside the battle box.
@@ -371,72 +673,100 @@ func _physics_process(delta):
 
 
 func pattern_horizontal():
-	spawn_attack(Vector2(820, 70), Vector2.LEFT)
-	spawn_attack(Vector2(820, 140), Vector2.LEFT)
-	spawn_attack(Vector2(820, 210), Vector2.LEFT)
+	spawn_attack(Vector2(820, 70), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
+	spawn_attack(Vector2(820, 140), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
+	spawn_attack(Vector2(820, 210), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
 
 
 func pattern_alternating():
-	spawn_attack(Vector2(820, 70), Vector2.LEFT)
+	spawn_attack(Vector2(820, 70), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
 	await get_tree().create_timer(0.4).timeout
 
-	spawn_attack(Vector2(820, 210), Vector2.LEFT)
+	spawn_attack(Vector2(820, 210), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
 	await get_tree().create_timer(0.4).timeout
 
-	spawn_attack(Vector2(820, 70), Vector2.LEFT)
+	spawn_attack(Vector2(820, 70), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
 	await get_tree().create_timer(0.4).timeout
 
-	spawn_attack(Vector2(820, 210), Vector2.LEFT)
+	spawn_attack(Vector2(820, 210), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
 
 
 func pattern_center_burst():
-	spawn_attack(Vector2(820, 140), Vector2.LEFT)
+	spawn_attack(Vector2(820, 140), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
 
 	await get_tree().create_timer(0.5).timeout
 
-	spawn_attack(Vector2(820, 100), Vector2.LEFT)
-	spawn_attack(Vector2(820, 180), Vector2.LEFT)
+	spawn_attack(Vector2(820, 100), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
+	spawn_attack(Vector2(820, 180), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
 
 	await get_tree().create_timer(0.5).timeout
 
-	spawn_attack(Vector2(820, 60), Vector2.LEFT)
-	spawn_attack(Vector2(820, 140), Vector2.LEFT)
-	spawn_attack(Vector2(820, 220), Vector2.LEFT)
+	spawn_attack(Vector2(820, 60), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
+	spawn_attack(Vector2(820, 140), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
+	spawn_attack(Vector2(820, 220), Vector2.LEFT, 200.0, Color(0.75, 0.85, 1.0), 18.0, "spear")
 
 
 
-func start_boss_dodge():
+func start_boss_dodge(rage := 0):
 	clear_attacks()
 	dodge_active = true
 	hit_cooldown = false
+	beelzebub_rage = maxi(rage, 0)
 	dodge_timer = dodge_duration
 	visible = true
 
 	$BattleBox/Player.position = Vector2(425, 140)
 
-	print("BOSS DODGE STARTED!")
+	print("BOSS DODGE STARTED! RAGE=", beelzebub_rage)
 
 	# Start the countdown separately so it runs
 	# while the boss attack patterns are playing.
 	update_boss_timer()
 
 	while dodge_timer > 0:
-		var pattern = randi_range(1, 4)
+		var pattern := randi_range(1, 4)
+		var pattern_count := 0
 
 		match pattern:
 			1:
 				await pattern_boss_cross()
+				pattern_count = 4
 			2:
 				await pattern_boss_rain()
+				pattern_count = 4
 			3:
 				await pattern_boss_squeeze()
+				pattern_count = 6
 			4:
 				await pattern_boss_aimed()
+				pattern_count = 2
+
+		_spawn_boss_rage_axes(pattern_count)
 
 		if dodge_timer > 0:
 			await get_tree().create_timer(0.3).timeout
 
 	finish_dodge()
+
+
+## Rage adds extra thrown axes, keeping each volley at 10 projectiles max.
+func _spawn_boss_rage_axes(base_count: int) -> void:
+	var extra := mini(beelzebub_rage, maxi(10 - base_count, 0))
+	if extra <= 0:
+		return
+	var target: Vector2 = $BattleBox/Player.position
+	var origin := Vector2(880, 140)
+	for index in extra:
+		var spread := (float(index) - float(extra - 1) * 0.5) * 26.0
+		var direction := (target - origin + Vector2(0.0, spread)).normalized()
+		spawn_attack(
+			origin + Vector2(0.0, spread),
+			direction,
+			170.0,
+			Color(0.85, 0.72, 0.55),
+			20.0,
+			"axe"
+		)
 
 
 func update_boss_timer():
@@ -468,44 +798,44 @@ func pattern_boss_attack():
 
 
 func pattern_boss_cross():
-	spawn_attack(Vector2(820, 140), Vector2.LEFT)
+	spawn_attack(Vector2(820, 140), Vector2.LEFT, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 	await get_tree().create_timer(0.35).timeout
-	spawn_attack(Vector2(30, 140), Vector2.RIGHT)
+	spawn_attack(Vector2(30, 140), Vector2.RIGHT, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 	await get_tree().create_timer(0.35).timeout
-	spawn_attack(Vector2(425, 30), Vector2.DOWN)
+	spawn_attack(Vector2(425, 30), Vector2.DOWN, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 	await get_tree().create_timer(0.35).timeout
-	spawn_attack(Vector2(425, 250), Vector2.UP)
+	spawn_attack(Vector2(425, 250), Vector2.UP, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 
 func pattern_boss_rain():
-	spawn_attack(Vector2(150, 30), Vector2.DOWN)
+	spawn_attack(Vector2(150, 30), Vector2.DOWN, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 	await get_tree().create_timer(0.25).timeout
-	spawn_attack(Vector2(350, 30), Vector2.DOWN)
+	spawn_attack(Vector2(350, 30), Vector2.DOWN, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 	await get_tree().create_timer(0.25).timeout
-	spawn_attack(Vector2(550, 30), Vector2.DOWN)
+	spawn_attack(Vector2(550, 30), Vector2.DOWN, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 	await get_tree().create_timer(0.25).timeout
-	spawn_attack(Vector2(750, 30), Vector2.DOWN)
+	spawn_attack(Vector2(750, 30), Vector2.DOWN, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 
 func pattern_boss_squeeze():
-	spawn_attack(Vector2(30, 70), Vector2.RIGHT)
-	spawn_attack(Vector2(820, 210), Vector2.LEFT)
+	spawn_attack(Vector2(30, 70), Vector2.RIGHT, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
+	spawn_attack(Vector2(820, 210), Vector2.LEFT, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 	await get_tree().create_timer(0.6).timeout
 
-	spawn_attack(Vector2(30, 210), Vector2.RIGHT)
-	spawn_attack(Vector2(820, 70), Vector2.LEFT)
+	spawn_attack(Vector2(30, 210), Vector2.RIGHT, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
+	spawn_attack(Vector2(820, 70), Vector2.LEFT, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 	await get_tree().create_timer(0.6).timeout
 
-	spawn_attack(Vector2(30, 140), Vector2.RIGHT)
-	spawn_attack(Vector2(820, 140), Vector2.LEFT)
+	spawn_attack(Vector2(30, 140), Vector2.RIGHT, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
+	spawn_attack(Vector2(820, 140), Vector2.LEFT, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 
 func pattern_boss_aimed():
@@ -514,7 +844,7 @@ func pattern_boss_aimed():
 
 	var direction := (heart_position - spawn_position).normalized()
 
-	spawn_attack(spawn_position, direction)
+	spawn_attack(spawn_position, direction, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 	await get_tree().create_timer(0.7).timeout
 
@@ -522,7 +852,7 @@ func pattern_boss_aimed():
 	spawn_position = Vector2(820, 140)
 	direction = (heart_position - spawn_position).normalized()
 
-	spawn_attack(spawn_position, direction)
+	spawn_attack(spawn_position, direction, 200.0, Color(0.85, 0.72, 0.55), 20.0, "axe")
 
 
 # =========================
@@ -584,7 +914,10 @@ func pattern_orc_slam():
 		spawn_attack(
 			Vector2(x, 30),
 			Vector2.DOWN,
-			170.0 if tutorial_mode else 250.0
+			170.0 if tutorial_mode else 250.0,
+			Color(0.35, 1.0, 0.45),
+			20.0,
+			"axe"
 		)
 		await get_tree().create_timer(1.3 if tutorial_mode else 0.9).timeout
 
@@ -602,7 +935,10 @@ func pattern_orc_wall_gap():
 		spawn_attack(
 			Vector2(820, 30 + i * 30),
 			Vector2.LEFT,
-			100.0 if tutorial_mode else 120.0
+			100.0 if tutorial_mode else 120.0,
+			Color(0.35, 1.0, 0.45),
+			20.0,
+			"axe"
 		)
 
 	await get_tree().create_timer(1.5).timeout
@@ -612,13 +948,13 @@ func pattern_orc_wall_gap():
 func pattern_orc_shockwave():
 	for angle in [-30, 0, 30]:
 		var dir = Vector2.LEFT.rotated(deg_to_rad(angle))
-		spawn_attack(Vector2(820, 140), dir, 140.0)
+		spawn_attack(Vector2(820, 140), dir, 140.0, Color(0.35, 1.0, 0.45), 20.0, "axe")
 
 	await get_tree().create_timer(1.0).timeout
 
 	for angle in [-15, 15]:
 		var dir = Vector2.LEFT.rotated(deg_to_rad(angle))
-		spawn_attack(Vector2(820, 140), dir, 140.0)
+		spawn_attack(Vector2(820, 140), dir, 140.0, Color(0.35, 1.0, 0.45), 20.0, "axe")
 
 	await get_tree().create_timer(0.8).timeout
 
@@ -629,9 +965,9 @@ func pattern_orc_rage():
 		var y := randf_range(50.0, 230.0)
 
 		if i % 2 == 0:
-			spawn_attack(Vector2(30, y), Vector2.RIGHT, 220.0)
+			spawn_attack(Vector2(30, y), Vector2.RIGHT, 220.0, Color(0.35, 1.0, 0.45), 20.0, "axe")
 		else:
-			spawn_attack(Vector2(820, y), Vector2.LEFT, 220.0)
+			spawn_attack(Vector2(820, y), Vector2.LEFT, 220.0, Color(0.35, 1.0, 0.45), 20.0, "axe")
 
 		await get_tree().create_timer(0.6).timeout
 
@@ -805,13 +1141,15 @@ func pattern_anti_sermon():
 # HELLBOSS DODGE BATTLE
 # =========================
 # Nick Bielzabub, Lord of the Catwalk, turns Hell into a burning runway.
-# Porcillion's heat (passed in as `heat`) adds extra heart shots.
+# He reuses his Sanctum kit while his summons add easy, unique attacks.
+# Porcillion's heat (passed in as `heat`) speeds everything up.
 
 func start_hellboss_dodge(heat: int = 0):
 	clear_attacks()
 	dodge_active = true
 	hit_cooldown = false
 	antichristos_rage = maxi(heat, 0)
+	beelzebub_rage = antichristos_rage
 	dodge_timer = dodge_duration + 3.0
 	visible = true
 
@@ -823,19 +1161,105 @@ func start_hellboss_dodge(heat: int = 0):
 
 	var turn := 0
 	while dodge_timer > 0:
+		# Nick reuses his Sanctum kit: tridents, fire and the inferno.
 		match turn % 3:
 			0:
-				await pattern_hell_catwalk()
+				await pattern_bee_trident_volley()
 			1:
-				await pattern_hell_horniness()
+				await pattern_bee_fire_storm()
 			2:
-				await pattern_hell_rain()
+				await pattern_bee_inferno()
+
+		# His wives add their own simple attacks in between.
+		await pattern_hellboss_summons()
 
 		turn += 1
 		if dodge_timer > 0:
 			await get_tree().create_timer(0.5).timeout
 
 	finish_dodge()
+
+
+## The two wives' attacks: a snaking imp fireball plus several succubus heart
+## patterns. Porcillion's hearts deal exactly 1 HP and slow the hero on hit.
+func pattern_hellboss_summons() -> void:
+	var imp_y := randf_range(70.0, 210.0)
+	var imp_from_left := randi() % 2 == 0
+	var imp = spawn_attack(
+		Vector2(20.0 if imp_from_left else 870.0, imp_y),
+		Vector2.RIGHT if imp_from_left else Vector2.LEFT,
+		110.0,
+		Color(1.0, 0.45, 0.15),
+		16.0,
+		"imp_fire",
+		-1.0,
+		SUMMON_DAMAGE_MULTIPLIER
+	)
+	if imp != null:
+		# It snakes up and down: standing still is not safe, but the
+		# wobble is slow enough to read.
+		imp.set_meta("wave_amplitude", 65.0)
+		imp.set_meta("wave_frequency", 4.0)
+	await get_tree().create_timer(0.6).timeout
+	if dodge_timer <= 0:
+		return
+
+	# Succubus pattern 1: a slow, affectionate homing drift.
+	var heart = _spawn_succubus_heart(
+		Vector2(randf_range(120.0, 720.0), 20.0),
+		Vector2.DOWN,
+		100.0
+	)
+	if heart != null:
+		heart.set_meta("homing_delay", 0.55)
+		heart.set_meta("homing_time", 1.1)
+		heart.set_meta("homing_speed", 42.0)
+		heart.set_meta("no_rotation", true)
+	await get_tree().create_timer(0.6).timeout
+	if dodge_timer <= 0:
+		return
+
+	# Succubus pattern 2: a readable three-heart fan aimed at the hero.
+	var target: Vector2 = $BattleBox/Player.position
+	var origin := Vector2(clampf(target.x, 120.0, 720.0), 10.0)
+	var aim := (target - origin).normalized()
+	for angle in [-22.0, 0.0, 22.0]:
+		_spawn_succubus_heart(
+			origin, aim.rotated(deg_to_rad(angle)), 85.0
+		)
+	await get_tree().create_timer(0.6).timeout
+	if dodge_timer <= 0:
+		return
+
+	# Succubus pattern 3: a slow pair squeezing in from the sides.
+	_spawn_succubus_heart(
+		Vector2(870, randf_range(80.0, 200.0)), Vector2.LEFT, 75.0
+	)
+	_spawn_succubus_heart(
+		Vector2(20, randf_range(80.0, 200.0)), Vector2.RIGHT, 75.0
+	)
+	await get_tree().create_timer(0.5).timeout
+
+
+## Porcillion's hearts: 1 HP damage and a movement slow when they connect.
+func _spawn_succubus_heart(
+	start_position: Vector2,
+	direction: Vector2,
+	speed: float
+):
+	var heart = spawn_attack(
+		start_position,
+		direction,
+		speed,
+		Color(1.0, 0.45, 0.75),
+		18.0,
+		"succubus_heart"
+	)
+	if heart != null:
+		heart.set_meta("flat_damage", 1)
+		heart.set_meta("slow_duration", 1.5)
+		heart.set_meta("slow_factor", 0.5)
+	return heart
 
 
 func _hell_speed(base_speed: float) -> float:
@@ -990,22 +1414,25 @@ func spawn_edge_hazard(
 	if hazard != null:
 		hazard.set_meta("homing_delay", homing_delay)
 		hazard.set_meta("homing_time", homing_time)
-		hazard.set_meta("homing_speed", 150.0)
+		# Slow enough to be dodged, fast enough to be scary.
+		hazard.set_meta("homing_speed", 70.0)
 
 
-# MEDIUM: three trident sweeps, then one aimed trident at the player.
+# MEDIUM: trident sweeps with one safe lane, then one aimed trident.
 func pattern_bee_trident_volley():
 	var color := Color(1.0, 0.65, 0.28)
+	var safe_lane := randi_range(0, 2)
 
 	for i in 3:
-		spawn_attack(
-			Vector2(880, 70.0 + float(i) * 70.0),
-			Vector2.LEFT,
-			_bee_speed(225.0),
-			color,
-			22.0,
-			"trident"
-		)
+		if i != safe_lane:
+			spawn_attack(
+				Vector2(880, 70.0 + float(i) * 70.0),
+				Vector2.LEFT,
+				_bee_speed(225.0),
+				color,
+				22.0,
+				"trident"
+			)
 		await get_tree().create_timer(0.32).timeout
 
 	var target: Vector2 = $BattleBox/Player.position
@@ -1021,14 +1448,14 @@ func pattern_bee_trident_volley():
 	await get_tree().create_timer(0.6).timeout
 
 
-# MEDIUM: two fire rains with a moving gap, then side flames.
+# MEDIUM: two fire rains with a wide moving gap, then side flames.
 func pattern_bee_fire_storm():
 	var color := _bee_fire_color()
-	var gap := randi_range(0, 7)
+	var gap := randi_range(0, 5)
 
 	for wave in 2:
 		for i in 8:
-			if i == gap or i == gap + 1:
+			if i >= gap and i <= gap + 2:
 				continue
 			spawn_attack(
 				Vector2(60.0 + float(i) * 100.0, 20.0),
@@ -1038,7 +1465,7 @@ func pattern_bee_fire_storm():
 				18.0,
 				"fire"
 			)
-		gap = clampi(gap + randi_range(-1, 1), 0, 7)
+		gap = clampi(gap + randi_range(-1, 1), 0, 5)
 		await get_tree().create_timer(0.8).timeout
 
 	for i in 2:
@@ -1079,6 +1506,9 @@ func pattern_bee_inferno():
 	for origin in [
 		Vector2(880, 140), Vector2(20, 140), Vector2(425, 20), Vector2(425, 280)
 	]:
+		# One side stays quiet each time, leaving an escape route.
+		if randi() % 4 == 0:
+			continue
 		target = $BattleBox/Player.position
 		spawn_attack(
 			origin,
@@ -1091,13 +1521,13 @@ func pattern_bee_inferno():
 	await get_tree().create_timer(0.5).timeout
 
 	# Burning edges cut down the player's room to maneuver.
-	for i in 3:
+	for i in 2:
 		spawn_edge_hazard(24.0)
 		await get_tree().create_timer(0.25).timeout
 
-	var gap := randi_range(0, 7)
+	var gap := randi_range(0, 5)
 	for i in 8:
-		if i == gap or i == gap + 1:
+		if i >= gap and i <= gap + 2:
 			continue
 		spawn_attack(
 			Vector2(60.0 + float(i) * 100.0, 20.0),

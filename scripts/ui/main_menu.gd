@@ -623,11 +623,11 @@ func _on_game_api_response_received(
 				data.get("boss_completed", false)
 			)
 
-			# Restore session progress.
+			# Restore session progress (capped at the shared max level).
 			Session.level = clampi(
 				int(data.get("level", 1)),
 				1,
-				Session.MAX_COUNTER
+				Session.MAX_LEVEL
 			)
 			Session.player_exp = clampi(
 				int(data.get("exp", 0)),

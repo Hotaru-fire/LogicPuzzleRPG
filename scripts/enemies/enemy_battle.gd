@@ -216,8 +216,10 @@ const BEELZEBUB_RAGE_TURNS := 3
 ## Three hits from Beelzebub ignite Hellfire. Its total damage is 30 at 3
 ## stacks and +15 for every 2 stacks beyond that (5 -> 45, 7 -> 60...).
 const BEELZEBUB_HITS_FOR_HELLFIRE := 3
-const HELLFIRE_BASE_DAMAGE := 30
-const HELLFIRE_DAMAGE_PER_2_STACKS := 15
+## Flat base damage of Nick's projectiles (both Sanctum and Hell Layer).
+const BEELZEBUB_PROJECTILE_DAMAGE := 5
+const HELLFIRE_BASE_DAMAGE := 20
+const HELLFIRE_DAMAGE_PER_2_STACKS := 10
 const HELLFIRE_TICKS := 5
 const HELLFIRE_MAX_STACKS := 15
 
@@ -309,6 +311,9 @@ var _porcillion_heat := 0
 var _casiphia_node: Node2D
 var _porcillion_node: Node2D
 var _porcillion_heat_label: Label
+## Casiphia's empowering rite: +15% boss damage for two enemy turns.
+var _imp_boost_turns := 0
+var _imp_boost_cooldown := 0
 
 var _beelzebub_max_hp := 0
 var _beelzebub_revived := false
@@ -384,6 +389,8 @@ var player_hit_effect_running := false
 var boss_hit_effect_running := false
 var skill_cooldown := 0
 var ultimate_cooldown := ULTIMATE_STARTING_COOLDOWN
+## Once a boss breaks the RUN button it stays broken for this battle.
+var _run_button_broken := false
 var _spark_texture: GradientTexture2D = null
 
 @onready var boss_hp_bar: ProgressBar = \
@@ -528,13 +535,20 @@ func _ready() -> void:
 			# He fights at the hero's size and stands on the same ground line.
 			enemy_sprite.scale = player_sprite.scale
 			enemy_sprite.position = _base_enemy_position
+		elif _is_hellboss():
+			# The catwalk lord and his wives stand on the hero's floor line.
+			enemy_sprite.position = _base_enemy_position
 	_play_enemy_idle()
 	player_sprite.play("idle_right")
 	dodge_popup.visible = false
 	# Bosses are meant to be committed fights: no escape option.
-	run_button.visible = enemy_type != "boss"
-	run_button.tooltip_text = "Try to escape (%d%% chance)." % int(
-		RUN_SUCCESS_CHANCE * 100.0
+	run_button.visible = true
+	run_button.tooltip_text = (
+		"Bosses will not let you escape."
+		if enemy_type == "boss"
+		else "Try to escape (%d%% chance)." % int(
+			RUN_SUCCESS_CHANCE * 100.0
+		)
 	)
 	update_turn_ui()
 	_setup_priestess_assist()
@@ -596,6 +610,12 @@ func _is_hellboss() -> bool:
 
 func _is_beelzebub() -> bool:
 	return enemy_type == "boss" and BattleData.boss_id == "beelzebub"
+
+
+func _is_minotaur() -> bool:
+	return enemy_type == "boss" and (
+		BattleData.boss_id == "minotaur" or BattleData.boss_id.is_empty()
+	)
 
 
 ## Both named bosses get speech bubbles and custom counterattacks.
@@ -703,6 +723,7 @@ func _setup_hellboss_support() -> void:
 		)
 	_update_porcillion_heat_label()
 	_update_casiphia_label()
+	_imp_boost_cooldown = 3
 
 
 func _add_girlfriend_sprite(
@@ -727,20 +748,6 @@ func _add_girlfriend_sprite(
 		holder.add_child(sprite)
 		sprite.play(&"idle")
 
-	var name_label := Label.new()
-	name_label.name = "NameLabel"
-	name_label.text = display_name.to_upper()
-	name_label.position = Vector2(-64.0, -84.0)
-	name_label.size = Vector2(128.0, 20.0)
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.add_theme_font_size_override("font_size", 13)
-	name_label.add_theme_color_override("font_color", tint)
-	name_label.add_theme_color_override(
-		"font_outline_color", Color(0.08, 0.0, 0.05)
-	)
-	name_label.add_theme_constant_override("outline_size", 5)
-	holder.add_child(name_label)
-
 	var heat_label := Label.new()
 	heat_label.name = "HeatLabel"
 	heat_label.text = ""
@@ -761,6 +768,28 @@ func _add_girlfriend_sprite(
 	else:
 		add_child(holder)
 	return holder
+
+
+## Casiphia's empowering rite: every third enemy turn she blesses Nick with
+## +15% damage for two turns.
+func _tick_imp_boost() -> void:
+	if _imp_boost_cooldown > 0:
+		_imp_boost_cooldown -= 1
+	if _imp_boost_cooldown > 0:
+		return
+	_imp_boost_turns = 2
+	_imp_boost_cooldown = 3
+	_play_girlfriend_animation(_casiphia_node, &"attack")
+	_show_boss_speech("Casiphia: Burn brighter for me, Nicky!", 2.5)
+	if is_instance_valid(enemy_sprite):
+		_spawn_floating_text(
+			"+15% DMG",
+			enemy_sprite.global_position + Vector2(0.0, -60.0),
+			Color(1.0, 0.6, 0.2),
+			28,
+			60.0,
+			0.8
+		)
 
 
 func _update_porcillion_heat_label() -> void:
@@ -1103,7 +1132,7 @@ func update_turn_ui() -> void:
 		attack_button.disabled = false
 		_apply_skill_cooldown_ui()
 		_apply_ultimate_cooldown_ui()
-		run_button.disabled = enemy_type == "boss"
+		run_button.disabled = _run_button_broken
 	else:
 		turn_label.text = "ENEMY TURN" if enemy_type != "boss" else "BOSS TURN"
 		attack_button.disabled = true
@@ -1145,9 +1174,9 @@ func _on_run_button_pressed() -> void:
 	if not player_turn or battle_ended:
 		return
 
-	# Boss fights cannot be escaped.
+	# Boss fights cannot be escaped: the boss smashes the button instead.
 	if enemy_type == "boss":
-		turn_label.text = "CANNOT ESCAPE!"
+		_break_run_button()
 		return
 
 	attack_button.disabled = true
@@ -1180,6 +1209,21 @@ func _on_run_button_pressed() -> void:
 	if not is_instance_valid(self):
 		return
 	_end_battle("run")
+
+
+## Bosses do not let you flee: pressing RUN makes them smash the button.
+func _break_run_button() -> void:
+	if _run_button_broken:
+		return
+	_run_button_broken = true
+	run_button.disabled = true
+	run_button.text = "BROKEN"
+	run_button.modulate = Color(0.55, 0.5, 0.5)
+	AudioManager.play_sfx(&"hit_alt", -2.0, 0.05)
+	_spawn_screen_flash(Color(1.0, 0.2, 0.1), 0.6, 0.2)
+	_show_boss_speech("Run? From ME? How adorable, hero.", 3.0)
+	turn_label.text = "RUN BROKEN!"
+	_punch_label(turn_label, 1.6, 0.4)
 
 
 func _on_attack_button_pressed() -> void:
@@ -1390,12 +1434,23 @@ func _play_ultimate_windup() -> void:
 		tween.tween_property(player_sprite, "modulate", Color.WHITE, 0.45)
 
 
+## Quick strobe frames layered over an impact for extra punch.
+func _spawn_impact_frames(color: Color) -> void:
+	for index in 3:
+		_spawn_screen_flash(
+			color,
+			0.85 if index == 0 else 0.45,
+			0.06 + float(index) * 0.05
+		)
+
+
 func _play_ultimate_impact(amount: int) -> void:
 	if not is_inside_tree() or not is_instance_valid(enemy_sprite):
 		return
 
 	var impact_position := enemy_sprite.global_position
 	_spawn_screen_flash(Color(1.0, 0.92, 0.5), 0.9, 0.42)
+	_spawn_impact_frames(Color(1.0, 0.96, 0.75))
 	_spawn_light_pillar(impact_position)
 	_spawn_impact_glow(impact_position)
 	_spawn_shockwave(impact_position, 0.0, 24.0, 200.0, ULTIMATE_COLOR)
@@ -1817,17 +1872,27 @@ func _calculate_enemy_damage() -> int:
 	if _is_antichristos():
 		base = maxi(int(round(float(base) * (1.0 + 0.07 * boss_rage))), 1)
 	elif _is_hellboss():
-		# Porcillion's heat makes his horniness hit harder.
+		# Same flat base as his Sanctum fight; Porcillion's heat still
+		# sharpens it a little.
+		base = BEELZEBUB_PROJECTILE_DAMAGE
 		base = maxi(
 			int(round(float(base) * (1.0 + 0.08 * float(_porcillion_heat)))),
 			1
 		)
-	elif _is_beelzebub() and _beelzebub_rage > 0:
-		# Rage only lasts for one enemy turn, but it hits hard.
-		base = maxi(
-			int(round(float(base) * (1.0 + 0.12 * float(_beelzebub_rage)))),
-			1
-		)
+		if _imp_boost_turns > 0:
+			# Casiphia's empowering rite: +15%.
+			base = maxi(int(round(float(base) * 1.15)), 1)
+	elif _is_beelzebub():
+		# Flat projectile base, independent of dungeon scaling. Even at max
+		# rage this tops out at 44 before the hero's defense.
+		base = BEELZEBUB_PROJECTILE_DAMAGE
+		if _beelzebub_rage > 0:
+			base = maxi(
+				int(round(
+					float(base) * (1.0 + 0.12 * float(_beelzebub_rage))
+				)),
+				1
+			)
 	var defense := maxi(PlayerData.saved_defense, 0)
 	var mitigation := clampf(float(defense) / float(defense + 80), 0.0, 0.45)
 	var reduced := int(round(float(base) * (1.0 - mitigation)))
@@ -1955,6 +2020,11 @@ func damage_boss(amount: int, is_ultimate := false) -> void:
 		# Every wound stokes his rage for his next turn.
 		_beelzebub_gain_rage()
 
+	if _is_minotaur() and enemy_hp > 0:
+		# The Minotaur's rage builds as he is wounded: more axes each dodge.
+		boss_rage = mini(boss_rage + 1, 10)
+		_update_minotaur_rage_ui()
+
 	if (
 		_is_antichristos()
 		and enemy_hp > 0
@@ -2030,6 +2100,7 @@ func boss_turn() -> void:
 		_show_boss_speech(_random_line(ANTICHRISTOS_TURN_LINES))
 	elif _is_hellboss():
 		_hellboss_turn += 1
+		_tick_imp_boost()
 		_show_boss_speech(_random_line(HELLBOSS_TURN_LINES))
 	elif _is_beelzebub():
 		_beelzebub_turn += 1
@@ -2088,7 +2159,7 @@ func start_dodge_phase() -> void:
 					pattern = 1 if _beelzebub_turn % 2 == 0 else 0
 				dodge_battle.start_beelzebub_dodge(pattern, _beelzebub_rage)
 			else:
-				dodge_battle.start_boss_dodge()
+				dodge_battle.start_boss_dodge(boss_rage)
 
 	await dodge_battle.dodge_finished
 	if battle_ended:
@@ -2114,6 +2185,8 @@ func _finish_enemy_turn() -> void:
 	update_turn_ui()
 	_priestess_on_player_turn_started()
 	_beelzebub_end_rage_turn()
+	if _imp_boost_turns > 0:
+		_imp_boost_turns -= 1
 
 	if _tutorial_battle:
 		_show_tutorial_subtitle(
@@ -2202,6 +2275,15 @@ func _on_dodge_player_hit() -> void:
 	if battle_ended or enemy_attacking:
 		return
 	enemy_attacking = true
+	# Snapshot which projectile hit us before the counterattack animation
+	# gives other projectiles a chance to land.
+	var hit_damage_multiplier := 1.0
+	var hit_flat_damage := 0
+	if is_instance_valid(dodge_battle):
+		hit_damage_multiplier = float(
+			dodge_battle.get("last_hit_damage_multiplier")
+		)
+		hit_flat_damage = int(dodge_battle.get("last_hit_flat_damage"))
 
 	print(enemy_type.capitalize(), " attack hit the player!")
 	await get_tree().create_timer(0.5).timeout
@@ -2217,6 +2299,16 @@ func _on_dodge_player_hit() -> void:
 		return
 
 	var incoming_damage := _calculate_enemy_damage()
+	if hit_flat_damage > 0:
+		# Flat-damage attacks (the succubus' hearts) always deal their own
+		# value - exactly 1 HP - instead of the boss's damage.
+		incoming_damage = hit_flat_damage
+	else:
+		# Summon attacks carry their own (reduced) damage multiplier.
+		incoming_damage = maxi(
+			int(round(float(incoming_damage) * hit_damage_multiplier)),
+			1
+		)
 	# Spear projectiles punch straight through the Priestess's shield.
 	player_hp = maxi(player_hp - incoming_damage, 0)
 	print("Player HP: ", player_hp, " (-", incoming_damage, ")")
@@ -2230,8 +2322,15 @@ func _on_dodge_player_hit() -> void:
 			await player_hit_effect()
 
 	# His strikes leave the hero burning.
-	if _is_beelzebub() and incoming_damage > 0 and player_hp > 0:
+	if (_is_beelzebub() or _is_hellboss()) and incoming_damage > 0 and player_hp > 0:
 		_register_beelzebub_hit()
+
+	# A hit that lands on the hero bleeds off one Minotaur rage stack.
+	if _is_minotaur() and incoming_damage > 0 and boss_rage > 0:
+		boss_rage -= 1
+		_update_minotaur_rage_ui()
+		if is_instance_valid(dodge_battle):
+			dodge_battle.set("beelzebub_rage", boss_rage)
 
 	enemy_attacking = false
 
@@ -2283,6 +2382,20 @@ func _enter_antichristos_phase2() -> void:
 		dodge_battle.set("antichristos_rage", boss_rage)
 	_spawn_screen_flash(Color(0.62, 0.2, 1.0), 0.55, 0.5)
 	_show_boss_speech(_random_line(ANTICHRISTOS_PHASE2_LINES), 3.4)
+
+
+## The Minotaur's rage bar fills as he takes damage.
+func _update_minotaur_rage_ui() -> void:
+	if is_instance_valid(boss_rage_label):
+		boss_rage_label.visible = boss_rage > 0
+		boss_rage_label.text = "RAGE x%d  ·  MORE AXES" % boss_rage
+		boss_rage_label.add_theme_color_override(
+			"font_color", Color(0.95, 0.55, 0.2)
+		)
+	if is_instance_valid(boss_rage_bar):
+		boss_rage_bar.visible = boss_rage > 0
+		boss_rage_bar.max_value = 10.0
+		boss_rage_bar.value = float(boss_rage)
 
 
 func _update_rage_ui() -> void:
@@ -2791,8 +2904,8 @@ func _spawn_antichristos_lance(index: int, total: int) -> void:
 		+ enemy_projectile_origin * _enemy_scale_ratio()
 		+ Vector2(0.0, spread)
 	)
-	# Same one-second wind-up as every other projectile.
-	await get_tree().create_timer(1.0).timeout
+	# Same half-second wind-up as every other projectile.
+	await get_tree().create_timer(0.5).timeout
 	if not is_inside_tree() or battle_ended or not is_instance_valid(projectile):
 		if is_instance_valid(projectile):
 			projectile.queue_free()
@@ -2862,7 +2975,7 @@ func _enemy_ranged_attack() -> void:
 				return
 
 	var projectile
-	if _is_beelzebub():
+	if _is_beelzebub() or _is_hellboss():
 		# A flaming trident, thrown when the hero fails to dodge.
 		projectile = STYLED_PROJECTILE_SCENE.instantiate()
 		projectile.style = "trident"
@@ -2870,6 +2983,10 @@ func _enemy_ranged_attack() -> void:
 		# His retaliation is an unholy cross.
 		projectile = STYLED_PROJECTILE_SCENE.instantiate()
 		projectile.style = "satanic_cross"
+	elif _is_minotaur():
+		# A huge slash with impact frames.
+		projectile = STYLED_PROJECTILE_SCENE.instantiate()
+		projectile.style = "slash"
 	else:
 		projectile = ENEMY_PROJECTILE_SCENE.instantiate()
 	add_child(projectile)
@@ -2879,8 +2996,8 @@ func _enemy_ranged_attack() -> void:
 		+ enemy_projectile_origin * _enemy_scale_ratio()
 	)
 
-	# One-second wind-up: the projectile is spawned first, then launched.
-	await get_tree().create_timer(1.0).timeout
+	# Half-second wind-up: the projectile is spawned first, then launched.
+	await get_tree().create_timer(0.5).timeout
 	if not is_inside_tree() or battle_ended:
 		if is_instance_valid(projectile):
 			projectile.queue_free()
@@ -3063,11 +3180,14 @@ func _update_priestess_hint() -> void:
 
 
 func _priestess_cooldown(skill: String) -> int:
-	return maxi(int(_priestess_cooldowns.get(skill, 0)), 0)
+	# Siphon shares Mend's cooldown.
+	var key := "mend" if skill == "siphon" else skill
+	return maxi(int(_priestess_cooldowns.get(key, 0)), 0)
 
 
 func _priestess_start_cooldown(skill: String) -> void:
-	_priestess_cooldowns[skill] = PRIESTESS_SKILL_COOLDOWN
+	var key := "mend" if skill == "siphon" else skill
+	_priestess_cooldowns[key] = PRIESTESS_SKILL_COOLDOWN
 	_update_priestess_abilities()
 
 
@@ -3125,23 +3245,16 @@ func _priestess_cast_for_need() -> void:
 	var maximum := maxi(player_max_hp, 1)
 	var ratio := float(player_hp) / float(maximum)
 	var mend_ready := _priestess_cooldown("mend") <= 0
-	var siphon_ready := _priestess_cooldown("siphon") <= 0
 	var aegis_ready := _priestess_cooldown("aegis") <= 0
 	var blessing_ready := _priestess_cooldown("blessing") <= 0
 
-	# Critical: heal first, drain second if healing is still recharging.
+	# Critical: Mend (which now also casts Siphon) if it is ready.
 	if ratio <= PRIESTESS_LOW_HP_RATIO:
 		if mend_ready and _priestess_cast_heal() > 0:
 			return
-		if siphon_ready:
-			_priestess_cast_siphon()
-			return
 
-	# Wounded: top up with siphon, fall back to a direct heal.
+	# Wounded: the combined Mend + Siphon cast covers both.
 	if ratio <= PRIESTESS_WOUNDED_HP_RATIO:
-		if siphon_ready:
-			_priestess_cast_siphon()
-			return
 		if mend_ready and _priestess_cast_heal() > 0:
 			return
 
@@ -3168,6 +3281,8 @@ func _priestess_cast_heal() -> int:
 	if healed <= 0:
 		return 0
 	_priestess_start_cooldown("mend")
+	# Siphon is woven into the same cast and shares Mend's cooldown.
+	_priestess_cast_siphon()
 	_play_priestess_cast_animation()
 	_show_priestess_speech(
 		_priestess_line("heal", PRIESTESS_HEAL_LINES),

@@ -1,18 +1,18 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://chhpgk6mbmtsj"]
 
-[ext_resource type="Script" path="res://scripts/NPC/princess.gd" id="1_princess"]
-[ext_resource type="SpriteFrames" path="res://resources/NPC/Princess.tres" id="2_frames"]
+[ext_resource type="Script" uid="uid://ci7jelwaidka4" path="res://scripts/NPC/princess.gd" id="1_princess"]
+[ext_resource type="SpriteFrames" uid="uid://cmei81u5suna2" path="res://resources/NPC/Princess.tres" id="2_frames"]
 
-[node name="Princess" type="Node2D"]
+[node name="Princess" type="Node2D" unique_id=1417031002]
 script = ExtResource("1_princess")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
-scale = Vector2(1.4, 1.4)
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1457264401]
+scale = Vector2(0.9, 0.9)
 sprite_frames = ExtResource("2_frames")
-animation = &"idle_down"
+animation = &"idle_left"
 autoplay = "idle_down"
 
-[node name="Prompt" type="Label" parent="."]
+[node name="Prompt" type="Label" parent="." unique_id=2004392979]
 offset_left = -110.0
 offset_top = -92.0
 offset_right = 110.0
