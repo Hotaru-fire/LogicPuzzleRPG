@@ -995,6 +995,10 @@ func _get_boss_dialogue_box() -> Control:
 	return null
 
 
+func can_enter_boss_floor() -> bool:
+	return _all_trials_completed()
+
+
 func go_to_boss_floor() -> void:
 	if _loading_floor:
 		return

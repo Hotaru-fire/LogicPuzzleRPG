@@ -1392,6 +1392,28 @@ position = Vector2(1080, 488)
 [node name="SpawnPoint5" type="Marker2D" parent="RandomEnemySpawner/SpawnPoints" unique_id=2144133390]
 position = Vector2(376, 168)
 
-[node name="OrcSpawner" parent="." unique_id=333229971 instance=ExtResource("99_orc_spawner")]
+[node name="OrcSpawner" parent="." unique_id=2127887101 instance=ExtResource("99_orc_spawner")]
 total_to_spawn = 12
 puzzle_id = "orc_objective_room_f"
+
+[node name="ReturnToFloor2" type="Area2D" parent="." unique_id=686941334]
+position = Vector2(176, 136)
+collision_layer = 0
+script = ExtResource("6_eilx2")
+target_room_path = "res://scenes/maps/levels/Floor 2/dungeon_2_floor.tscn"
+target_spawn_marker = NodePath("RoomFReturn")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnToFloor2" unique_id=1989568496]
+shape = SubResource("RectangleShape2D_j2b8b")
+
+[node name="DoorMarker" type="Polygon2D" parent="ReturnToFloor2" unique_id=868735786]
+color = Color(1, 0.6, 0.3, 0.32)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="ReturnToFloor2" unique_id=1855847051]
+offset_left = -110.0
+offset_top = -66.0
+offset_right = 110.0
+offset_bottom = -38.0
+text = "Press F: return to Floor 2"
+horizontal_alignment = 1

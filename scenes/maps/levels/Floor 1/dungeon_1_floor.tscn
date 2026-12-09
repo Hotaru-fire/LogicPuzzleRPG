@@ -1237,42 +1237,6 @@ tile_set = SubResource("TileSet_yf5fn")
 y_sort_enabled = true
 position = Vector2(37, -40)
 
-[node name="Floor2Entrance1" type="Sprite2D" parent="Decors" unique_id=2106770889]
-y_sort_enabled = true
-position = Vector2(1041, 383)
-texture = ExtResource("2_rhv1u")
-offset = Vector2(0, 50)
-region_enabled = true
-region_rect = Rect2(775.5405, 32.7604, 88.68463, 94.843636)
-region_filter_clip_enabled = true
-
-[node name="Floor2EntranceA" type="Sprite2D" parent="Decors" unique_id=1502861241]
-y_sort_enabled = true
-position = Vector2(1047, 568)
-texture = ExtResource("2_rhv1u")
-offset = Vector2(0, 50)
-region_enabled = true
-region_rect = Rect2(775.5405, 32.7604, 88.68463, 94.843636)
-region_filter_clip_enabled = true
-
-[node name="Floor2EntranceB" type="Sprite2D" parent="Decors" unique_id=1611592142]
-y_sort_enabled = true
-position = Vector2(449, 278)
-texture = ExtResource("2_rhv1u")
-offset = Vector2(0, 50)
-region_enabled = true
-region_rect = Rect2(721.50653, 44.255337, 57.130554, 67.014725)
-region_filter_clip_enabled = true
-
-[node name="Floor2EntranceC" type="Sprite2D" parent="Decors" unique_id=867998216]
-y_sort_enabled = true
-position = Vector2(118, 564)
-texture = ExtResource("2_rhv1u")
-offset = Vector2(0, 50)
-region_enabled = true
-region_rect = Rect2(775.5405, 32.7604, 88.68463, 94.843636)
-region_filter_clip_enabled = true
-
 [node name="Floor1Gate" type="StaticBody2D" parent="Decors" unique_id=1172229642]
 position = Vector2(1002, 188)
 
@@ -1371,7 +1335,7 @@ polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
 offset_right = 40.0
 offset_bottom = 23.0
 theme_override_font_sizes/font_size = 12
-text = "Press F to enter."
+text = "Press F: enter the trial room"
 
 [node name="RoomBEntrance" type="Area2D" parent="." unique_id=100530259]
 position = Vector2(492, 286)
@@ -1391,7 +1355,7 @@ polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
 offset_right = 40.0
 offset_bottom = 23.0
 theme_override_font_sizes/font_size = 12
-text = "Press F to enter."
+text = "Press F: enter the trial room"
 
 [node name="RoomCEntrance" type="Area2D" parent="." unique_id=1692318170]
 position = Vector2(145, 572)
@@ -1413,10 +1377,9 @@ offset_top = -56.0
 offset_right = 46.0
 offset_bottom = -33.0
 theme_override_font_sizes/font_size = 12
-text = "Press F to enter."
+text = "Press F: enter the trial room"
 
 [node name="Floor2Entrance2" type="Area2D" parent="." unique_id=1475196170]
-visible = false
 position = Vector2(1073, 388)
 collision_layer = 0
 script = ExtResource("7_55naf")
@@ -1434,3 +1397,6 @@ polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
 total_to_spawn = 6
 max_alive = 2
 puzzle_id = "orc_objective_floor1"
+
+[node name="Floor2Return" type="Marker2D" parent="."]
+position = Vector2(1000, 388)

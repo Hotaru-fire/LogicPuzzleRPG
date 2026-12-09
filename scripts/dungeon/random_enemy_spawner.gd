@@ -190,10 +190,16 @@ func _is_valid_spawn(pos: Vector2, player: Node2D) -> bool:
 func _is_too_close_to_blocked_objects(pos: Vector2) -> bool:
 	if _room == null:
 		return false
-	# Keep away from exit and puzzle door.
+	# Keep away from exits, return stairs, and puzzle doors.
 	for node_name in ["RoomEEntrance", "PuzzleDoor", "RoomEntry", "DungeonSpawn"]:
 		var n := _room.get_node_or_null(node_name) as Node2D
 		if n != null and pos.distance_to(n.global_position) < 72.0:
+			return true
+	for door in get_tree().get_nodes_in_group("room_door"):
+		if door is Node2D and pos.distance_to((door as Node2D).global_position) < 72.0:
+			return true
+	for exit_door in get_tree().get_nodes_in_group("floor_exit"):
+		if exit_door is Node2D and pos.distance_to((exit_door as Node2D).global_position) < 72.0:
 			return true
 	# Keep away from plates/crates/lever in puzzle.
 	var puzzle := _get_puzzle_node()

@@ -17,7 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://dcap5cd2bh5ov" path="res://assets/map tileset/Hero spawn/Texture/TX Struct.png" id="9_trjxu"]
 [ext_resource type="Texture2D" uid="uid://bop24u44df2k1" path="res://assets/Unused assets/sprites/dungeon.png" id="10_aqth2"]
 [ext_resource type="PackedScene" uid="uid://d2vqebc8wg7vg" path="res://scenes/dialogue/DialogueBox.tscn" id="13_aqth2"]
-[ext_resource type="FontFile" path="res://assets/fonts/upheaval/upheavtt.ttf" id="16_55348"]
+[ext_resource type="FontFile" uid="uid://b7id4anlnws2" path="res://assets/fonts/upheaval/upheavtt.ttf" id="16_55348"]
 [ext_resource type="Script" uid="uid://cxg6crdvnc6j2" path="res://scripts/combat/Enemy_spawn.gd" id="18_dktui"]
 [ext_resource type="PackedScene" uid="uid://b0ls7bwhooc4y" path="res://scenes/enemies/orc.tscn" id="19_3boca"]
 [ext_resource type="Script" uid="uid://bvve7c8cooup6" path="res://scripts/NPC/Priestess/tutorial_manager.gd" id="20_tutorial"]

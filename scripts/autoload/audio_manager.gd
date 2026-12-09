@@ -23,9 +23,17 @@ const MUSIC := {
 	&"venom": ["res://assets/music/venom.ogg", true, -9.0],
 	&"ember": ["res://assets/music/ember.ogg", true, -10.0],
 	&"vault": ["res://assets/music/vault.ogg", true, -10.0],
-	&"battle": ["res://assets/music/battle.ogg", true, -11.0],
-	&"boss": ["res://assets/music/boss.ogg", true, -10.0],
+	# Regular encounters use the tighter, heavier boss track at a raised pitch
+	# so fights immediately feel more urgent than exploration.
+	&"battle": ["res://assets/music/boss.ogg", true, -9.0],
+	&"boss": ["res://assets/music/boss.ogg", true, -7.0],
 	&"death": ["res://assets/music/death.ogg", false, -8.0],
+}
+
+# Optional playback pitch per track; the battle mix is the same stream as the
+# boss theme but pitched up slightly so normal fights still feel distinct.
+const MUSIC_PITCH := {
+	&"battle": 1.05,
 }
 
 const SFX := {
@@ -107,6 +115,7 @@ func play_music(id: StringName, fade := 1.2) -> void:
 	var old := _active_music
 	var next := _music_b if old == _music_a else _music_a
 	next.stream = stream
+	next.pitch_scale = float(MUSIC_PITCH.get(id, 1.0))
 	next.volume_db = -60.0
 	next.play()
 	_active_music = next

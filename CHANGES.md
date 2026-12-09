@@ -1,5 +1,25 @@
 # Changes in this version
 
+## Overworld dungeon entrance is a normal door again
+- The first dungeon entrance in `scenes/maps/world.tscn` no longer spawns the staircase visual. `scripts/dungeon/dungeon_entrance.gd` now draws the normal 96x96 `dungeon_entrance.png` door/portal at the collision point instead, while keeping the proximity `Press F` prompt and travel behavior.
+- Internal room doors and floor exits still use the torch-lit staircase system; only the overworld entrance was changed.
+
+## Intense battle music
+- Regular battles (`enemy_battle`, `dodge_battle`) now use an intense battle mix instead of the calmer exploration-style battle loop: the `battle` music id plays the heavier boss track with a slight pitch raise and louder mix.
+- Boss battles still use the boss theme at its normal pitch (and a bit louder), so boss fights remain distinct from regular encounters.
+- `AudioManager.play_music()` now supports per-track pitch via `MUSIC_PITCH`, and non-battle tracks reset to normal pitch.
+
+## Login input casing fix
+- Login/register inputs no longer appear forced-uppercase: the `login_register.tscn` font resource that was mislabeled as Nunito but pointed to the all-caps Upheaval font now points to `Nunito-Bold.ttf`, so typed usernames/passwords keep their entered casing while the UI keeps the same bold styling.
+
+## Staircase doors, hover outlines, and full dungeon connections
+- Interior dungeon/room doors are now lit staircases: `scripts/dungeon/staircase_door_visual.gd` reuses the dungeon staircase art, adds two aligned torches with warm flickering `PointLight2D`s, and fades in a glowing outline while the player is within the door trigger.
+- `scripts/dungeon/room_door.gd`, `floor_exit.gd`, and `dungeon_entrance.gd` all share the new `DoorPrompt` (Nunito Bold, dark outline, centered above the staircase). Prompts only appear on proximity, keep their lock text/colour, and the collected `interact` action still travels through `DungeonManager`.
+- Floor 2 rooms D/E/F/G/H gained return staircases to the hub (`ReturnToFloor2` + `RoomDReturn`..`RoomHReturn` markers). The hub gained `RoomEEntrance`..`RoomHEntrance` staircases for those markers plus a `ReturnToFloor1` staircase, and Floor 1 gained a `Floor2Return` spawn marker.
+- Removed the old flat door-pad polygons and the duplicated hand-placed `Floor2Entrance*` staircase props; the staircase visual is now generated at each door position. Room D's `Floor2EntranceE` prop was removed the same way.
+- The Floor 1 `Floor2Entrance2` floor exit is no longer invisible and now shows its locked/unlocked prompt and staircase. Added `DungeonManager.can_enter_boss_floor()` so floor exits can style the locked state before entering.
+- Random enemy spawners now keep their distance from every `room_door`/`floor_exit` staircase, not only the room's main entrance, so enemies do not spawn on top of the new doors.
+
 ## Priestess smarts, Hellboss finale, ending & credits, Antichristos nerf
 - **Priestess support rework** (`enemy_battle.gd`, `priestess.gd`):
   - Her skills panel is **hidden by default**; press **P** to show/hide it. Her support keeps working while it is hidden.

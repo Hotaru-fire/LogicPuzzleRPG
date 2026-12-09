@@ -1301,16 +1301,6 @@ position = Vector2(328, 296)
 color = Color(0.35, 0.12, 0.45, 0.55)
 polygon = PackedVector2Array(0, -56, 56, 0, 0, 56, -56, 0)
 
-[node name="FinalBossLabel" type="Label" parent="." unique_id=1976590121]
-offset_left = 178.0
-offset_top = 196.0
-offset_right = 478.0
-offset_bottom = 219.0
-theme_override_colors/font_color = Color(1, 0.55, 0.3, 1)
-theme_override_font_sizes/font_size = 12
-text = "NICK BEELZEBUB GUARDS THE SANCTUM"
-horizontal_alignment = 1
-
 [node name="HellGate" type="Area2D" parent="." unique_id=366594385]
 position = Vector2(917, 350)
 collision_layer = 0
@@ -1338,3 +1328,25 @@ position = Vector2(600, 552)
 
 [node name="Beelzebub" parent="." unique_id=1648563266 instance=ExtResource("14_bee")]
 position = Vector2(845, 347)
+
+[node name="ReturnToFloor2" type="Area2D" parent="." unique_id=1078161367]
+position = Vector2(480, 552)
+collision_layer = 0
+script = ExtResource("13_door")
+target_room_path = "res://scenes/maps/levels/Floor 2/dungeon_2_floor.tscn"
+target_spawn_marker = NodePath("RoomHReturn")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ReturnToFloor2" unique_id=1692422243]
+shape = SubResource("RectangleShape2D_room_h_door")
+
+[node name="DoorMarker" type="Polygon2D" parent="ReturnToFloor2" unique_id=1970875132]
+color = Color(0.75, 0.45, 1, 0.35)
+polygon = PackedVector2Array(-14, -20, 14, -20, 14, 20, -14, 20)
+
+[node name="Label" type="Label" parent="ReturnToFloor2" unique_id=607741134]
+offset_left = -110.0
+offset_top = -70.0
+offset_right = 110.0
+offset_bottom = -42.0
+text = "Press F: return to Floor 2"
+horizontal_alignment = 1
